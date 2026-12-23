@@ -6,9 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +17,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
 import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.ui.components.CategoryLabel
+import com.sobrou.app.ui.components.HistoryHeader
+import com.sobrou.app.ui.components.MonthSelector
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.ScreenPadding
 import com.sobrou.app.util.*
@@ -83,29 +82,20 @@ internal fun ExpensesScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.expenses), Modifier.weight(1f), style = type.titleLarge)
-                if (filtered || month != YearMonth.now()) {
-                    TextButton(onClick = {
-                        filters.reset()
-                        filter(null)
-                        changeMonth(YearMonth.now())
-                    }) { Text(stringResource(R.string.clear_filters)) }
-                }
+            HistoryHeader(
+                stringResource(R.string.expenses),
+                stringResource(R.string.clear_filters),
+                filtered || month != YearMonth.now(),
+            ) {
+                filters.reset()
+                filter(null)
+                changeMonth(YearMonth.now())
             }
         }
         item { NoteSearch(filters) }
         item { PeriodSelector(filters, month, changeMonth) }
-        if (filters.period == Period.Month) item {
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                IconButton(onClick = { changeMonth(month.minusMonths(1)) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.previous_month))
-                }
-                Text(period, Modifier.weight(1f, fill = false), style = type.titleMedium)
-                IconButton(onClick = { changeMonth(month.plusMonths(1)) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next_month))
-                }
-            }
+        if (filters.period == Period.Month) {
+            item { MonthSelector(month, changeMonth) }
         }
         item {
             LazyRow(

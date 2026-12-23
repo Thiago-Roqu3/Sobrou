@@ -1,0 +1,48 @@
+package com.sobrou.app.ui.components
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.sobrou.app.R
+import com.sobrou.app.util.monthLabel
+import java.time.YearMonth
+
+@Composable
+internal fun HistoryHeader(title: String, action: String, showAction: Boolean, onAction: () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        if (showAction) {
+            TextButton(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) { Text(action) }
+        }
+    }
+}
+
+@Composable
+internal fun MonthSelector(month: YearMonth, select: (YearMonth) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { select(month.minusMonths(1)) }) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.previous_month))
+        }
+        Text(
+            monthLabel(month),
+            Modifier.weight(1f),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleMedium,
+        )
+        IconButton(onClick = { select(month.plusMonths(1)) }) {
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next_month))
+        }
+    }
+}

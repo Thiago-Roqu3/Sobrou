@@ -113,4 +113,12 @@
     <string name="see_category">View expenses in this category</string>
     <string name="legend_previous">Previous items</string>
     <string name="legend_next">Next items</string>
+    <string name="language_title">Language</string>
+    <string name="system_language">System default</string>
+    <string name="compare_month">Compared with %1$s</string>
+    <string name="spent_more">%1$s more</string>
+    <string name="spent_less">%1$s less</string>
+    <string name="equal_total">Same total</string>
+    <string name="ongoing_month">Month in progress</string>
+    <string name="no_previous">No expenses recorded last month</string>
 </resources>

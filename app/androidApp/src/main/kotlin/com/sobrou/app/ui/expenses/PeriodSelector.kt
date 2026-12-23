@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,7 @@ internal fun PeriodSelector(
     changeMonth: (YearMonth) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     val label = when (filters.period) {
         Period.Month -> stringResource(R.string.choose_period)
         Period.Today -> stringResource(R.string.today)
@@ -98,7 +99,8 @@ internal fun PeriodSelector(
         val picker = rememberDateRangePickerState(
             initialSelectedStartDateMillis = filters.custom?.first?.times(MILLIS_PER_DAY),
             initialSelectedEndDateMillis = filters.custom?.last?.times(MILLIS_PER_DAY),
-            initialDisplayedMonthMillis = (filters.custom?.first ?: month.atDay(1).toEpochDay()) * MILLIS_PER_DAY,
+            initialDisplayedMonthMillis = (filters.custom?.first ?: month.atDay(1).toEpochDay())
+                .coerceIn(YearMonth.of(1900, 1).atDay(1).toEpochDay(), YearMonth.of(2100, 12).atDay(1).toEpochDay()) * MILLIS_PER_DAY,
         )
         DatePickerDialog(
             onDismissRequest = { picking = false },

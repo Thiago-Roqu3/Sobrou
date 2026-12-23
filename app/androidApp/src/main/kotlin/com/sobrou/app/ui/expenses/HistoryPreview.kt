@@ -1,7 +1,9 @@
 package com.sobrou.app.ui.expenses
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.sobrou.app.data.local.CategoryEntity
 import com.sobrou.app.data.local.ExpenseEntity
@@ -32,7 +34,7 @@ private fun Example(empty: Boolean) {
             History(categories, listOf(ExpenseDay(day, 3590, rows)), 3590)
         }
     SobrouTheme(darkTheme = empty) {
-        Surface {
+        Surface(Modifier.safeDrawingPadding()) {
             ExpensesScreen(history, month, if (empty) 3L else null, {}, {})
         }
     }

@@ -1,8 +1,10 @@
 package com.sobrou.app.ui.home
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.data.preferences.LimitView
@@ -43,7 +45,7 @@ private fun Example(dark: Boolean, mode: LimitView = LimitView.BAR) {
     val summary = BudgetCalculator.calculate(month, 200000, recent.map { it.cents })
     val chart = buildChart(mode, recent.map { it.expense }, 200000, summary.spentCents)
     SobrouTheme(darkTheme = dark, palette = if (dark) Palette.VIOLET else Palette.BLUE) {
-        Surface(color = MaterialTheme.colorScheme.background) {
+        Surface(Modifier.safeDrawingPadding(), color = MaterialTheme.colorScheme.background) {
             HomeScreen(HomeState.Ready(month, 200000, summary, recent, chart)) {}
         }
     }

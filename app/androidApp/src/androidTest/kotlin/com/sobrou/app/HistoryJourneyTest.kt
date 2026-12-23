@@ -1,0 +1,151 @@
+package com.sobrou.app
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.sobrou.app.data.repository.BudgetRepository
+import com.sobrou.app.data.preferences.ThemeMode
+import com.sobrou.app.util.money
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.YearMonth
+
+@RunWith(AndroidJUnit4::class)
+class HistoryJourneyTest {
+    @get:Rule val compose = createEmptyComposeRule()
+
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private fun label(id: Int) = context.getString(id)
+
+    private fun awaitNode(matcher: SemanticsMatcher, timeout: Long = 12000) {
+        compose.waitUntil(timeout) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun changeLimitAndThemeThenReturnHome() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val prefs = app.preferences
+        val budgets = BudgetRepository(app.database.dao(), prefs)
+        val month = YearMonth.now()
+        val theme = runBlocking { prefs.theme.first() }
+        val locale = context.resources.configuration.locales[0]
+        fun tab(id: Int) = (hasText(label(id)) or hasContentDescription(label(id))) and hasClickAction()
+        runBlocking {
+            prefs.setLock(enabled = false)
+            prefs.setBalanceHidden(hidden = false)
+            prefs.setTheme(ThemeMode.LIGHT)
+            budgets.save(month, 10000)
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                awaitNode(tab(R.string.settings))
+                compose.onNode(tab(R.string.settings)).performClick()
+                val limit = hasText(money(10000, locale))
+                awaitNode(limit)
+                compose.onNode(limit).performClick()
+                val save = compose.onNodeWithText(label(R.string.save_changes))
+                awaitNode(hasSetTextAction())
+                val field = compose.onNode(hasSetTextAction())
+                field.performTextReplacement("0")
+                save.assertIsNotEnabled()
+                field.performTextReplacement("19999")
+                save.assertIsEnabled().performClick()
+                awaitNode(hasText(money(19999, locale)))
+                compose.onNodeWithText(label(R.string.theme_title)).performScrollTo().performClick()
+                awaitNode(hasText(label(R.string.theme_dark)))
+                compose.onNodeWithText(label(R.string.theme_dark)).performClick()
+                compose.waitUntil(8000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+                compose.onNode(tab(R.string.home)).performClick()
+                awaitNode(hasText(money(19999, locale), substring = true))
+                scenario.recreate()
+                awaitNode(hasText(money(19999, locale), substring = true))
+                assertEquals(ThemeMode.DARK, runBlocking { prefs.theme.first() })
+                assertEquals(19999L, runBlocking { budgets.limit(month) })
+            }
+        } finally {
+            runBlocking {
+                prefs.setTheme(theme)
+                budgets.save(month, 10000)
+            }
+        }
+    }
+
+    @Test fun createFilterRecreateEditDeleteAndUndo() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val day = LocalDate.now().toEpochDay()
+        val note = "Café teste 005"
+        fun entries() = runBlocking { dao.expenses(day, day + 1).first().filter { it.note == note } }
+        fun clean() = entries().forEach { runBlocking { dao.delete(it) } }
+        runBlocking {
+            app.preferences.setLock(enabled = false)
+            BudgetRepository(dao, app.preferences).save(YearMonth.now(), 10000)
+        }
+        clean()
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val add = hasContentDescription(label(R.string.add_expense))
+                awaitNode(add)
+                compose.onNode(add).performClick()
+                val save = hasText(label(R.string.save_expense))
+                awaitNode(save)
+                compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("1234")
+                compose.onNodeWithText(label(R.string.cat_food)).performScrollTo().performClick()
+                compose.onAllNodes(hasSetTextAction()).onLast().performScrollTo().performTextReplacement(note)
+                compose.onNode(save).assertIsEnabled().performClick()
+                compose.waitUntil(10000) { entries().size == 1 }
+                assertEquals(1234L, entries().single().amountCents)
+                val title = label(R.string.expenses)
+                val tab = (hasText(title) or hasContentDescription(title)) and hasClickAction()
+                compose.onNode(tab).performClick()
+                val choose = hasText(label(R.string.choose_period))
+                awaitNode(choose)
+                compose.onNode(choose).performClick()
+                val week = hasText(label(R.string.last_week_days))
+                awaitNode(week)
+                compose.onNode(week).performClick()
+                awaitNode(hasSetTextAction())
+                compose.onNode(hasSetTextAction()).performTextReplacement("cafe teste")
+                scenario.recreate()
+                awaitNode(week)
+                compose.onNode(hasSetTextAction()).assertTextContains("cafe teste")
+                fun openExpense() {
+                    compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(note))
+                    compose.onNodeWithText(note).performClick()
+                    awaitNode(hasText(label(R.string.save_changes)))
+                }
+                openExpense()
+                val amount = hasSetTextAction() and hasText(label(R.string.expense_value))
+                compose.onAllNodes(amount).onFirst().performTextReplacement("5432")
+                val changes = compose.onNodeWithText(label(R.string.save_changes))
+                changes.assertIsEnabled().assertIsDisplayed()
+                changes.performClick()
+                compose.waitUntil(10000) {
+                    compose.onAllNodesWithText(label(R.string.save_changes)).fetchSemanticsNodes().isEmpty() ||
+                        compose.onAllNodesWithText(label(R.string.save_failed)).fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithText(label(R.string.save_failed)).assertDoesNotExist()
+                assertEquals(5432L, entries().single().amountCents)
+                openExpense()
+                compose.onNodeWithText(label(R.string.delete_expense)).performScrollTo().performClick()
+                compose.waitUntil(10000) { entries().isEmpty() }
+                val undo = hasText(label(R.string.undo_delete))
+                awaitNode(undo, 20000)
+                compose.onNode(undo).performClick()
+                compose.waitUntil(10000) { entries().size == 1 }
+                assertEquals(5432L, entries().single().amountCents)
+            }
+        } finally {
+            clean()
+        }
+    }
+}

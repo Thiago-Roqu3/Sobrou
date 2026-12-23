@@ -9,6 +9,11 @@ data class CategoryTotal(
     val cents: Long,
 )
 
+data class CategoryComparison(
+    @Embedded val category: CategoryTotal,
+    val previousCents: Long,
+)
+
 @Dao
 interface SobrouDao {
     @Query("SELECT * FROM categories ORDER BY sortOrder")
@@ -16,17 +21,20 @@ interface SobrouDao {
 
     @Query(
         """
-        SELECT c.id, c.name, SUM(e.amountCents) AS cents
+        SELECT c.id, c.name,
+               SUM(CASE WHEN e.dateEpochDay >= :startDay THEN e.amountCents ELSE 0 END) AS cents,
+               SUM(CASE WHEN e.dateEpochDay < :startDay THEN e.amountCents ELSE 0 END) AS previousCents
         FROM expenses e JOIN categories c ON c.id = e.categoryId
-        WHERE e.dateEpochDay >= :startDay AND e.dateEpochDay < :endExclusive
+        WHERE e.dateEpochDay >= :previousStart AND e.dateEpochDay < :endExclusive
         GROUP BY c.id, c.name, c.sortOrder
         ORDER BY cents DESC, c.sortOrder ASC
     """,
     )
-    fun categoryTotals(
+    fun categoryComparison(
+        previousStart: Long,
         startDay: Long,
         endExclusive: Long,
-    ): Flow<List<CategoryTotal>>
+    ): Flow<List<CategoryComparison>>
 
     @Upsert
     suspend fun saveBudget(budget: MonthlyBudgetEntity)

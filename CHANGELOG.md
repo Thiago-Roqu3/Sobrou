@@ -1,3 +1,27 @@
+# Sobrou 0.0.5-beta
+
+[Baixar o APK para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.5-beta/Sobrou-0.0.5-beta.apk) · [Baixar o SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.5-beta/Sobrou-0.0.5-beta.apk.sha512)
+
+Já usa a versão oficial 0.0.4-beta? Instale esta atualização sobre ela. O certificado de assinatura foi mantido. Desinstalar o Sobrou apaga os registros locais.
+
+## Novidades
+
+- Em **Ajustes → Aparência → Idioma**, escolha entre dez idiomas ou acompanhe o idioma do aparelho. Chegaram o português de Portugal, o japonês, o coreano e o chinês simplificado. A moeda continua sendo o real brasileiro.
+- O **Resumo** mostra quanto você gastou a mais ou a menos em relação ao mês anterior. Para o mês em andamento, a comparação usa o total do mês anterior completo.
+- A busca e o período selecionado em **Gastos** são mantidos ao girar a tela. Ajustamos o espaçamento das categorias, o contraste do botão Salvar e a navegação para telas estreitas e fontes maiores.
+
+## Verificações
+
+Passaram 52 testes locais e 13 no Galaxy A36. Consulte o [roteiro de testes](https://github.com/Thiago-Roqu3/Sobrou/blob/v0.0.5-beta/TESTES-0.0.5-beta.md).
+
+Para conferir o download no PowerShell, execute `Get-FileHash .\Sobrou-0.0.5-beta.apk -Algorithm SHA512` e compare o resultado com o arquivo de verificação.
+
+SHA-512 do APK assinado
+
+`6e9256eb8b533119db3558b4ac9c6807d6c4e5cf75b3e504e615a4c43160be99504d22d670ca3ccdbb40d2e90eba0cd469a02fbcce443bb85d1451ca63d8cfe8`
+
+---
+
 # Sobrou 0.0.4-beta
 
 [Baixar APK para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.4-beta/Sobrou-0.0.4-beta.apk) · [Baixar SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.4-beta/Sobrou-0.0.4-beta.apk.sha512)

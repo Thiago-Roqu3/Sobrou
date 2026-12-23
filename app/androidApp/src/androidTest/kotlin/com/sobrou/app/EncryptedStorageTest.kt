@@ -365,4 +365,35 @@ class EncryptedStorageTest {
             context.deleteDatabase("$name.encrypted")
             Unit
         }
+
+    @Test fun languageChoiceChangesTheAppAndCanBeReset() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        org.junit.Assume.assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val prefs = app.preferences
+        runBlocking {
+            prefs.setLock(enabled = false)
+            BudgetRepository(app.database.dao(), prefs).save(YearMonth.now(), 10000)
+        }
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val settings = context.getString(R.string.settings)
+            val language = context.getString(R.string.language_title)
+            val original = context.languageTag()
+            try {
+                compose.waitUntil(12000) {
+                    compose.onAllNodes(hasText(settings) or hasContentDescription(settings)).fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNode((hasText(settings) or hasContentDescription(settings)) and hasClickAction()).performClick()
+                compose.waitUntil(8000) { compose.onAllNodesWithText(language).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithText(language).performScrollTo().performClick()
+                compose.onNodeWithText("日本語").performScrollTo().performClick()
+                compose.waitUntil(12000) {
+                    compose.onAllNodes(hasText("設定") or hasContentDescription("設定")).fetchSemanticsNodes().isNotEmpty()
+                }
+                scenario.onActivity { assertEquals("ja", it.languageTag()) }
+            } finally {
+                scenario.onActivity { it.selectLanguage(original) }
+            }
+        }
+    }
 }

@@ -1,8 +1,10 @@
 package com.sobrou.app.ui.summary
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.sobrou.app.data.local.CategoryTotal
 import com.sobrou.app.ui.theme.SobrouTheme
@@ -37,8 +39,8 @@ private fun Example(
             )
         }
     SobrouTheme(darkTheme = dark) {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            SummaryScreen(YearMonth.of(2027, 3), summarize(totals)) {}
+        Surface(Modifier.safeDrawingPadding(), color = MaterialTheme.colorScheme.background) {
+            SummaryScreen(YearMonth.of(2027, 3), summarize(totals).copy(previous = 96000)) {}
         }
     }
 }

@@ -112,8 +112,8 @@ internal fun ChartLegend(chart: ChartData, openCategory: (Long) -> Unit, edit: (
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(Modifier.size(14.dp).background(slice.tint(colors), CircleShape))
-                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column {
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.padding(end = 8.dp)) {
                         Text(categoryName(slice.categoryId))
                         if (entry != null) {
                             Text("#${index + 1} · " + dateLabel(entry.dateEpochDay), style = MaterialTheme.typography.bodySmall)

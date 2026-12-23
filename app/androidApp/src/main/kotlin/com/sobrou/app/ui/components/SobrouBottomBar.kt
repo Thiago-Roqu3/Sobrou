@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.sobrou.app.R
 import com.sobrou.app.navigation.Destination
 
@@ -27,7 +28,11 @@ internal fun SobrouBottomBar(
 ) {
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val showLabels = ((maxWidth - 56.dp) / 4) >= (56.dp * LocalDensity.current.fontScale)
+        val measurer = rememberTextMeasurer()
+        val available = with(LocalDensity.current) { ((maxWidth - 56.dp) / 4 - 8.dp).roundToPx() }
+        val titles = Destination.entries.map { stringResource(it.title) }
+        val style = MaterialTheme.typography.labelMedium
+        val showLabels = titles.all { measurer.measure(it, style, maxLines = 1).size.width <= available }
         NavigationBar(containerColor = colors.surface) {
             Destination.entries.forEach { page ->
                 if (page == Destination.Summary) {
@@ -39,7 +44,7 @@ internal fun SobrouBottomBar(
                         Icon(Icons.Default.Add, stringResource(R.string.add_expense), Modifier.size(30.dp))
                     }
                 }
-                val title = stringResource(page.title)
+                val title = titles[page.ordinal]
                 NavigationBarItem(
                     selected = current == page,
                     onClick = { select(page) },
@@ -55,7 +60,7 @@ internal fun SobrouBottomBar(
                         ),
                     label =
                         if (showLabels) {
-                            { Text(title) }
+                            { Text(title, style = style, maxLines = 1) }
                         } else {
                             null
                         },

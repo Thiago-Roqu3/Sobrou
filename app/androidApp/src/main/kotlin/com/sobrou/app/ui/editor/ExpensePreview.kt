@@ -1,7 +1,9 @@
 package com.sobrou.app.ui.editor
 
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.sobrou.app.data.local.CategoryEntity
 import com.sobrou.app.data.local.ExpenseEntity
@@ -13,7 +15,7 @@ import com.sobrou.app.ui.theme.SobrouTheme
 private fun ExpensePreview() {
     val names = listOf("Alimentação", "Mercado", "Transporte", "Lazer", "Saúde", "Contas", "Compras", "Outros")
     SobrouTheme {
-        Surface {
+        Surface(Modifier.safeDrawingPadding()) {
             ExpenseForm(
                 names.mapIndexed { i, name ->
                     CategoryEntity(i + 1L, name, "", "", i)
@@ -28,7 +30,7 @@ private fun ExpensePreview() {
 @Composable
 private fun EditPreview() {
     SobrouTheme {
-        Surface {
+        Surface(Modifier.safeDrawingPadding()) {
             ExpenseForm(
                 listOf(CategoryEntity(1, "Alimentação", "restaurant", "orange", 1)),
                 SaveState.Idle,

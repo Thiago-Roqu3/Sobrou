@@ -114,6 +114,7 @@ internal fun SettingsScreen(
             open(SettingsDialog.Limit)
         }
         Text(stringResource(R.string.appearance), style = type.titleMedium)
+        LanguageSetting()
         SettingCard(stringResource(R.string.theme_title), stringResource(theme.label())) {
             open(SettingsDialog.Theme)
         }
@@ -124,7 +125,7 @@ internal fun SettingsScreen(
             open(SettingsDialog.ChartChoice)
         }
         val (lockedOnReturn, _, changeLock) = LocalPrivacy.current
-        Text(stringResource(R.string.privacy), style = type.titleMedium)
+        Text(stringResource(R.string.privacy), style = type.titleMedium, color = MaterialTheme.colorScheme.onBackground)
         SobrouCard(Modifier.toggleable(lockedOnReturn, role = Role.Switch, onValueChange = changeLock)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.require_unlock), Modifier.weight(1f), style = type.titleMedium)
@@ -141,7 +142,7 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun SettingCard(
+internal fun SettingCard(
     title: String,
     value: String,
     click: () -> Unit,

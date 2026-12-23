@@ -29,7 +29,7 @@ import java.util.Locale
 class LocaleTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun historyInSixLanguages() {
+    @Test fun historyInTenLanguages() {
         val base = InstrumentationRegistry.getInstrumentation().targetContext
         val month = YearMonth.of(2024, 3)
         val day = month.atDay(21).toEpochDay()
@@ -64,6 +64,10 @@ class LocaleTest {
         val cases =
             listOf(
                 LocaleCase("pt-BR", "Gastos", "Alimentação", "21/03/2024", "março"),
+                LocaleCase("pt-PT", "Despesas", "Alimentação", "21/03/2024", "março"),
+                LocaleCase("ja-JP", "支出", "食事", "2024/03/21", "3月"),
+                LocaleCase("ko-KR", "지출", "식비", "2024. 03. 21.", "3월"),
+                LocaleCase("zh-Hans", "支出", "餐饮", "2024/03/21", "3月"),
                 LocaleCase("en-US", "Expenses", "Dining", "03/21/2024", "March"),
                 LocaleCase("es-ES", "Gastos", "Comidas", "21/03/2024", "marzo"),
                 LocaleCase("fr-FR", "Dépenses", "Repas", "21/03/2024", "mars"),

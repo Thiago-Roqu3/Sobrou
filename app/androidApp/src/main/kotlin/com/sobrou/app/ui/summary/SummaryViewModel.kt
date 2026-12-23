@@ -27,6 +27,7 @@ data class CategorySummary(
 data class MonthlySummary(
     val total: Long,
     val rows: List<CategorySummary>,
+    val previous: Long = 0,
 )
 
 internal fun summarize(totals: List<CategoryTotal>): MonthlySummary {
@@ -46,9 +47,16 @@ internal fun observeSummary(
     dao: SobrouDao,
     month: YearMonth,
 ): Flow<MonthlySummary> =
-    dao
-        .categoryTotals(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
-        .map(::summarize)
+    // Uma única consulta evita duplicar ou perder um gasto movido de um mês para outro.
+    dao.categoryComparison(
+        month.minusMonths(1).atDay(1).toEpochDay(),
+        month.atDay(1).toEpochDay(),
+        month.plusMonths(1).atDay(1).toEpochDay(),
+    ).map { rows ->
+        val current = rows.mapNotNull { it.category.takeIf { category -> category.cents > 0 } }
+        val previous = rows.fold(0L) { sum, row -> Math.addExact(sum, row.previousCents) }
+        summarize(current).copy(previous = previous)
+    }
 
 class SummaryViewModel(
     application: Application,

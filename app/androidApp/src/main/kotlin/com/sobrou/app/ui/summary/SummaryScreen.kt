@@ -2,26 +2,23 @@ package com.sobrou.app.ui.summary
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
+import com.sobrou.app.ui.components.BudgetProgress
 import com.sobrou.app.ui.components.CategoryLabel
+import com.sobrou.app.ui.components.HistoryHeader
+import com.sobrou.app.ui.components.MonthSelector
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.CardGap
 import com.sobrou.app.ui.theme.ScreenPadding
@@ -64,24 +61,30 @@ internal fun SummaryScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(CardGap),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.summary), Modifier.weight(1f), style = type.titleLarge)
-            if (month != YearMonth.now()) {
-                TextButton(onClick = { select(YearMonth.now()) }) { Text(stringResource(R.string.current_month)) }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            IconButton(onClick = { select(month.minusMonths(1)) }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.previous_month))
-            }
-            Text(period, Modifier.weight(1f, fill = false), style = type.titleMedium)
-            IconButton(onClick = { select(month.plusMonths(1)) }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.next_month))
-            }
-        }
+        HistoryHeader(
+            stringResource(R.string.summary),
+            stringResource(R.string.current_month),
+            month != YearMonth.now(),
+        ) { select(YearMonth.now()) }
+        MonthSelector(month, select)
         SobrouCard {
             Text(stringResource(R.string.spent_total), color = colors.onSurfaceVariant)
             Text(format(data.total), style = type.displaySmall)
+        }
+        SobrouCard {
+            Text(stringResource(R.string.compare_month, monthLabel(month.minusMonths(1))), style = type.titleMedium)
+            val difference = data.total - data.previous
+            if (data.previous > 0) Text(format(data.previous))
+            Text(
+                when {
+                    data.previous == 0L -> stringResource(R.string.no_previous)
+                    difference > 0 -> stringResource(R.string.spent_more, format(difference))
+                    difference < 0 -> stringResource(R.string.spent_less, format(-difference))
+                    else -> stringResource(R.string.equal_total)
+                },
+                style = type.bodyLarge,
+            )
+            if (month == YearMonth.now()) Text(stringResource(R.string.ongoing_month), style = type.bodySmall)
         }
         if (data.rows.isEmpty()) {
             SobrouCard { Text(stringResource(R.string.summary_empty, period)) }
@@ -109,21 +112,7 @@ private fun CategoryBar(row: CategorySummary) {
             Text(format(row.category.cents), style = MaterialTheme.typography.titleMedium)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(10.dp)
-                    .clip(CircleShape)
-                    .background(colors.primaryContainer),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(fraction)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(colors.primary),
-                )
-            }
+            BudgetProgress(fraction, colors.primary, colors.primaryContainer, Modifier.weight(1f).height(10.dp))
             Text(percentage(row.percentage, displayLocale()), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelLarge)
         }
     }

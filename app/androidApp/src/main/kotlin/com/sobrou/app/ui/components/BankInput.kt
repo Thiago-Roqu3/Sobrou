@@ -10,8 +10,13 @@ import java.util.Locale
 internal fun centsInput(onTooLong: (Boolean) -> Unit) =
     InputTransformation {
         val digits = asCharSequence()
-        onTooLong(length > 19)
-        if ((length > 19) || digits.any { character -> character !in ('0'..'9') }) {
+        if (digits.any { it !in ('0'..'9') }) {
+            revertAllChanges()
+            return@InputTransformation
+        }
+        val overflow = length > 19 || (length == 19 && digits.toString().toLongOrNull() == null)
+        onTooLong(overflow)
+        if (overflow) {
             revertAllChanges()
         } else if (length > 1) {
             val zeros = digits.takeWhile { it == '0' }.length

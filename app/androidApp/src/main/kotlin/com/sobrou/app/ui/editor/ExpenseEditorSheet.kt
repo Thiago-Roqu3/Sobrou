@@ -130,7 +130,10 @@ internal fun ExpenseForm(
                 categories == null -> LinearProgressIndicator()
                 categories.isEmpty() -> Text(stringResource(R.string.categories_failed))
                 else ->
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         categories.forEach { (categoryId) ->
                             FilterChip(
                                 selected = selected == categoryId,
@@ -199,12 +202,19 @@ internal fun ExpenseForm(
         }
         Button(
             onClick = {
+                val cents = MoneyFormatter.parseDigits(input.text.toString()) ?: return@Button
+                val category = selected ?: return@Button
+                if (cents <= 0 || tooLong || noteRejected) return@Button
                 manager.clearFocus()
-                save(requireNotNull(amount), requireNotNull(selected), day, note)
+                save(cents, category, day, note)
             },
             enabled =
                 !busy && !invalid && !noteRejected && (note.length <= 500 || note == original?.note) &&
                     categories?.any { it.id == selected } == true,
+            colors = ButtonDefaults.buttonColors(
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 56.dp),
         ) {
             Text(

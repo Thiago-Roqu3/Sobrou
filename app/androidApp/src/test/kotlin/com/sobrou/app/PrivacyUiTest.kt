@@ -78,6 +78,11 @@ class PrivacyUiTest {
         }
         compose.onNode(hasSetTextAction()).performTextReplacement("9".repeat(30))
         compose.onNodeWithText("Começar").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextReplacement("9223372036854775808")
+        compose.onNodeWithText("Começar").assertIsNotEnabled()
+        compose.onNodeWithText("O valor é muito grande.", substring = true).assertExists()
+        compose.onNode(hasSetTextAction()).performTextReplacement(Long.MAX_VALUE.toString())
+        compose.onNodeWithText("Começar").assertIsEnabled()
         compose.onNode(hasSetTextAction()).performTextReplacement("2590")
         compose.onNodeWithText("Começar").assertIsEnabled()
     }

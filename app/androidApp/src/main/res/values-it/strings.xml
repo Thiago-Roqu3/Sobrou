@@ -113,4 +113,12 @@
     <string name="see_category">Vedi le spese della categoria</string>
     <string name="legend_previous">Elementi precedenti</string>
     <string name="legend_next">Elementi successivi</string>
+    <string name="language_title">Lingua</string>
+    <string name="system_language">Lingua di sistema</string>
+    <string name="compare_month">Rispetto a %1$s</string>
+    <string name="spent_more">%1$s in più</string>
+    <string name="spent_less">%1$s in meno</string>
+    <string name="equal_total">Stesso totale</string>
+    <string name="ongoing_month">Mese in corso</string>
+    <string name="no_previous">Nessuna spesa registrata nel mese precedente</string>
 </resources>

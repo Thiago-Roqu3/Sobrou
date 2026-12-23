@@ -15,7 +15,7 @@ import com.sobrou.app.ui.components.SobrouBottomBar
 import com.sobrou.app.ui.editor.ExpenseEditorSheet
 import com.sobrou.app.ui.editor.ExpenseEditorViewModel
 import com.sobrou.app.ui.expenses.ExpensesRoute
-import com.sobrou.app.ui.expenses.HistoryFilters
+import com.sobrou.app.ui.expenses.ExpensesViewModel
 import com.sobrou.app.ui.home.HomeRoute
 import com.sobrou.app.ui.settings.SettingsRoute
 import com.sobrou.app.ui.summary.SummaryRoute
@@ -33,8 +33,9 @@ internal enum class Destination(
 @Composable
 internal fun SobrouNavigation(activeMonth: YearMonth) {
     var current by rememberSaveable { mutableStateOf(Destination.Home) }
-    var summaryMonth by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
-    val filters = remember { HistoryFilters() }
+    var summaryMonth by rememberSaveable { mutableStateOf<String?>(null) }
+    val history: ExpensesViewModel = viewModel()
+    val filters = history.filters
     var month by rememberSaveable { mutableStateOf<String?>(null) }
     var category by rememberSaveable { mutableStateOf<Long?>(null) }
     val editor: ExpenseEditorViewModel = viewModel()
@@ -90,7 +91,9 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                     HomeRoute(edit = editor::open, openCategory = ::openHistory) { openHistory(null) }
                 }
                 Destination.Summary -> {
-                    SummaryRoute(YearMonth.parse(summaryMonth)) { summaryMonth = it.toString() }
+                    SummaryRoute(summaryMonth?.let { YearMonth.parse(it) } ?: activeMonth) { selected ->
+                        summaryMonth = selected.takeUnless { it == activeMonth }?.toString()
+                    }
                 }
                 Destination.Expenses -> {
                     ExpensesRoute(
@@ -100,6 +103,7 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                         { category = it },
                         editor::open,
                         filters,
+                        history,
                     )
                 }
                 Destination.Settings -> SettingsRoute(activeMonth)

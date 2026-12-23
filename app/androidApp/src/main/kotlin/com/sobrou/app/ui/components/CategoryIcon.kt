@@ -47,7 +47,7 @@ fun CategoryLabel(
     id: Long,
     name: String,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CategoryIcon(id)
         Text(name, style = MaterialTheme.typography.titleMedium)
     }

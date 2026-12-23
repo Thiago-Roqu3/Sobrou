@@ -113,4 +113,12 @@
     <string name="see_category">Ausgaben dieser Kategorie anzeigen</string>
     <string name="legend_previous">Vorherige Einträge</string>
     <string name="legend_next">Nächste Einträge</string>
+    <string name="language_title">Sprache</string>
+    <string name="system_language">Systemsprache</string>
+    <string name="compare_month">Vergleich mit %1$s</string>
+    <string name="spent_more">%1$s mehr</string>
+    <string name="spent_less">%1$s weniger</string>
+    <string name="equal_total">Gleicher Gesamtbetrag</string>
+    <string name="ongoing_month">Laufender Monat</string>
+    <string name="no_previous">Keine Ausgaben im Vormonat erfasst</string>
 </resources>

@@ -12,13 +12,14 @@ import java.time.format.DateTimeFormatter
 import java.util.Currency
 import java.util.Locale
 
-private val supported = setOf("pt", "en", "es", "fr", "it", "de")
+private val supported = setOf("pt", "en", "es", "fr", "it", "de", "ja", "ko", "zh")
 
 @Composable
 fun displayLocale(): Locale {
     val locales = LocalConfiguration.current.locales
     for (index in 0 until locales.size()) {
         val locale = locales[index]
+        if (locale.language == "pt") return Locale.forLanguageTag(if (locale.country == "PT") "pt-PT" else "pt-BR")
         if (locale.language in supported) return locale
     }
     return Locale.forLanguageTag("pt-BR")

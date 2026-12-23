@@ -1,5 +1,6 @@
 package com.sobrou.app.ui.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -7,6 +8,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,5 +55,22 @@ fun BudgetBadge(status: BudgetStatus) {
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelLarge,
         )
+    }
+}
+
+@Composable
+internal fun BudgetProgress(
+    fraction: Float,
+    tint: Color,
+    track: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier) {
+        val corner = CornerRadius(size.height / 2)
+        drawRoundRect(track, cornerRadius = corner)
+        val width = size.width * fraction.coerceIn(0f, 1f)
+        if (width > 0f) {
+            drawRoundRect(tint, size = Size(width, size.height), cornerRadius = corner)
+        }
     }
 }

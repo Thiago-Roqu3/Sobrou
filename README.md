@@ -1,20 +1,21 @@
 # Sobrou
 
-**Pré-lançamento 0.0.4-beta** · [Notas da versão](CHANGELOG.md)
+**Pré-lançamento 0.0.5-beta** · [Baixar APK](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.5-beta/Sobrou-0.0.5-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.5-beta/Sobrou-0.0.5-beta.apk.sha512) · [Notas da versão](CHANGELOG.md)
 
 Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. Funciona offline, sem cadastro.
 
 ## Funcionalidades
 
 - Limite mensal, saldo disponível e estimativa diária incluindo o dia atual.
-- Registro em centavos, categorias, notas e datas no formato brasileiro.
-- Histórico por dia com filtros, edição, exclusão e opção de desfazer.
-- Gráfico por categoria, temas claro e escuro e opção de ocultar valores no Início.
+- Registro em centavos, categorias, notas e datas no formato do idioma escolhido.
+- Histórico por dia com busca por nota, filtros por período e categoria, edição, exclusão e opção de desfazer.
+- Resumo por categoria e comparação com o mês anterior.
+- Temas claro e escuro, quatro paletas, barra ou círculo de gastos e opção de ocultar valores no Início.
 - Bloqueio opcional por biometria ou credencial do aparelho.
 
 ## Idiomas e moeda
 
-Português do Brasil, inglês, espanhol, francês, italiano e alemão. O Sobrou acompanha os idiomas do aparelho. A partir do Android 13, também é possível escolher o idioma do aplicativo nas configurações do sistema. Os nomes dos menus variam conforme o fabricante.
+Em **Ajustes → Aparência → Idioma**, escolha português do Brasil, português de Portugal, inglês, espanhol, francês, italiano, alemão, japonês, coreano ou chinês simplificado. Também é possível acompanhar o idioma do aparelho. A partir do Android 13, a escolha fica disponível nas configurações do sistema.
 
 A moeda continua sendo o real brasileiro (BRL). O idioma altera a apresentação de datas, valores e percentuais, sem converter dinheiro nem modificar as notas.
 

@@ -432,4 +432,36 @@ class StorageTest {
         assertTrue(reopened.lockEnabled.first())
         assertTrue(reopened.balanceHidden.first())
     }
+
+    @Test fun comparisonAcrossYearsTracksEditsAndEmptyMonths() = runBlocking {
+        val db = testDatabase(context)
+        try {
+            val dao = db.dao()
+            val january = YearMonth.of(2027, 1)
+            val start = january.atDay(1).toEpochDay()
+            val summary = observeSummary(dao, january)
+            assertEquals(0L, summary.first().previous)
+            val id = dao.insert(ExpenseEntity(100, 1, start - 1))
+            dao.insert(ExpenseEntity(45, 2, start))
+            dao.insert(ExpenseEntity(90, 2, start + 31))
+            assertEquals(100L, summary.first().previous)
+            assertEquals(45L, summary.first().total)
+            assertEquals(listOf(2L), summary.first().rows.map { it.category.id })
+            val december = observeSummary(dao, january.minusMonths(1)).first()
+            assertEquals(100L, december.total)
+            assertEquals(0L, december.previous)
+            val expense = requireNotNull(dao.expenseById(id))
+            dao.update(expense.copy(amountCents = 45))
+            assertEquals(summary.first().total, summary.first().previous)
+            dao.update(expense.copy(dateEpochDay = start + 1))
+            val moved = summary.first()
+            assertEquals(0L, moved.previous)
+            assertEquals(145L, moved.total)
+            assertEquals(listOf(1L, 2L), moved.rows.map { it.category.id })
+            dao.delete(expense)
+            assertEquals(45L, summary.first().total)
+        } finally {
+            db.close()
+        }
+    }
 }

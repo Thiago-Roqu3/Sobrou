@@ -57,6 +57,8 @@ internal fun observeHistory(
 class ExpensesViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
+    // Mantém a busca em memória durante a rotação, sem gravar notas no estado salvo.
+    internal val filters = HistoryFilters()
     private val dao = (application as SobrouApplication).database.dao()
 
     internal fun history(
