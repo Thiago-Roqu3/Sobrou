@@ -1,6 +1,8 @@
 # Sobrou
 
-Aplicativo Android em português para acompanhar quanto ainda dá para gastar no mês. Funciona offline, sem cadastro.
+**Pré-lançamento 0.0.1-beta** · [Notas da versão](CHANGELOG.md)
+
+Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. Funciona offline, sem cadastro.
 
 ## Funcionalidades
 
@@ -9,6 +11,12 @@ Aplicativo Android em português para acompanhar quanto ainda dá para gastar no
 - Histórico por dia com filtros, edição, exclusão e opção de desfazer.
 - Gráfico por categoria, temas claro e escuro e opção de ocultar valores no Início.
 - Bloqueio opcional por biometria ou credencial do aparelho.
+
+## Idiomas e moeda
+
+Português do Brasil, inglês, espanhol, francês, italiano e alemão. O Sobrou acompanha os idiomas do aparelho. A partir do Android 13, também é possível escolher o idioma do aplicativo nas configurações do sistema. Os nomes dos menus variam conforme o fabricante.
+
+A moeda continua sendo o real brasileiro (BRL). O idioma altera a apresentação de datas, valores e percentuais, sem converter dinheiro nem modificar as notas.
 
 ## Como executar
 
@@ -39,7 +47,7 @@ O [módulo Android](app/androidApp/) usa Kotlin, Jetpack Compose, Material 3, Vi
 
 ## Cuidados com os dados
 
-A versão 1.1 protege a senha do banco com o Android Keystore. O bloqueio opcional controla a interface. A opção de ocultar valores aplica-se à tela Início.
+O Sobrou protege a senha do banco com o Android Keystore. O bloqueio opcional controla a interface. A opção de ocultar valores aplica-se à tela Início.
 
 Ainda não há backup ou sincronização. Desinstalar o aplicativo, limpar os dados ou perder a chave local pode tornar os registros irrecuperáveis. Para instalar uma atualização sobre uma versão existente, mantenha a mesma assinatura. Depois de migrar o banco para a versão 1.1, não volte para a versão 1.0.
 

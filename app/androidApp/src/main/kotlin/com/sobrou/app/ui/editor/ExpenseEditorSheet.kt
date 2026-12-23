@@ -18,10 +18,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sobrou.app.R
+import com.sobrou.app.util.*
 import com.sobrou.app.data.local.CategoryEntity
 import com.sobrou.app.ui.components.BankInput
-import com.sobrou.app.util.DateFormatter
-import com.sobrou.app.util.MoneyFormatter
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,11 +95,11 @@ internal fun ExpenseForm(
                 readOnly = busy,
                 isError = digits.isNotEmpty() && invalid,
                 textStyle = MaterialTheme.typography.headlineMedium,
-                visualTransformation = BankInput,
+                visualTransformation = BankInput(displayLocale()),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
             if (tooLong) Text(stringResource(R.string.money_too_long))
-            else if (digits.isNotEmpty() && invalid) Text(stringResource(R.string.bad_amount))
+            else if (digits.isNotEmpty() && invalid) Text(stringResource(R.string.bad_amount, format(1)))
             Text(stringResource(R.string.category), style = MaterialTheme.typography.titleMedium)
             when {
                 categories == null -> LinearProgressIndicator()
@@ -112,14 +111,14 @@ internal fun ExpenseForm(
                             onClick = { selected = item.id; manager.clearFocus() },
                             enabled = !busy,
                             leadingIcon = { com.sobrou.app.ui.components.CategoryIcon(item.id) },
-                            label = { Text(item.name) },
+                            label = { Text(categoryName(item.id)) },
                             modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }
                 }
             }
             val dateLabel = if (day == LocalDate.now().toEpochDay()) stringResource(R.string.today)
-                else DateFormatter.format(day)
+                else dateLabel(day)
             OutlinedButton(
                 onClick = { manager.clearFocus(); picking = true },
                 enabled = !busy,

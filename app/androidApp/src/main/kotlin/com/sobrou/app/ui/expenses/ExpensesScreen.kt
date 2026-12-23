@@ -19,15 +19,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.clickable
 import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.R
+import com.sobrou.app.util.*
 import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.ScreenPadding
-import com.sobrou.app.util.DateFormatter
-import com.sobrou.app.util.MoneyFormatter.format
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 internal fun ExpensesRoute(
@@ -56,8 +53,7 @@ internal fun ExpensesScreen(
     changeMonth: (YearMonth) -> Unit, filter: (Long?) -> Unit, edit: (ExpenseEntity) -> Unit = {}
 ) {
     val type = MaterialTheme.typography
-    val period = month.format(DateTimeFormatter.ofPattern("MMMM 'de' uuuu", Locale.forLanguageTag("pt-BR")))
-    val names = history.categories.associate { it.id to it.name }
+    val period = monthLabel(month)
     val today = LocalDate.now().toEpochDay()
     val selected = history.categories.indexOfFirst { it.id == category } + 1
     LazyColumn(
@@ -94,7 +90,7 @@ internal fun ExpensesScreen(
                 }
                 items(history.categories, key = { it.id }) { entry ->
                     FilterChip(category == entry.id, { filter(if (category == entry.id) null else entry.id) },
-                        { Text(entry.name) }, modifier = Modifier.heightIn(min = 48.dp))
+                        { Text(categoryName(entry.id)) }, modifier = Modifier.heightIn(min = 48.dp))
                 }
             }
         }
@@ -115,13 +111,13 @@ internal fun ExpensesScreen(
                 val date = when (group.day) {
                     today -> stringResource(R.string.today)
                     today - 1 -> stringResource(R.string.yesterday)
-                    else -> DateFormatter.format(group.day)
+                    else -> dateLabel(group.day)
                 }
                 HistoryLine(date, group.total)
             }
             items(group.entries, key = { it.id }) { entry ->
                 SobrouCard(Modifier.clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(entry) }) {
-                    HistoryLine(names.getValue(entry.categoryId), entry.amountCents, entry.categoryId)
+                    HistoryLine(categoryName(entry.categoryId), entry.amountCents, entry.categoryId)
                     entry.note?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

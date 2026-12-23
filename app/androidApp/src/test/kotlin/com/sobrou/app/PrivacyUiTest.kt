@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = TestApplication::class)
+@Config(sdk = [35], qualifiers = "pt-rBR", application = TestApplication::class)
 class PrivacyUiTest {
     @get:Rule val compose = createComposeRule()
 
@@ -37,13 +37,13 @@ class PrivacyUiTest {
                 }
             }
         }
-        compose.onNodeWithText("R$ 75,00").assertExists()
+        compose.onNode(hasText("75,00", substring = true)).assertExists()
         compose.onNodeWithText("Ocultar valores no Início").performClick()
         compose.onAllNodes(hasText("R$", substring = true), useUnmergedTree = true).assertCountEquals(0)
         compose.onAllNodes(hasText("%", substring = true), useUnmergedTree = true).assertCountEquals(0)
         compose.onAllNodes(hasText("Nota privada", substring = true), useUnmergedTree = true).assertCountEquals(0)
         compose.onNodeWithText("Mostrar valores no Início").performClick()
-        compose.onNodeWithText("R$ 75,00").assertExists()
+        compose.onNode(hasText("75,00", substring = true)).assertExists()
     }
 
     @Test fun oversizedAmountCannotBeSubmitted() {

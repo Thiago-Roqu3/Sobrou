@@ -21,14 +21,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
+import com.sobrou.app.util.*
 import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.CardGap
 import com.sobrou.app.ui.theme.ScreenPadding
-import com.sobrou.app.util.MoneyFormatter.format
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 internal fun SummaryRoute(month: YearMonth, model: SummaryViewModel = viewModel(), select: (YearMonth) -> Unit) {
@@ -52,7 +50,7 @@ internal fun SummaryRoute(month: YearMonth, model: SummaryViewModel = viewModel(
 internal fun SummaryScreen(month: YearMonth, data: MonthlySummary, select: (YearMonth) -> Unit) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
-    val period = month.format(DateTimeFormatter.ofPattern("MMMM 'de' uuuu", Locale.forLanguageTag("pt-BR")))
+    val period = monthLabel(month)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(CardGap)
@@ -98,14 +96,14 @@ private fun CategoryBar(row: CategorySummary) {
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            CategoryLabel(row.category.id, row.category.name)
+            CategoryLabel(row.category.id, categoryName(row.category.id))
             Text(format(row.category.cents), style = MaterialTheme.typography.titleMedium)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(colors.primaryContainer)) {
                 Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(CircleShape).background(colors.primary))
             }
-            Text(row.percentage, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelLarge)
+            Text(percentage(row.percentage, displayLocale()), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

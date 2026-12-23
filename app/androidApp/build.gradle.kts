@@ -58,13 +58,12 @@ android {
         applicationId = "com.sobrou.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "0.0.1-beta"
     }
 
     androidResources {
-        // Mantém só os idiomas pt e en vindos das bibliotecas
-        localeFilters += listOf("pt", "en")
+        localeFilters += listOf("pt", "en", "es", "fr", "it", "de")
     }
 
     packaging {

@@ -1,0 +1,70 @@
+package com.sobrou.app
+
+import android.content.res.Configuration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.sobrou.app.ui.expenses.ExpenseDay
+import com.sobrou.app.ui.expenses.ExpensesScreen
+import com.sobrou.app.ui.expenses.History
+import com.sobrou.app.data.local.CategoryEntity
+import com.sobrou.app.data.local.ExpenseEntity
+import com.sobrou.app.ui.theme.SobrouTheme
+import com.sobrou.app.util.money
+import java.time.YearMonth
+import java.util.Locale
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class LocaleTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun historyInSixLanguages() {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val month = YearMonth.of(2024, 3)
+        val day = month.atDay(21).toEpochDay()
+        val expense = ExpenseEntity(125099, 1, day, "Nota original", id = 1)
+        val history = History(listOf(CategoryEntity(1, "Alimentação", "restaurant", "orange", 1)),
+            listOf(ExpenseDay(day, expense.amountCents, listOf(expense))), expense.amountCents)
+        val selection = mutableStateOf("pt-BR")
+        compose.setContent {
+            val config = Configuration(base.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(selection.value))
+            }
+            CompositionLocalProvider(
+                LocalConfiguration provides config,
+                LocalContext provides base.createConfigurationContext(config)
+            ) {
+                SobrouTheme { ExpensesScreen(history, month, null, {}, {}) }
+            }
+        }
+        val cases = listOf(
+            listOf("pt-BR", "Gastos", "Alimentação", "21/03/2024", "março"),
+            listOf("en-US", "Expenses", "Dining", "03/21/2024", "March"),
+            listOf("es-ES", "Gastos", "Comidas", "21/03/2024", "marzo"),
+            listOf("fr-FR", "Dépenses", "Repas", "21/03/2024", "mars"),
+            listOf("it-IT", "Spese", "Pasti", "21/03/2024", "marzo"),
+            listOf("de-DE", "Ausgaben", "Essen", "21.03.2024", "März")
+        )
+        for ((tag, title, category, date, monthName) in cases) {
+            compose.runOnIdle { selection.value = tag }
+            compose.onNodeWithText(title).assertExists()
+            compose.onNodeWithText(monthName, substring = true).assertExists()
+            compose.onAllNodesWithText(category).onFirst().assertExists()
+            compose.onNodeWithText(date).assertExists()
+            compose.onNodeWithText("Nota original").assertExists()
+            val value = money(expense.amountCents, Locale.forLanguageTag(tag))
+            assertTrue(value.contains("R$") || value.contains("BRL"))
+            assertEquals("125099", value.filter { it.isDigit() })
+            compose.onAllNodesWithText(value).onFirst().assertExists()
+        }
+    }
+}

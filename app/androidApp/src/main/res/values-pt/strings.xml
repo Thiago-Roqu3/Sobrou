@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">Sobrou</string>
+
+    <!-- Demonstração dos temas -->
+    <string name="demo">Demonstração com saldo fictício</string>
+    <string name="remaining">Quanto sobrou</string>
+    <string name="demo_balance">R$ 1.250,00</string>
+    <string name="other_states">Outros exemplos de aviso</string>
+
+    <!-- Situação do limite mensal -->
+    <string name="within_budget">Dentro do planejado</string>
+    <string name="near_limit">Perto do limite</string>
+    <string name="over_limit">Limite ultrapassado</string>
+
+    <string name="home">Início</string>
+    <string name="expenses">Gastos</string>
+    <string name="summary">Resumo</string>
+    <string name="settings">Ajustes</string>
+    <string name="add_expense">Adicionar gasto</string>
+    <string name="summary_categories">Por categoria</string>
+    <string name="summary_failure">Não foi possível carregar o resumo.</string>
+    <string name="summary_empty">Nenhum gasto em %1$s. Toque em + para registrar um gasto ou escolha outro mês.</string>
+    <string name="planning">Planejamento</string>
+    <string name="appearance">Aparência</string>
+    <string name="theme_title">Tema</string>
+    <string name="theme_system">Seguir o sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="about">Sobre</string>
+    <string name="version_name">Versão %1$s</string>
+    <string name="cancel_edit">Cancelar</string>
+    <string name="edit_month_limit">Limite de %1$s</string>
+    <string name="month_changed">O mês mudou. Abra os ajustes novamente.</string>
+
+    <string name="setup_question">Quanto você pretende gastar em %1$s?</string>
+    <string name="monthly_limit">Limite mensal</string>
+    <string name="setup_hint">Digite apenas números. Os dois últimos dígitos são os centavos.</string>
+    <string name="invalid_limit">Digite um valor a partir de %1$s dentro do limite suportado.</string>
+    <string name="start">Começar</string>
+    <string name="saving">Salvando…</string>
+    <string name="save_failed">Não foi possível salvar. Tente novamente.</string>
+    <string name="load_failed">Não foi possível consultar o limite.</string>
+    <string name="retry">Tentar novamente</string>
+
+    <string name="spent_total">Total gasto</string>
+    <string name="daily_amount">Por dia</string>
+    <string name="budget_usage">%1$s de %2$s</string>
+    <string name="recent_expenses">Últimos gastos</string>
+    <string name="see_all">Ver todos</string>
+    <string name="empty_month">Nenhum gasto neste mês</string>
+    <string name="empty_hint">Toque em + para registrar seu primeiro gasto.</string>
+    <string name="days_hint">O valor diário inclui hoje.</string>
+    <string name="home_failure">Não foi possível calcular o saldo deste mês.</string>
+    <string name="expense_value">Valor do gasto</string>
+    <string name="category">Categoria</string>
+    <string name="note">Nota (opcional)</string>
+    <string name="save_expense">Salvar gasto</string>
+    <string name="expense_saved">Gasto salvo</string>
+    <string name="expense_date">Data: %1$s</string>
+    <string name="today">Hoje</string>
+    <string name="categories_failed">Não foi possível carregar as categorias.</string>
+    <string name="bad_amount">Digite um valor válido a partir de %1$s.</string>
+
+    <string name="previous_month">Mês anterior</string>
+    <string name="next_month">Próximo mês</string>
+    <string name="current_month">Mês atual</string>
+    <string name="all_categories">Todos</string>
+    <string name="filtered_total">Total da categoria</string>
+    <string name="history_total">Total do mês</string>
+    <string name="yesterday">Ontem</string>
+    <string name="no_matches">Nenhum gasto nesta categoria em %1$s.</string>
+    <string name="clear_category">Mostrar todas as categorias</string>
+    <string name="history_empty">Nenhum gasto em %1$s. Escolha outro mês ou toque em + para registrar um gasto.</string>
+    <string name="history_error">Não foi possível carregar o histórico.</string>
+
+    <string name="edit_expense">Editar gasto</string>
+    <string name="save_changes">Salvar alterações</string>
+    <string name="delete_expense">Excluir gasto</string>
+    <string name="deleted_expense">Gasto excluído</string>
+    <string name="undo_delete">Desfazer</string>
+    <string name="delete_failed">Não foi possível excluir. Tente novamente.</string>
+    <string name="restore_failed">Não foi possível restaurar o gasto.</string>
+
+    <string name="privacy">Privacidade</string>
+    <string name="require_unlock">Bloqueio do Sobrou</string>
+    <string name="lock_hint">Use biometria ou a credencial do celular ao abrir ou voltar ao app.</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="confirm_identity">Confirme sua identidade</string>
+    <string name="unlock_unavailable">Configure o bloqueio de tela do celular e tente novamente.</string>
+    <string name="protected_error">Não foi possível acessar os dados protegidos. Tente novamente sem limpar os dados do aplicativo.</string>
+    <string name="hide_balance">Ocultar valores no Início</string>
+    <string name="show_balance">Mostrar valores no Início</string>
+    <string name="note_too_long">A nota pode ter até 500 caracteres. Reduza o texto para salvar.</string>
+    <string name="money_too_long">O valor é muito grande. Digite um valor menor.</string>
+    <string name="legacy_note">Nota antiga preservada. Para editar o texto, reduza-o a 500 caracteres.</string>
+    <string name="cat_food">Alimentação</string>
+    <string name="cat_grocery">Mercado</string>
+    <string name="cat_transport">Transporte</string>
+    <string name="cat_fun">Lazer</string>
+    <string name="cat_health">Saúde</string>
+    <string name="cat_bills">Contas</string>
+    <string name="cat_shopping">Compras</string>
+    <string name="cat_other">Outros</string>
+</resources>

@@ -26,16 +26,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
+import com.sobrou.app.util.*
 import com.sobrou.app.ui.LocalPrivacy
 import androidx.compose.foundation.selection.toggleable
 import com.sobrou.app.data.preferences.ThemeMode
 import com.sobrou.app.ui.components.BankInput
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.ScreenPadding
-import com.sobrou.app.util.MoneyFormatter
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private fun ThemeMode.label() = when (this) {
     ThemeMode.SYSTEM -> R.string.theme_system
@@ -73,7 +71,6 @@ internal fun SettingsRoute(month: YearMonth, model: SettingsViewModel = viewMode
     }
 }
 
-private fun YearMonth.label() = format(DateTimeFormatter.ofPattern("MMMM 'de' uuuu", Locale.forLanguageTag("pt-BR")))
 
 @Composable
 internal fun SettingsScreen(
@@ -86,7 +83,7 @@ internal fun SettingsScreen(
     ) {
         Text(stringResource(R.string.settings), style = type.titleLarge)
         Text(stringResource(R.string.planning), style = type.titleMedium)
-        SettingCard(stringResource(R.string.edit_month_limit, month.label()), MoneyFormatter.format(limit)) {
+        SettingCard(stringResource(R.string.edit_month_limit, monthLabel(month)), format(limit)) {
             open(SettingsDialog.Limit)
         }
         Text(stringResource(R.string.appearance), style = type.titleMedium)
@@ -138,7 +135,7 @@ internal fun SettingsDialogContent(
     val valid = !tooLong && cents != null && cents > 0
     AlertDialog(
         onDismissRequest = cancel,
-        title = { Text(if (editing) stringResource(R.string.edit_month_limit, month.label())
+        title = { Text(if (editing) stringResource(R.string.edit_month_limit, monthLabel(month))
             else stringResource(R.string.theme_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -155,9 +152,9 @@ internal fun SettingsDialogContent(
                         singleLine = true,
                         readOnly = state.saving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        visualTransformation = BankInput,
+                        visualTransformation = BankInput(displayLocale()),
                         isError = !valid,
-                        supportingText = { Text(stringResource(if (tooLong) R.string.money_too_long else if (valid) R.string.setup_hint else R.string.invalid_limit)) }
+                        supportingText = { Text(stringResource(if (tooLong) R.string.money_too_long else if (valid) R.string.setup_hint else R.string.invalid_limit, format(1))) }
                     )
                 } else {
                     Column(Modifier.selectableGroup()) {

@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.clickable
 import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.R
+import com.sobrou.app.util.*
 import com.sobrou.app.ui.LocalPrivacy
 import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.domain.BudgetStatus
@@ -26,10 +27,6 @@ import com.sobrou.app.ui.components.BudgetBadge
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.CardGap
 import com.sobrou.app.ui.theme.ScreenPadding
-import com.sobrou.app.util.DateFormatter
-import com.sobrou.app.util.MoneyFormatter.format
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 internal fun HomeRoute(model: HomeViewModel = viewModel(), edit: (ExpenseEntity) -> Unit, seeAll: () -> Unit) {
@@ -51,7 +48,7 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
     val privacy = LocalPrivacy.current
     val summary = data.summary
     val status = requireNotNull(summary.status)
-    val period = data.month.today.format(DateTimeFormatter.ofPattern("MMMM 'de' uuuu", Locale.forLanguageTag("pt-BR")))
+    val period = monthLabel(java.time.YearMonth.from(data.month.today))
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(CardGap)
@@ -85,7 +82,7 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
                 Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(colors.onSurface.copy(alpha = 0.1f))) {
                     Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(tint))
                 }
-                Text(stringResource(R.string.budget_usage, percent, format(data.limit)), style = type.bodyMedium)
+                Text(stringResource(R.string.budget_usage, percentage(percent, displayLocale()), format(data.limit)), style = type.bodyMedium)
             }
             if (!privacy.hidden) BudgetBadge(status)
         }
@@ -114,8 +111,8 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
                         Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(item.expense) }
                     ) {
-                        Metric(item.category, item.cents, item.expense.categoryId)
-                        Text(DateFormatter.format(item.day), style = type.bodySmall, color = colors.onSurfaceVariant)
+                        Metric(categoryName(item.expense.categoryId), item.cents, item.expense.categoryId)
+                        Text(dateLabel(item.day), style = type.bodySmall, color = colors.onSurfaceVariant)
                     }
                 }
             }

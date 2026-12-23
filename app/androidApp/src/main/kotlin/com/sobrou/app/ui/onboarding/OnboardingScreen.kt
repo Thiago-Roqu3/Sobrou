@@ -21,11 +21,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
+import com.sobrou.app.util.*
 import com.sobrou.app.navigation.SobrouNavigation
 import com.sobrou.app.ui.theme.ScreenPadding
-import com.sobrou.app.util.MoneyFormatter
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 @Composable
@@ -72,7 +70,7 @@ fun OnboardingScreen(state: SetupState, save: (Long) -> Unit) {
     val enabled = valid && !state.saving
     val submit = { if (enabled && amount != null) save(amount) }
     val focus = remember { FocusRequester() }
-    val period = state.month.format(DateTimeFormatter.ofPattern("MMMM 'de' uuuu", Locale.forLanguageTag("pt-BR")))
+    val period = monthLabel(state.month)
     if (!LocalInspectionMode.current) LaunchedEffect(focus) { focus.requestFocus() }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -93,14 +91,14 @@ fun OnboardingScreen(state: SetupState, save: (Long) -> Unit) {
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 label = { Text(stringResource(R.string.monthly_limit)) },
                 textStyle = MaterialTheme.typography.headlineMedium,
-                visualTransformation = BankInput,
+                visualTransformation = BankInput(displayLocale()),
                 singleLine = true,
                 readOnly = state.saving,
                 isError = digits.isNotEmpty() && !valid,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
                 supportingText = {
-                    Text(stringResource(if (tooLong) R.string.money_too_long else if (digits.isNotEmpty() && !valid) R.string.invalid_limit else R.string.setup_hint))
+                    Text(stringResource(if (tooLong) R.string.money_too_long else if (digits.isNotEmpty() && !valid) R.string.invalid_limit else R.string.setup_hint, format(1)))
                 }
             )
             if (state.failed) Text(stringResource(R.string.save_failed), color = MaterialTheme.colorScheme.error)

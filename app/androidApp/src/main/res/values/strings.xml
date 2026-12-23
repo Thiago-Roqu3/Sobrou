@@ -35,7 +35,7 @@
     <string name="setup_question">Quanto você pretende gastar em %1$s?</string>
     <string name="monthly_limit">Limite mensal</string>
     <string name="setup_hint">Digite apenas números. Os dois últimos dígitos são os centavos.</string>
-    <string name="invalid_limit">Digite um valor a partir de R$ 0,01 dentro do limite suportado.</string>
+    <string name="invalid_limit">Digite um valor a partir de %1$s dentro do limite suportado.</string>
     <string name="start">Começar</string>
     <string name="saving">Salvando…</string>
     <string name="save_failed">Não foi possível salvar. Tente novamente.</string>
@@ -44,7 +44,7 @@
 
     <string name="spent_total">Total gasto</string>
     <string name="daily_amount">Por dia</string>
-    <string name="budget_usage">%1$s%% de %2$s</string>
+    <string name="budget_usage">%1$s de %2$s</string>
     <string name="recent_expenses">Últimos gastos</string>
     <string name="see_all">Ver todos</string>
     <string name="empty_month">Nenhum gasto neste mês</string>
@@ -59,7 +59,7 @@
     <string name="expense_date">Data: %1$s</string>
     <string name="today">Hoje</string>
     <string name="categories_failed">Não foi possível carregar as categorias.</string>
-    <string name="bad_amount">Digite um valor válido a partir de R$ 0,01.</string>
+    <string name="bad_amount">Digite um valor válido a partir de %1$s.</string>
 
     <string name="previous_month">Mês anterior</string>
     <string name="next_month">Próximo mês</string>
@@ -93,4 +93,12 @@
     <string name="note_too_long">A nota pode ter até 500 caracteres. Reduza o texto para salvar.</string>
     <string name="money_too_long">O valor é muito grande. Digite um valor menor.</string>
     <string name="legacy_note">Nota antiga preservada. Para editar o texto, reduza-o a 500 caracteres.</string>
+    <string name="cat_food">Alimentação</string>
+    <string name="cat_grocery">Mercado</string>
+    <string name="cat_transport">Transporte</string>
+    <string name="cat_fun">Lazer</string>
+    <string name="cat_health">Saúde</string>
+    <string name="cat_bills">Contas</string>
+    <string name="cat_shopping">Compras</string>
+    <string name="cat_other">Outros</string>
 </resources>
