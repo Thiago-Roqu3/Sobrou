@@ -32,11 +32,12 @@ import com.sobrou.app.util.*
 internal fun HomeRoute(
     model: HomeViewModel = viewModel(),
     edit: (ExpenseEntity) -> Unit,
+    openCategory: (Long) -> Unit = {},
     seeAll: () -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle(HomeState.Loading)
     when (val result = state) {
-        is HomeState.Ready -> HomeScreen(result, edit, seeAll)
+        is HomeState.Ready -> HomeScreen(result, edit, openCategory, seeAll)
         HomeState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
         HomeState.Failed ->
             Column(Modifier.padding(ScreenPadding)) {
@@ -50,6 +51,7 @@ internal fun HomeRoute(
 internal fun HomeScreen(
     data: HomeState.Ready,
     edit: (ExpenseEntity) -> Unit = {},
+    openCategory: (Long) -> Unit = {},
     seeAll: () -> Unit,
 ) {
     val type = MaterialTheme.typography
@@ -81,34 +83,42 @@ internal fun HomeScreen(
                     tenths.toString().padStart(2, '0').let {
                         if (it.last() == '0') it.dropLast(1) else it.dropLast(1) + "," + it.last()
                     }
-                val progress by animateFloatAsState(
-                    tenths.min(1000.toBigInteger()).toInt() / 1000f,
-                    tween(250),
-                    label = "Consumo",
+                val usage = percentage(
+                    if (summary.spentCents > 0 && tenths.signum() == 0) "< 0,1" else percent,
+                    displayLocale(),
                 )
-                val tint =
-                    when (status) {
-                        BudgetStatus.Within -> colors.primary
-                        BudgetStatus.Near -> colors.onTertiaryContainer
-                        BudgetStatus.Over -> colors.error
-                    }
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(CircleShape)
-                        .background(colors.onSurface.copy(alpha = 0.1f)),
-                ) {
+                if (data.chart != null) {
+                    LimitRing(data.chart, usage, requireNotNull(summary.remainingCents))
+                } else {
+                    val progress by animateFloatAsState(
+                        tenths.min(1000.toBigInteger()).toInt() / 1000f,
+                        tween(250),
+                        label = "Consumo",
+                    )
+                    val tint =
+                        when (status) {
+                            BudgetStatus.Within -> colors.primary
+                            BudgetStatus.Near -> colors.onTertiaryContainer
+                            BudgetStatus.Over -> colors.error
+                        }
                     Box(
                         Modifier
-                            .fillMaxWidth(progress)
-                            .fillMaxHeight()
+                            .fillMaxWidth()
+                            .height(8.dp)
                             .clip(CircleShape)
-                            .background(tint),
-                    )
+                            .background(colors.onSurface.copy(alpha = 0.1f)),
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(progress)
+                                .fillMaxHeight()
+                                .clip(CircleShape)
+                                .background(tint),
+                        )
+                    }
                 }
                 Text(
-                    stringResource(R.string.budget_usage, percentage(percent, displayLocale()), format(data.limit)),
+                    stringResource(R.string.budget_usage, usage, format(data.limit)),
                     style = type.bodyMedium,
                 )
             }
@@ -119,6 +129,9 @@ internal fun HomeScreen(
             HorizontalDivider()
             Metric(stringResource(R.string.daily_amount), requireNotNull(summary.dailyCents))
             Text(stringResource(R.string.days_hint), style = type.bodySmall, color = colors.onSurfaceVariant)
+        }
+        if (!privacy.hidden && data.chart != null && data.chart.slices.isNotEmpty()) {
+            ChartLegend(data.chart, openCategory, edit)
         }
         if (data.recent.isEmpty()) {
             SobrouCard {

@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sobrou.app.SobrouApplication
-import com.sobrou.app.data.preferences.ThemeMode
+import com.sobrou.app.data.preferences.*
 import com.sobrou.app.data.repository.BudgetRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.time.YearMonth
 
-enum class SettingsDialog { Limit, Theme }
+enum class SettingsDialog { Limit, Theme, PaletteChoice, ChartChoice }
 
 enum class SettingsError { Save, MonthChanged }
 
@@ -29,11 +29,17 @@ class SettingsViewModel(
     private val budgets by lazy { BudgetRepository(app.database.dao(), app.preferences) }
     private val state = MutableStateFlow(SettingsState())
     val ui = state.asStateFlow()
-    val theme =
-        app.preferences.theme
-            .catch { error ->
-                if (error is IOException) emit(ThemeMode.SYSTEM) else throw error
-            }.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
+    private fun <T> Flow<T>.preference(default: T) =
+        catch { error -> if (error is IOException) emit(default) else throw error }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, default)
+
+    val theme = app.preferences.theme.preference(ThemeMode.SYSTEM)
+    val palette = app.preferences.palette.preference(Palette.GREEN)
+    val limitView = app.preferences.limitView.preference(LimitView.BAR)
+
+    fun changePalette(value: Palette) = save { app.preferences.setPalette(value) }
+
+    fun changeLimitView(value: LimitView) = save { app.preferences.setLimitView(value) }
 
     fun limit(month: YearMonth) =
         app.database

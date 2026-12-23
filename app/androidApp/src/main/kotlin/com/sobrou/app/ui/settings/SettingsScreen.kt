@@ -28,12 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
-import com.sobrou.app.data.preferences.ThemeMode
+import com.sobrou.app.data.preferences.*
 import com.sobrou.app.ui.LocalPrivacy
 import com.sobrou.app.ui.components.BankInput
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.components.centsInput
 import com.sobrou.app.ui.theme.ScreenPadding
+import com.sobrou.app.ui.theme.title
 import com.sobrou.app.util.*
 import java.time.YearMonth
 
@@ -49,6 +50,8 @@ internal fun SettingsRoute(
     month: YearMonth,
     model: SettingsViewModel = viewModel(),
 ) {
+    val palette by model.palette.collectAsStateWithLifecycle()
+    val chart by model.limitView.collectAsStateWithLifecycle()
     val theme by model.theme.collectAsStateWithLifecycle()
     val state by model.ui.collectAsStateWithLifecycle()
     var attempt by remember { mutableIntStateOf(0) }
@@ -66,8 +69,10 @@ internal fun SettingsRoute(
         val limit = result?.getOrNull()
         when {
             limit != null -> {
-                SettingsScreen(month, limit, theme, version, model::show)
-                if (state.dialog != null) {
+                SettingsScreen(month, limit, theme, version, palette, chart, model::show)
+                if (state.dialog == SettingsDialog.PaletteChoice || state.dialog == SettingsDialog.ChartChoice) {
+                    AppearanceDialog(state, palette, chart, { model.show(null) }, model::changePalette, model::changeLimitView)
+                } else if (state.dialog != null) {
                     SettingsDialogContent(
                         month,
                         limit,
@@ -94,6 +99,8 @@ internal fun SettingsScreen(
     limit: Long,
     theme: ThemeMode,
     version: String,
+    palette: Palette = Palette.GREEN,
+    chart: LimitView = LimitView.BAR,
     open: (SettingsDialog) -> Unit,
 ) {
     val type = MaterialTheme.typography
@@ -109,6 +116,12 @@ internal fun SettingsScreen(
         Text(stringResource(R.string.appearance), style = type.titleMedium)
         SettingCard(stringResource(R.string.theme_title), stringResource(theme.label())) {
             open(SettingsDialog.Theme)
+        }
+        SettingCard(stringResource(R.string.palette_title), stringResource(palette.title())) {
+            open(SettingsDialog.PaletteChoice)
+        }
+        SettingCard(stringResource(R.string.chart_title), stringResource(chart.title())) {
+            open(SettingsDialog.ChartChoice)
         }
         val (lockedOnReturn, _, changeLock) = LocalPrivacy.current
         Text(stringResource(R.string.privacy), style = type.titleMedium)

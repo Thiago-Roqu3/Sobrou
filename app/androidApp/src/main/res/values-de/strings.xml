@@ -99,4 +99,18 @@
     <string name="result_total">Gefilterte Summe</string>
     <string name="result_count">Ausgaben: %1$d</string>
     <string name="empty_filters">Keine Ausgaben gefunden. Suche ändern oder Filter löschen.</string>
+    <string name="palette_title">Farbpalette</string>
+    <string name="palette_green">Grün</string>
+    <string name="palette_blue">Blau</string>
+    <string name="palette_violet">Violett</string>
+    <string name="palette_clay">Terrakotta</string>
+    <string name="chart_title">Budget auf der Startseite</string>
+    <string name="chart_bar">Fortschrittsbalken</string>
+    <string name="chart_categories">Ring nach Kategorie</string>
+    <string name="chart_expenses">Ring nach Ausgabe</string>
+    <string name="ring_available">Der graue Anteil ist noch verfügbar</string>
+    <string name="ring_excess">%1$s über dem Limit</string>
+    <string name="see_category">Ausgaben dieser Kategorie anzeigen</string>
+    <string name="legend_previous">Vorherige Einträge</string>
+    <string name="legend_next">Nächste Einträge</string>
 </resources>

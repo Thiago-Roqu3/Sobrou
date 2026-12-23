@@ -81,12 +81,13 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
         ) { page ->
             when (page) {
                 Destination.Home -> {
-                    HomeRoute(edit = editor::open) {
+                    fun openHistory(selected: Long?) {
                         filters.reset()
                         month = null
-                        category = null
+                        category = selected
                         current = Destination.Expenses
                     }
+                    HomeRoute(edit = editor::open, openCategory = ::openHistory) { openHistory(null) }
                 }
                 Destination.Summary -> {
                     SummaryRoute(YearMonth.parse(summaryMonth)) { summaryMonth = it.toString() }

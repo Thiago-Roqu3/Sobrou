@@ -99,4 +99,18 @@
     <string name="result_total">Matching total</string>
     <string name="result_count">Expenses: %1$d</string>
     <string name="empty_filters">No expenses found. Change your search or clear the filters.</string>
+    <string name="palette_title">Color palette</string>
+    <string name="palette_green">Green</string>
+    <string name="palette_blue">Blue</string>
+    <string name="palette_violet">Violet</string>
+    <string name="palette_clay">Terracotta</string>
+    <string name="chart_title">Budget on Home</string>
+    <string name="chart_bar">Progress bar</string>
+    <string name="chart_categories">Ring by category</string>
+    <string name="chart_expenses">Ring by expense</string>
+    <string name="ring_available">The gray portion is still available</string>
+    <string name="ring_excess">%1$s over budget</string>
+    <string name="see_category">View expenses in this category</string>
+    <string name="legend_previous">Previous items</string>
+    <string name="legend_next">Next items</string>
 </resources>

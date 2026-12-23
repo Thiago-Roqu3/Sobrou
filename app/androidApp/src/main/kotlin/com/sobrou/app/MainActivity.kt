@@ -146,6 +146,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings: SettingsViewModel = viewModel()
+            val palette by settings.palette.collectAsStateWithLifecycle()
             val theme by settings.theme.collectAsStateWithLifecycle()
             val dark =
                 when (theme) {
@@ -159,7 +160,7 @@ class MainActivity : FragmentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(0xE6FFFFFF.toInt(), 0x80111315.toInt()) { dark },
                 )
             }
-            SobrouTheme(darkTheme = dark) { ProtectedContent() }
+            SobrouTheme(darkTheme = dark, palette = palette) { ProtectedContent() }
         }
     }
 }

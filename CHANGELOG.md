@@ -1,3 +1,29 @@
+# Sobrou 0.0.4-beta
+
+[Baixar APK para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.4-beta/Sobrou-0.0.4-beta.apk) · [Baixar SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.4-beta/Sobrou-0.0.4-beta.apk.sha512)
+
+Se você usa a versão 0.0.3-beta oficial, instale a atualização sobre ela. O certificado de distribuição foi mantido. Desinstalar apaga os registros locais.
+
+## Personalize o Início
+
+- Em **Ajustes → Aparência**, escolha verde, azul, violeta ou terracota no modo claro ou escuro.
+- Em **Limite no Início**, mantenha a barra padrão ou ative o círculo por categoria ou por gasto.
+- Toque na legenda para abrir o histórico da categoria ou editar o lançamento.
+- A parte cinza representa o saldo disponível. Se o limite for ultrapassado, o app mostra o excesso em reais.
+- Ao ocultar os valores no Início, o gráfico e a legenda também desaparecem.
+
+## Verificações
+
+Passaram 48 testes locais e 10 no Galaxy A36, incluindo verificações de privacidade e persistência das preferências. [Roteiro de testes](https://github.com/Thiago-Roqu3/Sobrou/blob/v0.0.4-beta/TESTES-0.0.4-beta.md).
+
+Para verificar o APK no PowerShell, execute `Get-FileHash .\Sobrou-0.0.4-beta.apk -Algorithm SHA512` e compare o resultado com o arquivo de verificação.
+
+SHA-512 do APK assinado
+
+`f832b8e7b88af6c3a31f90f821a093ab45542e05161ef607be58f68b09e857b2ff496f7a5534ca4a259bc9d2380d9150d72fbac3d0d6c684a0ea28ddedc33472`
+
+---
+
 # Sobrou 0.0.3-beta
 
 [Baixar APK para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.3-beta/Sobrou-0.0.3-beta.apk) · [Baixar SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.3-beta/Sobrou-0.0.3-beta.apk.sha512)

@@ -99,4 +99,18 @@
     <string name="result_total">Totale trovato</string>
     <string name="result_count">Spese: %1$d</string>
     <string name="empty_filters">Nessuna spesa trovata. Modifica la ricerca o cancella i filtri.</string>
+    <string name="palette_title">Tavolozza dei colori</string>
+    <string name="palette_green">Verde</string>
+    <string name="palette_blue">Blu</string>
+    <string name="palette_violet">Viola</string>
+    <string name="palette_clay">Terracotta</string>
+    <string name="chart_title">Limite nella Home</string>
+    <string name="chart_bar">Barra di avanzamento</string>
+    <string name="chart_categories">Anello per categoria</string>
+    <string name="chart_expenses">Anello per spesa</string>
+    <string name="ring_available">La parte grigia è ancora disponibile</string>
+    <string name="ring_excess">%1$s oltre il limite</string>
+    <string name="see_category">Vedi le spese della categoria</string>
+    <string name="legend_previous">Elementi precedenti</string>
+    <string name="legend_next">Elementi successivi</string>
 </resources>

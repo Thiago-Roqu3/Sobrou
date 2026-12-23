@@ -99,4 +99,18 @@
     <string name="result_total">Total des résultats</string>
     <string name="result_count">Dépenses : %1$d</string>
     <string name="empty_filters">Aucune dépense trouvée. Modifiez la recherche ou effacez les filtres.</string>
+    <string name="palette_title">Palette de couleurs</string>
+    <string name="palette_green">Vert</string>
+    <string name="palette_blue">Bleu</string>
+    <string name="palette_violet">Violet</string>
+    <string name="palette_clay">Terre cuite</string>
+    <string name="chart_title">Budget sur l’accueil</string>
+    <string name="chart_bar">Barre de progression</string>
+    <string name="chart_categories">Anneau par catégorie</string>
+    <string name="chart_expenses">Anneau par dépense</string>
+    <string name="ring_available">La partie grise reste disponible</string>
+    <string name="ring_excess">Dépassement de %1$s</string>
+    <string name="see_category">Voir les dépenses de la catégorie</string>
+    <string name="legend_previous">Éléments précédents</string>
+    <string name="legend_next">Éléments suivants</string>
 </resources>

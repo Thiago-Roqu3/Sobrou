@@ -1,6 +1,6 @@
 # Sobrou
 
-**Pré-lançamento 0.0.3-beta** · [Notas da versão](CHANGELOG.md)
+**Pré-lançamento 0.0.4-beta** · [Notas da versão](CHANGELOG.md)
 
 Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. Funciona offline, sem cadastro.
 

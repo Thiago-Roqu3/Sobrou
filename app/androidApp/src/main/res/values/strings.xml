@@ -109,4 +109,18 @@
     <string name="result_total">Total encontrado</string>
     <string name="result_count">Gastos: %1$d</string>
     <string name="empty_filters">Nenhum gasto encontrado. Altere a busca ou limpe os filtros.</string>
+    <string name="palette_title">Paleta de cores</string>
+    <string name="palette_green">Verde</string>
+    <string name="palette_blue">Azul</string>
+    <string name="palette_violet">Violeta</string>
+    <string name="palette_clay">Terracota</string>
+    <string name="chart_title">Limite no Início</string>
+    <string name="chart_bar">Barra de progresso</string>
+    <string name="chart_categories">Círculo por categoria</string>
+    <string name="chart_expenses">Círculo por gasto</string>
+    <string name="ring_available">A parte cinza ainda está disponível</string>
+    <string name="ring_excess">Acima do limite em %1$s</string>
+    <string name="see_category">Ver gastos da categoria</string>
+    <string name="legend_previous">Itens anteriores</string>
+    <string name="legend_next">Próximos itens</string>
 </resources>

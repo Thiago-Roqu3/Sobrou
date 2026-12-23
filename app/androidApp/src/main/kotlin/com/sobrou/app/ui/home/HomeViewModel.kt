@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import com.sobrou.app.SobrouApplication
 import com.sobrou.app.data.local.SobrouDao
 import com.sobrou.app.domain.*
+import com.sobrou.app.data.preferences.LimitView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
@@ -29,19 +30,22 @@ sealed interface HomeState {
         val limit: Long,
         val summary: BudgetSummary,
         val recent: List<RecentExpense>,
+        val chart: ChartData? = null,
     ) : HomeState
 }
 
 internal fun observeHome(
     dao: SobrouDao,
     today: LocalDate,
+    mode: Flow<LimitView> = flowOf(LimitView.BAR),
 ): Flow<HomeState> {
     val month = MonthWindow(today)
     return combine(
         dao.budget(month.key),
         dao.expenses(month.startDay, month.endExclusive),
         dao.categories(),
-    ) { budget, expenses, categories ->
+        mode.distinctUntilChanged(),
+    ) { budget, expenses, categories, view ->
         if (budget == null) return@combine HomeState.Loading
         val totals = BudgetCalculator.calculate(month, budget.limitCents, expenses.map { it.amountCents })
         val names = categories.associateBy({ it.id }) { it.name }
@@ -52,7 +56,8 @@ internal fun observeHome(
                 .map {
                     RecentExpense(names.getValue(it.categoryId), it)
                 }.toList()
-        HomeState.Ready(month, budget.limitCents, totals, recent)
+        val chart = buildChart(view, expenses, budget.limitCents, totals.spentCents)
+        HomeState.Ready(month, budget.limitCents, totals, recent, chart)
     }
 }
 
@@ -74,7 +79,8 @@ class HomeViewModel(
             .flatMapLatest {
                 days
                     .flatMapLatest { today ->
-                        observeHome((application as SobrouApplication).database.dao(), today)
+                        val app = application as SobrouApplication
+                        observeHome(app.database.dao(), today, app.preferences.limitView)
                     }.catch { emit(HomeState.Failed) }
             }.flowOn(Dispatchers.Default)
 

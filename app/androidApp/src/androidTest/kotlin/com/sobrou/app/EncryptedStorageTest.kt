@@ -10,6 +10,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sobrou.app.data.local.*
 import com.sobrou.app.data.preferences.UserPreferences
+import com.sobrou.app.data.preferences.Palette
+import com.sobrou.app.data.preferences.settings
+import com.sobrou.app.data.preferences.LimitView
+import com.sobrou.app.data.repository.BudgetRepository
+import com.sobrou.app.data.repository.ExpenseRepository
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -97,13 +104,97 @@ class EncryptedStorageTest {
         }
     }
 
+    @Test fun optInChartSurvivesReopeningWithoutLeakingHiddenData() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        org.junit.Assume.assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val prefs = app.preferences
+        val repo = ExpenseRepository(app.database)
+        val marker = "private-" + UUID.randomUUID()
+        val day = LocalDate.now().toEpochDay()
+        val id = runBlocking {
+            prefs.setLock(enabled = false)
+            prefs.setBalanceHidden(hidden = false)
+            prefs.setLimitView(LimitView.BAR)
+            prefs.setPalette(Palette.GREEN)
+            BudgetRepository(app.database.dao(), prefs).save(YearMonth.now(), 10000)
+            repo.add(3175, 1, day, marker)
+        }
+        fun label(resource: Int) = context.getString(resource)
+        fun awaitLabel(resource: Int) {
+            compose.waitUntil(12000) { compose.onAllNodesWithText(label(resource)).fetchSemanticsNodes().isNotEmpty() }
+        }
+        fun navigate(resource: Int) {
+            val title = label(resource)
+            compose.onNode((hasText(title) or hasContentDescription(title)) and hasClickAction()).performClick()
+        }
+        fun choose(setting: Int, value: Int) {
+            awaitLabel(setting)
+            compose.onNodeWithText(label(setting)).performScrollTo().performClick()
+            awaitLabel(value)
+            compose.onNodeWithText(label(value)).performScrollTo().performClick()
+            compose.waitUntil(8000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        }
+        fun assertPrivate() {
+            awaitLabel(R.string.show_balance)
+            for (text in listOf("%", "R$", "BRL", marker, label(R.string.chart_expenses), label(R.string.chart_categories))) {
+                compose.onAllNodes(hasText(text, substring = true), useUnmergedTree = true).assertCountEquals(0)
+            }
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                awaitLabel(R.string.hide_balance)
+                compose.onNodeWithText(label(R.string.chart_categories)).assertDoesNotExist()
+                navigate(R.string.settings)
+                choose(R.string.palette_title, R.string.palette_blue)
+                choose(R.string.chart_title, R.string.chart_categories)
+                navigate(R.string.home)
+                awaitLabel(R.string.chart_categories)
+                compose.onAllNodesWithText(label(R.string.cat_food)).onFirst().performScrollTo().performClick()
+                awaitLabel(R.string.clear_filters)
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(marker))
+                compose.onNodeWithText(marker).assertExists()
+                navigate(R.string.settings)
+                choose(R.string.chart_title, R.string.chart_expenses)
+                navigate(R.string.home)
+                awaitLabel(R.string.chart_expenses)
+                compose.onNodeWithText(label(R.string.hide_balance)).performClick()
+                assertPrivate()
+            }
+            ActivityScenario.launch(MainActivity::class.java).use {
+                assertPrivate()
+                compose.onNodeWithText(label(R.string.show_balance)).performClick()
+                awaitLabel(R.string.chart_expenses)
+                compose.onNodeWithText(marker).assertDoesNotExist()
+                assertEquals(Palette.BLUE, runBlocking { prefs.palette.first() })
+                assertEquals(LimitView.EXPENSE, runBlocking { prefs.limitView.first() })
+                val persisted = runBlocking { context.settings.data.first().asMap() }
+                assertFalse(persisted.values.any { marker in it.toString() })
+                compose.onNodeWithText("#1 ·", substring = true).performScrollTo().performClick()
+                compose.waitUntil(8000) { compose.onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithText(marker).assertExists()
+            }
+        } finally {
+            runBlocking {
+                app.database.dao().expenseById(id)?.let { repo.delete(it) }
+                prefs.setPalette(Palette.GREEN)
+                prefs.setLimitView(LimitView.BAR)
+                prefs.setBalanceHidden(hidden = false)
+            }
+        }
+    }
+
     @Test fun lockedLaunchDoesNotExposeBudget() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         org.junit.Assume.assumeTrue(context.packageName.endsWith(".isolatedtests"))
         val prefs = UserPreferences(context)
         val prior = runBlocking { prefs.lockEnabled.first() }
-        runBlocking { prefs.setLock(true) }
+        val priorChart = runBlocking { prefs.limitView.first() }
+        runBlocking {
+            prefs.setLimitView(LimitView.EXPENSE)
+            prefs.setLock(enabled = true)
+        }
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 fun assertLocked() {
@@ -112,6 +203,8 @@ class EncryptedStorageTest {
                         compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
                     }
                     compose.onNodeWithText(label).assertIsDisplayed()
+                    compose.onAllNodes(hasText("%", substring = true), useUnmergedTree = true).assertCountEquals(0)
+                    compose.onNodeWithText(context.getString(R.string.chart_expenses)).assertDoesNotExist()
                     compose.onAllNodes(hasText("R$", substring = true), useUnmergedTree = true).assertCountEquals(0)
                 }
                 assertLocked()
@@ -122,7 +215,10 @@ class EncryptedStorageTest {
                 assertLocked()
             }
         } finally {
-            runBlocking { prefs.setLock(prior) }
+            runBlocking {
+                prefs.setLock(prior)
+                prefs.setLimitView(priorChart)
+            }
         }
     }
 

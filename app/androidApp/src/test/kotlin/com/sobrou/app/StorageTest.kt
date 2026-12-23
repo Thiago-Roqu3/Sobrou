@@ -2,6 +2,7 @@ package com.sobrou.app
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.sobrou.app.data.local.*
 import com.sobrou.app.data.preferences.*
 import com.sobrou.app.data.repository.BudgetRepository
@@ -407,5 +408,28 @@ class StorageTest {
         } finally {
             db.close()
         }
+    }
+
+    @Test fun appearanceDefaultsAndUnknownValuesKeepPrivacySettings() = runBlocking {
+        val prefs = UserPreferences(context)
+        assertEquals(LimitView.BAR, prefs.limitView.first())
+        assertEquals(Palette.GREEN, prefs.palette.first())
+        prefs.setLock(enabled = true)
+        prefs.setBalanceHidden(hidden = true)
+        prefs.setTheme(ThemeMode.DARK)
+        prefs.setPalette(Palette.VIOLET)
+        prefs.setLimitView(LimitView.EXPENSE)
+        val reopened = UserPreferences(context)
+        assertEquals(Palette.VIOLET, reopened.palette.first())
+        assertEquals(LimitView.EXPENSE, reopened.limitView.first())
+        context.settings.edit {
+            it[stringPreferencesKey("palette")] = "unknown"
+            it[stringPreferencesKey("limit_view")] = "unknown"
+        }
+        assertEquals(Palette.GREEN, reopened.palette.first())
+        assertEquals(LimitView.BAR, reopened.limitView.first())
+        assertEquals(ThemeMode.DARK, reopened.theme.first())
+        assertTrue(reopened.lockEnabled.first())
+        assertTrue(reopened.balanceHidden.first())
     }
 }
