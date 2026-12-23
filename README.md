@@ -49,6 +49,6 @@ O [módulo Android](app/androidApp/) usa Kotlin, Jetpack Compose, Material 3, Vi
 
 O Sobrou protege a senha do banco com o Android Keystore. O bloqueio opcional controla a interface. A opção de ocultar valores aplica-se à tela Início.
 
-Ainda não há backup ou sincronização. Desinstalar o aplicativo, limpar os dados ou perder a chave local pode tornar os registros irrecuperáveis. Para instalar uma atualização sobre uma versão existente, mantenha a mesma assinatura. Depois de migrar o banco para a versão 1.1, não volte para a versão 1.0.
+Ainda não há backup ou sincronização. Desinstalar o aplicativo, limpar os dados ou perder a chave local pode tornar os registros irrecuperáveis. Para instalar uma atualização sobre uma versão existente, mantenha a mesma assinatura.
 
 Este repositório contém o código-fonte. As chaves de assinatura e os APKs ficam fora do controle de versão.
