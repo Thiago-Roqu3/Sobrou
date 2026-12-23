@@ -14,6 +14,8 @@ import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.ui.expenses.ExpenseDay
 import com.sobrou.app.ui.expenses.ExpensesScreen
 import com.sobrou.app.ui.expenses.History
+import com.sobrou.app.ui.expenses.HistoryFilters
+import com.sobrou.app.ui.expenses.Period
 import com.sobrou.app.ui.theme.SobrouTheme
 import com.sobrou.app.util.money
 import org.junit.Assert.*
@@ -70,15 +72,43 @@ class LocaleTest {
             )
         for ((tag, title, category, date, monthName) in cases) {
             compose.runOnIdle { selection.value = tag }
+            val list = compose.onAllNodes(hasScrollToIndexAction()).onFirst()
+            list.performScrollToIndex(0)
             compose.onNodeWithText(title).assertExists()
             compose.onNodeWithText(monthName, substring = true).assertExists()
             compose.onAllNodesWithText(category).onFirst().assertExists()
+            list.performScrollToNode(hasText("Nota original"))
             compose.onNodeWithText(date).assertExists()
             compose.onNodeWithText("Nota original").assertExists()
             val value = money(expense.amountCents, Locale.forLanguageTag(tag))
             assertTrue(value.contains("R$") || value.contains("BRL"))
             assertEquals("125099", value.filter { it.isDigit() })
             compose.onAllNodesWithText(value).onFirst().assertExists()
+        }
+    }
+
+    @Test fun searchPeriodAndReset() {
+        val filters = HistoryFilters()
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val month = YearMonth.now()
+        compose.setContent {
+            SobrouTheme {
+                ExpensesScreen(History(emptyList(), emptyList(), 0L), month, null, {}, {}, filters = filters)
+            }
+        }
+        compose.onNode(hasSetTextAction()).performTextInput("Café")
+        compose.runOnIdle { assertEquals("Café", filters.query) }
+        compose.onNodeWithText(base.getString(R.string.choose_period)).performClick()
+        compose.onNodeWithText(base.getString(R.string.last_week_days)).performClick()
+        compose.runOnIdle { assertEquals(Period.Week, filters.period) }
+        compose.onNodeWithText(base.getString(R.string.last_week_days)).performClick()
+        compose.onNodeWithText(base.getString(R.string.custom_period)).performClick()
+        compose.onNodeWithText(base.getString(R.string.apply_range)).assertIsNotEnabled()
+        compose.onNodeWithText(base.getString(R.string.cancel_edit)).performClick()
+        compose.onNodeWithText(base.getString(R.string.clear_filters)).performClick()
+        compose.runOnIdle {
+            assertEquals("", filters.query)
+            assertEquals(Period.Month, filters.period)
         }
     }
 }

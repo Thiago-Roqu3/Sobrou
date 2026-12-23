@@ -57,11 +57,8 @@
     <string name="next_month">Nächster Monat</string>
     <string name="current_month">Aktueller Monat</string>
     <string name="all_categories">Alle</string>
-    <string name="filtered_total">Summe der Kategorie</string>
     <string name="history_total">Monatssumme</string>
     <string name="yesterday">Gestern</string>
-    <string name="no_matches">Keine Ausgaben in dieser Kategorie für %1$s.</string>
-    <string name="clear_category">Alle Kategorien anzeigen</string>
     <string name="history_empty">Keine Ausgaben für %1$s. Wähle einen anderen Monat oder tippe auf +, um eine Ausgabe einzutragen.</string>
     <string name="history_error">Der Verlauf konnte nicht geladen werden.</string>
     <string name="edit_expense">Ausgabe bearbeiten</string>
@@ -91,4 +88,15 @@
     <string name="cat_bills">Rechnungen</string>
     <string name="cat_shopping">Einkäufe</string>
     <string name="cat_other">Sonstiges</string>
+    <string name="search_notes">Notizen durchsuchen</string>
+    <string name="clear_search">Suche löschen</string>
+    <string name="choose_period">Zeitraum wählen</string>
+    <string name="last_week_days">Letzte 7 Tage</string>
+    <string name="last_thirty_days">Letzte 30 Tage</string>
+    <string name="custom_period">Eigener Zeitraum</string>
+    <string name="apply_range">Anwenden</string>
+    <string name="clear_filters">Filter löschen</string>
+    <string name="result_total">Gefilterte Summe</string>
+    <string name="result_count">Ausgaben: %1$d</string>
+    <string name="empty_filters">Keine Ausgaben gefunden. Suche ändern oder Filter löschen.</string>
 </resources>

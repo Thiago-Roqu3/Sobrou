@@ -42,12 +42,14 @@ fun categoryName(id: Long): String =
 fun money(
     cents: Long,
     locale: Locale,
-): String {
+): String = money(cents.toBigInteger(), locale)
+
+fun money(cents: java.math.BigInteger, locale: Locale): String {
     val formatter = NumberFormat.getCurrencyInstance(locale)
     formatter.currency = Currency.getInstance("BRL")
     formatter.minimumFractionDigits = 2
     formatter.maximumFractionDigits = 2
-    return formatter.format(java.math.BigDecimal.valueOf(cents, 2))
+    return formatter.format(java.math.BigDecimal(cents, 2))
 }
 
 @Composable

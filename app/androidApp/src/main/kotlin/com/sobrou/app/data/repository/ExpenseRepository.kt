@@ -41,13 +41,17 @@ class ExpenseRepository(
                 note = if (note == original.note) original.note else cleanNote(note),
             )
         database.withTransaction {
+            check(dao.expenseById(original.id) == original)
             checkTotal(updated)
             check(dao.update(updated) == 1)
         }
     }
 
     suspend fun delete(expense: ExpenseEntity) {
-        check(dao.delete(expense) == 1)
+        database.withTransaction {
+            check(dao.expenseById(expense.id) == expense)
+            check(dao.delete(expense) == 1)
+        }
     }
 
     suspend fun restore(expense: ExpenseEntity) = insert(expense)

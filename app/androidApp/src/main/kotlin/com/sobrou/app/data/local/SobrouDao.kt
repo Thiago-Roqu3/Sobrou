@@ -37,6 +37,9 @@ interface SobrouDao {
     @Insert
     suspend fun insert(expense: ExpenseEntity): Long
 
+    @Query("SELECT * FROM expenses WHERE id = :id")
+    suspend fun expenseById(id: Long): ExpenseEntity?
+
     @Update
     suspend fun update(expense: ExpenseEntity): Int
 

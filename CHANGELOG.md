@@ -1,3 +1,32 @@
+# Sobrou 0.0.3-beta
+
+[Baixar APK para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.3-beta/Sobrou-0.0.3-beta.apk) · [Baixar SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.3-beta/Sobrou-0.0.3-beta.apk.sha512)
+
+O APK usa o mesmo certificado de distribuição da 0.0.2-beta. Se você instalou aquela versão pelo GitHub, instale esta atualização por cima dela. Desinstalar apaga os dados locais.
+
+## Novidades
+
+- Pesquise notas sem se preocupar com acentos ou maiúsculas.
+- Combine categoria e período para ver a quantidade de gastos e o total encontrado.
+- Escolha hoje, últimos 7 ou 30 dias, mês atual, mês anterior ou um intervalo no calendário.
+- Use os novos filtros em qualquer um dos seis idiomas disponíveis.
+
+## Correções e testes
+
+O histórico acompanha a virada do mês quando o mês atual está selecionado. O app também evita que uma edição ou exclusão desatualizada substitua dados mais recentes e calcula totais de vários meses com precisão inteira.
+
+Passaram 39 testes locais e 9 no Galaxy A36. [Ver roteiro de testes](https://github.com/Thiago-Roqu3/Sobrou/blob/v0.0.3-beta/TESTES-0.0.3-beta.md).
+
+## Verificar o download
+
+No PowerShell, execute `Get-FileHash .\Sobrou-0.0.3-beta.apk -Algorithm SHA512` e compare o resultado com o arquivo de verificação.
+
+SHA-512 do APK assinado
+
+`2ee6549f37b9a44acc56677ebdbd81258b1034319fb6e63479fc17a72a043457cd86261c73be6c2dde192898e5058de14498808fefb2f861cd943fc00354de09`
+
+---
+
 # Sobrou 0.0.2-beta
 
 Primeira beta com assinatura de distribuição. O APK mantém os seis idiomas e a moeda em reais.

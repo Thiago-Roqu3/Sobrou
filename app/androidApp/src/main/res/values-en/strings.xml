@@ -57,11 +57,8 @@
     <string name="next_month">Next month</string>
     <string name="current_month">This month</string>
     <string name="all_categories">All</string>
-    <string name="filtered_total">Category total</string>
     <string name="history_total">Monthly total</string>
     <string name="yesterday">Yesterday</string>
-    <string name="no_matches">No expenses in this category in %1$s.</string>
-    <string name="clear_category">Show all categories</string>
     <string name="history_empty">No expenses in %1$s. Choose another month or tap + to add an expense.</string>
     <string name="history_error">Could not load the expense history.</string>
     <string name="edit_expense">Edit expense</string>
@@ -91,4 +88,15 @@
     <string name="cat_bills">Bills</string>
     <string name="cat_shopping">Shopping</string>
     <string name="cat_other">Other</string>
+    <string name="search_notes">Search notes</string>
+    <string name="clear_search">Clear search</string>
+    <string name="choose_period">Choose period</string>
+    <string name="last_week_days">Last 7 days</string>
+    <string name="last_thirty_days">Last 30 days</string>
+    <string name="custom_period">Custom range</string>
+    <string name="apply_range">Apply</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="result_total">Matching total</string>
+    <string name="result_count">Expenses: %1$d</string>
+    <string name="empty_filters">No expenses found. Change your search or clear the filters.</string>
 </resources>

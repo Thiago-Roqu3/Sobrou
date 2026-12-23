@@ -6,7 +6,9 @@ import com.sobrou.app.data.local.*
 import com.sobrou.app.data.preferences.*
 import com.sobrou.app.data.repository.BudgetRepository
 import com.sobrou.app.data.repository.ExpenseRepository
+import com.sobrou.app.ui.expenses.DayRange
 import com.sobrou.app.ui.expenses.observeHistory
+import kotlinx.coroutines.flow.flowOf
 import com.sobrou.app.ui.home.HomeState
 import com.sobrou.app.ui.home.observeHome
 import com.sobrou.app.ui.summary.observeSummary
@@ -361,4 +363,49 @@ class StorageTest {
                 assertEquals(mode, UserPreferences(context).theme.first())
             }
         }
+
+    @Test fun combinedFiltersAndStaleEdits() = runBlocking {
+        val db = testDatabase(context)
+        try {
+            val dao = db.dao()
+            val repo = ExpenseRepository(db)
+            val first = LocalDate.of(2024, 12, 31).toEpochDay()
+            val range = DayRange(first, first + 1)
+            repo.add(1, 1, first - 1, "Café")
+            repo.add(20, 1, first, "CAFÉ 100%")
+            repo.add(30, 1, first + 1, "cafe")
+            repo.add(40, 2, first + 1, "Café")
+            repo.add(50, 1, first + 1, "")
+            repo.add(60, 1, first + 2, "Café")
+            suspend fun find(term: String) = observeHistory(dao, range, 1L, flowOf(term)).first()
+            val result = find(" cafe ")
+            assertEquals(2, result.count)
+            assertEquals(50L, result.total)
+            assertEquals(listOf(first + 1, first), result.days.map { it.day })
+            assertEquals(20L, find("%").total)
+            assertEquals(0, find("_").count)
+            assertEquals(100L, find(" ").total)
+            val old = result.days.first().entries.single()
+            repo.edit(old, 99, 1, first, "Chá")
+            kotlin.test.assertFailsWith<IllegalStateException> { repo.edit(old, 88, 1, first, "") }
+            kotlin.test.assertFailsWith<IllegalStateException> { repo.delete(old) }
+            assertEquals(99L, find("cha").total)
+            assertEquals(20L, find("café").total)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun multipleMonthsKeepExactCents() = runBlocking {
+        val db = testDatabase(context)
+        try {
+            val repo = ExpenseRepository(db)
+            repo.add(Long.MAX_VALUE, 1, 0, "")
+            repo.add(1, 1, 31, "")
+            val result = observeHistory(db.dao(), DayRange(0, 31), null, flowOf("")).first()
+            assertEquals("9223372036854775808", result.exactTotal.toString())
+        } finally {
+            db.close()
+        }
+    }
 }

@@ -57,11 +57,8 @@
     <string name="next_month">Mese successivo</string>
     <string name="current_month">Mese corrente</string>
     <string name="all_categories">Tutte</string>
-    <string name="filtered_total">Totale categoria</string>
     <string name="history_total">Totale del mese</string>
     <string name="yesterday">Ieri</string>
-    <string name="no_matches">Nessuna spesa in questa categoria per %1$s.</string>
-    <string name="clear_category">Mostra tutte le categorie</string>
     <string name="history_empty">Nessuna spesa per %1$s. Scegli un altro mese o tocca + per aggiungere una spesa.</string>
     <string name="history_error">Impossibile caricare la cronologia.</string>
     <string name="edit_expense">Modifica spesa</string>
@@ -91,4 +88,15 @@
     <string name="cat_bills">Bollette</string>
     <string name="cat_shopping">Acquisti</string>
     <string name="cat_other">Altro</string>
+    <string name="search_notes">Cerca nelle note</string>
+    <string name="clear_search">Cancella ricerca</string>
+    <string name="choose_period">Scegli periodo</string>
+    <string name="last_week_days">Ultimi 7 giorni</string>
+    <string name="last_thirty_days">Ultimi 30 giorni</string>
+    <string name="custom_period">Periodo personalizzato</string>
+    <string name="apply_range">Applica</string>
+    <string name="clear_filters">Cancella filtri</string>
+    <string name="result_total">Totale trovato</string>
+    <string name="result_count">Spese: %1$d</string>
+    <string name="empty_filters">Nessuna spesa trovata. Modifica la ricerca o cancella i filtri.</string>
 </resources>

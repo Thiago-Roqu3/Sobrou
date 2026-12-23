@@ -7,7 +7,12 @@ import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.domain.*
 import com.sobrou.app.ui.LocalPrivacy
 import com.sobrou.app.ui.Privacy
+import com.sobrou.app.ui.expenses.ExpensesRoute
+import com.sobrou.app.ui.expenses.HistoryFilters
 import com.sobrou.app.ui.home.HomeScreen
+import kotlinx.coroutines.runBlocking
+import org.robolectric.RuntimeEnvironment
+import java.time.YearMonth
 import com.sobrou.app.ui.home.HomeState
 import com.sobrou.app.ui.home.RecentExpense
 import com.sobrou.app.ui.onboarding.OnboardingScreen
@@ -68,5 +73,40 @@ class PrivacyUiTest {
         compose.onNodeWithText("Começar").assertIsNotEnabled()
         compose.onNode(hasSetTextAction()).performTextReplacement("2590")
         compose.onNodeWithText("Começar").assertIsEnabled()
+    }
+
+    @Test fun historyUpdatesWhileTypingAndClearing() {
+        val app = RuntimeEnvironment.getApplication() as TestApplication
+        val dao = app.database.dao()
+        val day = LocalDate.now().toEpochDay()
+        runBlocking {
+            dao.insert(ExpenseEntity(1234, 1, day, "Café da manhã"))
+            dao.insert(ExpenseEntity(4567, 2, day, "Frutas"))
+        }
+        compose.setContent {
+            val filters = remember { HistoryFilters() }
+            var category by remember { mutableStateOf<Long?>(null) }
+            SobrouTheme {
+                ExpensesRoute(YearMonth.now(), category, {}, { category = it }, {}, filters)
+            }
+        }
+        fun expectCount(count: Int) {
+            compose.waitUntil(10_000) {
+                compose.onAllNodesWithText("Gastos: $count").fetchSemanticsNodes().size == 1
+            }
+        }
+        expectCount(2)
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextInput("CAFE")
+        expectCount(1)
+        compose.onAllNodes(hasText("12,34", substring = true)).onFirst().assertExists()
+        search.performTextInput("xyz")
+        expectCount(0)
+        compose.onNodeWithContentDescription("Limpar busca").performClick()
+        expectCount(2)
+        compose.onAllNodesWithText("Alimentação").onFirst().performClick()
+        expectCount(1)
+        compose.onNodeWithText("Limpar filtros").performClick()
+        expectCount(2)
     }
 }

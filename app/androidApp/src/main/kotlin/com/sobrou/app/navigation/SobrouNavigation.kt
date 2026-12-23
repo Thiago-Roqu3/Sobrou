@@ -15,6 +15,7 @@ import com.sobrou.app.ui.components.SobrouBottomBar
 import com.sobrou.app.ui.editor.ExpenseEditorSheet
 import com.sobrou.app.ui.editor.ExpenseEditorViewModel
 import com.sobrou.app.ui.expenses.ExpensesRoute
+import com.sobrou.app.ui.expenses.HistoryFilters
 import com.sobrou.app.ui.home.HomeRoute
 import com.sobrou.app.ui.settings.SettingsRoute
 import com.sobrou.app.ui.summary.SummaryRoute
@@ -33,7 +34,8 @@ internal enum class Destination(
 internal fun SobrouNavigation(activeMonth: YearMonth) {
     var current by rememberSaveable { mutableStateOf(Destination.Home) }
     var summaryMonth by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
-    var month by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
+    val filters = remember { HistoryFilters() }
+    var month by rememberSaveable { mutableStateOf<String?>(null) }
     var category by rememberSaveable { mutableStateOf<Long?>(null) }
     val editor: ExpenseEditorViewModel = viewModel()
 
@@ -80,7 +82,8 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
             when (page) {
                 Destination.Home -> {
                     HomeRoute(edit = editor::open) {
-                        month = YearMonth.now().toString()
+                        filters.reset()
+                        month = null
                         category = null
                         current = Destination.Expenses
                     }
@@ -89,7 +92,14 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                     SummaryRoute(YearMonth.parse(summaryMonth)) { summaryMonth = it.toString() }
                 }
                 Destination.Expenses -> {
-                    ExpensesRoute(YearMonth.parse(month), category, { month = it.toString() }, { category = it }, editor::open)
+                    ExpensesRoute(
+                        month?.let { YearMonth.parse(it) } ?: activeMonth,
+                        category,
+                        { month = it.takeUnless { selected -> selected == activeMonth }?.toString() },
+                        { category = it },
+                        editor::open,
+                        filters,
+                    )
                 }
                 Destination.Settings -> SettingsRoute(activeMonth)
             }

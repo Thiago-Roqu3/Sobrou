@@ -25,6 +25,7 @@ import com.sobrou.app.ui.theme.ScreenPadding
 import com.sobrou.app.util.*
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 internal fun ExpensesRoute(
@@ -33,15 +34,24 @@ internal fun ExpensesRoute(
     changeMonth: (YearMonth) -> Unit,
     filter: (Long?) -> Unit,
     edit: (ExpenseEntity) -> Unit,
+    filters: HistoryFilters,
     model: ExpensesViewModel = viewModel(),
 ) {
     var attempt by remember { mutableIntStateOf(0) }
-    key(month, category, attempt) {
-        val query = remember(model) { model.history(month, category) }
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            today = LocalDate.now()
+            kotlinx.coroutines.delay(1.minutes)
+        }
+    }
+    val range = periodRange(filters.period, month, today, filters.custom)
+    key(range, category, attempt) {
+        val query = remember(model, filters) { model.history(range, category, snapshotFlow { filters.query }) }
         val result by query.collectAsStateWithLifecycle(null)
         val history = result?.getOrNull()
         when {
-            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit)
+            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters)
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
             else ->
                 Column(Modifier.padding(ScreenPadding)) {
@@ -60,10 +70,12 @@ internal fun ExpensesScreen(
     changeMonth: (YearMonth) -> Unit,
     filter: (Long?) -> Unit,
     edit: (ExpenseEntity) -> Unit = {},
+    filters: HistoryFilters = remember { HistoryFilters() },
 ) {
     val type = MaterialTheme.typography
     val period = monthLabel(month)
     val today = LocalDate.now().toEpochDay()
+    val filtered = category != null || filters.query.isNotEmpty() || filters.period != Period.Month
     val selected = history.categories.indexOfFirst { it.id == category } + 1
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -73,12 +85,18 @@ internal fun ExpensesScreen(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.expenses), Modifier.weight(1f), style = type.titleLarge)
-                if (month != YearMonth.now()) {
-                    TextButton(onClick = { changeMonth(YearMonth.now()) }) { Text(stringResource(R.string.current_month)) }
+                if (filtered || month != YearMonth.now()) {
+                    TextButton(onClick = {
+                        filters.reset()
+                        filter(null)
+                        changeMonth(YearMonth.now())
+                    }) { Text(stringResource(R.string.clear_filters)) }
                 }
             }
         }
-        item {
+        item { NoteSearch(filters) }
+        item { PeriodSelector(filters, month, changeMonth) }
+        if (filters.period == Period.Month) item {
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 IconButton(onClick = { changeMonth(month.minusMonths(1)) }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.previous_month))
@@ -114,18 +132,14 @@ internal fun ExpensesScreen(
         }
         item {
             SobrouCard {
-                Text(stringResource(if (category == null) R.string.history_total else R.string.filtered_total))
-                Text(format(history.total), style = type.headlineMedium)
+                Text(stringResource(if (filtered) R.string.result_total else R.string.history_total))
+                Text(money(history.exactTotal, displayLocale()), style = type.headlineMedium)
+                Text(stringResource(R.string.result_count, history.count))
             }
         }
         if (history.days.isEmpty()) {
             item {
-                Text(stringResource(if (category == null) R.string.history_empty else R.string.no_matches, period))
-                if (category != null) {
-                    TextButton(onClick = { filter(null) }) {
-                        Text(stringResource(R.string.clear_category))
-                    }
-                }
+                Text(if (filtered) stringResource(R.string.empty_filters) else stringResource(R.string.history_empty, period))
             }
         }
         history.days.forEach { group ->

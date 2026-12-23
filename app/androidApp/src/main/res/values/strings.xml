@@ -65,11 +65,8 @@
     <string name="next_month">Próximo mês</string>
     <string name="current_month">Mês atual</string>
     <string name="all_categories">Todos</string>
-    <string name="filtered_total">Total da categoria</string>
     <string name="history_total">Total do mês</string>
     <string name="yesterday">Ontem</string>
-    <string name="no_matches">Nenhum gasto nesta categoria em %1$s.</string>
-    <string name="clear_category">Mostrar todas as categorias</string>
     <string name="history_empty">Nenhum gasto em %1$s. Escolha outro mês ou toque em + para registrar um gasto.</string>
     <string name="history_error">Não foi possível carregar o histórico.</string>
 
@@ -101,4 +98,15 @@
     <string name="cat_bills">Contas</string>
     <string name="cat_shopping">Compras</string>
     <string name="cat_other">Outros</string>
+    <string name="search_notes">Pesquisar nas notas</string>
+    <string name="clear_search">Limpar busca</string>
+    <string name="choose_period">Escolher período</string>
+    <string name="last_week_days">Últimos 7 dias</string>
+    <string name="last_thirty_days">Últimos 30 dias</string>
+    <string name="custom_period">Período personalizado</string>
+    <string name="apply_range">Aplicar</string>
+    <string name="clear_filters">Limpar filtros</string>
+    <string name="result_total">Total encontrado</string>
+    <string name="result_count">Gastos: %1$d</string>
+    <string name="empty_filters">Nenhum gasto encontrado. Altere a busca ou limpe os filtros.</string>
 </resources>

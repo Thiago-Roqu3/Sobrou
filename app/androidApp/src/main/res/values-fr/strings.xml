@@ -57,11 +57,8 @@
     <string name="next_month">Mois suivant</string>
     <string name="current_month">Mois en cours</string>
     <string name="all_categories">Toutes</string>
-    <string name="filtered_total">Total de la catégorie</string>
     <string name="history_total">Total du mois</string>
     <string name="yesterday">Hier</string>
-    <string name="no_matches">Aucune dépense dans cette catégorie en %1$s.</string>
-    <string name="clear_category">Afficher toutes les catégories</string>
     <string name="history_empty">Aucune dépense en %1$s. Choisissez un autre mois ou appuyez sur + pour en ajouter une.</string>
     <string name="history_error">Impossible de charger l’historique.</string>
     <string name="edit_expense">Modifier la dépense</string>
@@ -91,4 +88,15 @@
     <string name="cat_bills">Factures</string>
     <string name="cat_shopping">Achats</string>
     <string name="cat_other">Autres</string>
+    <string name="search_notes">Rechercher dans les notes</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="choose_period">Choisir une période</string>
+    <string name="last_week_days">7 derniers jours</string>
+    <string name="last_thirty_days">30 derniers jours</string>
+    <string name="custom_period">Période personnalisée</string>
+    <string name="apply_range">Appliquer</string>
+    <string name="clear_filters">Effacer les filtres</string>
+    <string name="result_total">Total des résultats</string>
+    <string name="result_count">Dépenses : %1$d</string>
+    <string name="empty_filters">Aucune dépense trouvée. Modifiez la recherche ou effacez les filtres.</string>
 </resources>
