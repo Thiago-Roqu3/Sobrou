@@ -26,6 +26,14 @@ class ExpenseRepository(
         note: String,
     ): Long = insert(ExpenseEntity(cents, category, day, cleanNote(note)))
 
+    suspend fun duplicate(original: ExpenseEntity, today: LocalDate = LocalDate.now()): ExpenseEntity =
+        database.withTransaction {
+            check(dao.expenseById(original.id) == original)
+            val copy = ExpenseEntity(original.amountCents, original.categoryId, today.toEpochDay(), original.note)
+            checkTotal(copy)
+            copy.copy(id = dao.insert(copy))
+        }
+
     suspend fun edit(
         original: ExpenseEntity,
         cents: Long,

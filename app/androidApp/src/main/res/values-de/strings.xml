@@ -121,4 +121,15 @@
     <string name="equal_total">Gleicher Gesamtbetrag</string>
     <string name="ongoing_month">Laufender Monat</string>
     <string name="no_previous">Keine Ausgaben im Vormonat erfasst</string>
+    <string name="duplicate_today">Für heute duplizieren</string>
+    <string name="copied_today">Ausgabe für heute kopiert</string>
+    <string name="undo_copy_failed">Kopie konnte nicht rückgängig gemacht werden.</string>
+    <string name="category_change">Änderung je Kategorie</string>
+    <string name="month_pair">Vormonat %1$s · Gewählter Monat %2$s</string>
+    <string name="new_spending">Keine Ausgaben im Vormonat</string>
+    <string name="no_spending">Keine Ausgaben im gewählten Monat</string>
+    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_info">Prüft GitHub alle 12 Stunden, ohne Finanzdaten zu senden.</string>
+    <string name="update_found">Sobrou %1$s ist verfügbar</string>
+    <string name="skip_version">Diese Version überspringen</string>
 </resources>

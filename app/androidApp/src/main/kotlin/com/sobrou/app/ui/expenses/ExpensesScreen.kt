@@ -35,6 +35,7 @@ internal fun ExpensesRoute(
     edit: (ExpenseEntity) -> Unit,
     filters: HistoryFilters,
     model: ExpensesViewModel = viewModel(),
+    duplicate: (ExpenseEntity) -> Unit = {},
 ) {
     var attempt by remember { mutableIntStateOf(0) }
     var today by remember { mutableStateOf(LocalDate.now()) }
@@ -50,7 +51,7 @@ internal fun ExpensesRoute(
         val result by query.collectAsStateWithLifecycle(null)
         val history = result?.getOrNull()
         when {
-            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters)
+            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters, duplicate)
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
             else ->
                 Column(Modifier.padding(ScreenPadding)) {
@@ -70,6 +71,7 @@ internal fun ExpensesScreen(
     filter: (Long?) -> Unit,
     edit: (ExpenseEntity) -> Unit = {},
     filters: HistoryFilters = remember { HistoryFilters() },
+    duplicate: (ExpenseEntity) -> Unit = {},
 ) {
     val type = MaterialTheme.typography
     val period = monthLabel(month)
@@ -148,6 +150,10 @@ internal fun ExpensesScreen(
                     entry.note?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    TextButton(
+                        onClick = { duplicate(entry) },
+                        modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp),
+                    ) { Text(stringResource(R.string.duplicate_today)) }
                 }
             }
         }

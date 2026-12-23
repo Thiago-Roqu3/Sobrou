@@ -48,13 +48,16 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
         val text =
             stringResource(
                 when {
+                    notice.failed -> R.string.save_failed
+                    notice.duplicate != null && notice.restoreFailed -> R.string.undo_copy_failed
+                    notice.duplicate != null -> R.string.copied_today
                     notice.restoreFailed -> R.string.restore_failed
                     notice.deleted != null -> R.string.deleted_expense
                     else -> R.string.expense_saved
                 },
             )
         val action =
-            if (notice.deleted == null) {
+            if (notice.deleted == null && notice.duplicate == null) {
                 null
             } else {
                 stringResource(if (notice.restoreFailed) R.string.retry else R.string.undo_delete)
@@ -104,6 +107,7 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                         editor::open,
                         filters,
                         history,
+                        editor::duplicate,
                     )
                 }
                 Destination.Settings -> SettingsRoute(activeMonth)

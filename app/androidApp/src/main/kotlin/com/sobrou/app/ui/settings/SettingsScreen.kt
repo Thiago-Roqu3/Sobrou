@@ -134,6 +134,7 @@ internal fun SettingsScreen(
             Text(stringResource(R.string.lock_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(R.string.about), style = type.titleMedium)
+        com.sobrou.app.UpdateSetting()
         SobrouCard {
             Text(stringResource(R.string.app_name), style = type.titleMedium)
             Text(stringResource(R.string.version_name, version), color = MaterialTheme.colorScheme.onSurfaceVariant)

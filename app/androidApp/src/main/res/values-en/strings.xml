@@ -121,4 +121,15 @@
     <string name="equal_total">Same total</string>
     <string name="ongoing_month">Month in progress</string>
     <string name="no_previous">No expenses recorded last month</string>
+    <string name="duplicate_today">Duplicate for today</string>
+    <string name="copied_today">Expense copied to today</string>
+    <string name="undo_copy_failed">Could not undo the copy.</string>
+    <string name="category_change">Change by category</string>
+    <string name="month_pair">Previous month %1$s · Selected month %2$s</string>
+    <string name="new_spending">No spending last month</string>
+    <string name="no_spending">No spending in the selected month</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_info">Checks GitHub every 12 hours without sending financial data.</string>
+    <string name="update_found">Sobrou %1$s is available</string>
+    <string name="skip_version">Skip this version</string>
 </resources>

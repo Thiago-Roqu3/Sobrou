@@ -19,6 +19,7 @@ ksp {
 val isolatedTests = providers.gradleProperty("sobrouIsolatedTests").isPresent
 
 dependencies {
+    implementation(libs.workRuntime)
     implementation(libs.sqlcipher)
     implementation(libs.biometric)
     coreLibraryDesugaring(libs.desugarJdk)
@@ -58,8 +59,8 @@ android {
         applicationId = "com.sobrou.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 7
-        versionName = "0.0.5-beta"
+        versionCode = 9
+        versionName = "0.0.6-beta"
     }
 
     bundle { language { enableSplit = false } }

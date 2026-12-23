@@ -121,4 +121,15 @@
     <string name="equal_total">同額</string>
     <string name="ongoing_month">今月はまだ集計途中です</string>
     <string name="no_previous">前月の支出記録はありません</string>
+    <string name="duplicate_today">今日の支出として複製</string>
+    <string name="copied_today">今日の支出として複製しました</string>
+    <string name="undo_copy_failed">複製を取り消せませんでした。</string>
+    <string name="category_change">カテゴリー別の増減</string>
+    <string name="month_pair">前月 %1$s · 選択した月 %2$s</string>
+    <string name="new_spending">前月の支出なし</string>
+    <string name="no_spending">選択した月の支出なし</string>
+    <string name="update_check">アップデートを確認</string>
+    <string name="update_info">財務データを送信せず、12時間ごとにGitHubで確認します。</string>
+    <string name="update_found">Sobrou %1$s が利用できます</string>
+    <string name="skip_version">このバージョンをスキップ</string>
 </resources>

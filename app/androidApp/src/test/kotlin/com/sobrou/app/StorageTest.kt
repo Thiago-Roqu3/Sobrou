@@ -31,6 +31,48 @@ import java.time.YearMonth
 class StorageTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
+    @Test fun duplicateIsIndependentAndUndoChecksChanges() = runBlocking {
+        val db = testDatabase(context)
+        try {
+            val repo = ExpenseRepository(db)
+            val today = LocalDate.of(2027, 1, 1)
+            val id = repo.add(1234, 1, today.minusDays(1).toEpochDay(), "Café")
+            val original = requireNotNull(db.dao().expenseById(id))
+            val copy = repo.duplicate(original, today)
+            assertNotEquals(id, copy.id)
+            assertEquals(original.copy(id = copy.id, createdAt = copy.createdAt, dateEpochDay = today.toEpochDay()), copy)
+            val summary = observeSummary(db.dao(), YearMonth.from(today)).first()
+            assertEquals(1234L, summary.comparisons.single().previousCents)
+            assertEquals(1234L, summary.total)
+            repo.delete(copy)
+            assertNull(db.dao().expenseById(copy.id))
+            assertEquals(original, db.dao().expenseById(id))
+            repo.edit(original, 1, 1, original.dateEpochDay, "")
+            assertTrue(runCatching { repo.duplicate(original, today) }.isFailure)
+            val noNote = repo.duplicate(requireNotNull(db.dao().expenseById(id)), today)
+            assertNull(noNote.note)
+            repo.edit(noNote, 2, 1, noNote.dateEpochDay, "")
+            assertTrue(runCatching { repo.delete(noNote) }.isFailure)
+            assertEquals(2L, db.dao().expenseById(noNote.id)?.amountCents)
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun copyCannotOverflowMonth() = runBlocking {
+        val db = testDatabase(context)
+        try {
+            val repo = ExpenseRepository(db)
+            val today = LocalDate.now()
+            val id = repo.add(Long.MAX_VALUE, 1, today.toEpochDay(), "")
+            val original = requireNotNull(db.dao().expenseById(id))
+            assertTrue(runCatching { repo.duplicate(original, today) }.exceptionOrNull() is ArithmeticException)
+            assertEquals(Long.MAX_VALUE, observeSummary(db.dao(), YearMonth.from(today)).first().total)
+        } finally {
+            db.close()
+        }
+    }
+
     @Before
     fun clearTestPreferences() {
         runBlocking { context.applicationContext.settings.edit { it.clear() } }
@@ -447,6 +489,7 @@ class StorageTest {
             assertEquals(100L, summary.first().previous)
             assertEquals(45L, summary.first().total)
             assertEquals(listOf(2L), summary.first().rows.map { it.category.id })
+            assertEquals(mapOf(1L to 100L, 2L to 0L), summary.first().comparisons.associate { it.category.id to it.previousCents })
             val december = observeSummary(dao, january.minusMonths(1)).first()
             assertEquals(100L, december.total)
             assertEquals(0L, december.previous)

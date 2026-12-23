@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
+import com.sobrou.app.data.local.CategoryComparison
 import com.sobrou.app.ui.components.BudgetProgress
 import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.ui.components.HistoryHeader
@@ -96,6 +97,15 @@ internal fun SummaryScreen(
                 }
             }
         }
+        if (data.comparisons.isNotEmpty()) {
+            SobrouCard {
+                Text(stringResource(R.string.category_change), style = type.titleMedium)
+                data.comparisons.forEachIndexed { index, comparison ->
+                    if (index > 0) HorizontalDivider()
+                    CategoryChange(comparison)
+                }
+            }
+        }
     }
 }
 
@@ -115,5 +125,29 @@ private fun CategoryBar(row: CategorySummary) {
             BudgetProgress(fraction, colors.primary, colors.primaryContainer, Modifier.weight(1f).height(10.dp))
             Text(percentage(row.percentage, displayLocale()), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+@Composable
+private fun CategoryChange(row: CategoryComparison) {
+    val current = row.category.cents
+    val before = row.previousCents
+    val delta = current - before
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        CategoryLabel(row.category.id, categoryName(row.category.id))
+        Text(stringResource(R.string.month_pair, format(before), format(current)), style = MaterialTheme.typography.bodyMedium)
+        val change = when {
+            before == 0L -> stringResource(R.string.new_spending)
+            delta == 0L -> stringResource(R.string.equal_total)
+            else -> {
+                val amount = format(kotlin.math.abs(delta))
+                val label = if (delta > 0) R.string.spent_more else R.string.spent_less
+                val percent = percentage(requireNotNull(changePercent(current, before)), displayLocale())
+                val arrow = if (delta > 0) "↑" else "↓"
+                val detail = "$arrow ${stringResource(label, amount)} ($percent)"
+                if (current == 0L) stringResource(R.string.no_spending) + " · " + detail else detail
+            }
+        }
+        Text(change, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
     }
 }

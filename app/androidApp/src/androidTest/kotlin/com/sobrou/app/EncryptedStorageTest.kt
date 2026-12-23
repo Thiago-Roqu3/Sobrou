@@ -87,7 +87,9 @@ class EncryptedStorageTest {
             }
             if (compose.onAllNodesWithText(start).fetchSemanticsNodes().isNotEmpty()) {
                 compose.onNode(hasSetTextAction()).performTextReplacement("10000")
-                compose.onNodeWithText(start).performClick()
+                // O teclado ainda pode estar movendo o botão durante a primeira abertura.
+                compose.onNodeWithText(start).assertIsEnabled()
+                compose.onNode(hasSetTextAction()).performImeAction()
             }
             waitForText(hide)
             compose.onAllNodes(hasText("R$", substring = true)).onFirst().assertExists()

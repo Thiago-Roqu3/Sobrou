@@ -29,6 +29,8 @@ class ExpenseEditorViewModel(
 
     class Notice(
         val deleted: ExpenseEntity? = null,
+        val duplicate: ExpenseEntity? = null,
+        val failed: Boolean = false,
         val restoreFailed: Boolean = false,
     )
 
@@ -59,6 +61,27 @@ class ExpenseEditorViewModel(
                 repository.add(cents, category, day, note)
             } else {
                 repository.edit(item, cents, category, day, note)
+            }
+        }
+    }
+
+    private var copying = false
+    private var lastCopyAt: Long? = null
+
+    fun duplicate(item: ExpenseEntity) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (visible || copying || lastCopyAt?.let { now - it < 700L } == true) return
+        copying = true
+        lastCopyAt = now
+        viewModelScope.launch {
+            try {
+                queue.add(Notice(duplicate = repository.duplicate(item)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                queue.add(Notice(failed = true))
+            } finally {
+                copying = false
             }
         }
     }
@@ -94,15 +117,19 @@ class ExpenseEditorViewModel(
     ) {
         if (notice !== message) return
         queue.removeAt(0)
-        val item = message.deleted ?: return
+        val item = message.deleted ?: message.duplicate ?: return
         if (undo) {
             viewModelScope.launch {
                 try {
-                    repository.restore(item)
+                    if (message.duplicate != null) repository.delete(item) else repository.restore(item)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    queue.add(Notice(item, restoreFailed = true))
+                    if (message.duplicate != null) {
+                        queue.add(Notice(duplicate = item, restoreFailed = true))
+                    } else {
+                        queue.add(Notice(item, restoreFailed = true))
+                    }
                 }
             }
         }

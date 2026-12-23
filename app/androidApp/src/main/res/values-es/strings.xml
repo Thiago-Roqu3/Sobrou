@@ -121,4 +121,15 @@
     <string name="equal_total">El mismo total</string>
     <string name="ongoing_month">Mes en curso</string>
     <string name="no_previous">No se registraron gastos el mes anterior</string>
+    <string name="duplicate_today">Duplicar para hoy</string>
+    <string name="copied_today">Gasto duplicado para hoy</string>
+    <string name="undo_copy_failed">No se pudo deshacer la copia.</string>
+    <string name="category_change">Variación por categoría</string>
+    <string name="month_pair">Mes anterior %1$s · Mes seleccionado %2$s</string>
+    <string name="new_spending">Sin gastos el mes anterior</string>
+    <string name="no_spending">Sin gastos en el mes seleccionado</string>
+    <string name="update_check">Buscar actualizaciones</string>
+    <string name="update_info">Consulta GitHub cada 12 horas sin enviar datos financieros.</string>
+    <string name="update_found">Sobrou %1$s disponible</string>
+    <string name="skip_version">Omitir esta versión</string>
 </resources>

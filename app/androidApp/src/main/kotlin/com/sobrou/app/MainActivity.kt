@@ -112,6 +112,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 CompositionLocalProvider(LocalPrivacy provides privacy) { OnboardingRoute() }
+                UpdatePrompt()
             } else {
                 Column(
                     Modifier.safeDrawingPadding().padding(24.dp),
@@ -145,6 +146,13 @@ class MainActivity : FragmentActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
         prompt = UnlockPrompt(this) { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+        lifecycleScope.launch {
+            try {
+                UpdateCheck.schedule(applicationContext)
+            } catch (_: java.io.IOException) {
+                // A leitura da preferência será repetida na próxima abertura.
+            }
+        }
         readPrivacy()
         enableEdgeToEdge()
         setContent {

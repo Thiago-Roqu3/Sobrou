@@ -3,6 +3,7 @@ package com.sobrou.app.ui.summary
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.sobrou.app.SobrouApplication
+import com.sobrou.app.data.local.CategoryComparison
 import com.sobrou.app.data.local.CategoryTotal
 import com.sobrou.app.data.local.SobrouDao
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +29,19 @@ data class MonthlySummary(
     val total: Long,
     val rows: List<CategorySummary>,
     val previous: Long = 0,
+    val comparisons: List<CategoryComparison> = emptyList(),
 )
+
+// Variação absoluta em décimos de ponto percentual. O texto indica a direção.
+internal fun changePercent(current: Long, previous: Long): String? {
+    if (previous == 0L) return null
+    val delta = (current - previous).toBigInteger().abs()
+    val base = previous.toBigInteger()
+    val tenths = (delta * 1000.toBigInteger() + base.shiftRight(1)) / base
+    if (delta.signum() > 0 && tenths.signum() == 0) return "< 0,1"
+    val digits = tenths.toString().padStart(2, '0')
+    return if (digits.last() == '0') digits.dropLast(1) else digits.dropLast(1) + "," + digits.last()
+}
 
 internal fun summarize(totals: List<CategoryTotal>): MonthlySummary {
     val total = totals.fold(0L) { sum, row -> Math.addExact(sum, row.cents) }
@@ -55,7 +68,7 @@ internal fun observeSummary(
     ).map { rows ->
         val current = rows.mapNotNull { it.category.takeIf { category -> category.cents > 0 } }
         val previous = rows.fold(0L) { sum, row -> Math.addExact(sum, row.previousCents) }
-        summarize(current).copy(previous = previous)
+        summarize(current).copy(previous = previous, comparisons = rows)
     }
 
 class SummaryViewModel(

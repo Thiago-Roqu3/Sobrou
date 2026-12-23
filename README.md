@@ -1,8 +1,8 @@
 # Sobrou
 
-**Pré-lançamento 0.0.5-beta** · [Baixar APK](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.5-beta/Sobrou-0.0.5-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.5-beta/Sobrou-0.0.5-beta.apk.sha512) · [Notas da versão](CHANGELOG.md)
+**Pré-lançamento 0.0.6-beta** · [Baixar APK](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.6-beta/Sobrou-0.0.6-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.6-beta/Sobrou-0.0.6-beta.apk.sha512) · [Notas da versão](CHANGELOG.md)
 
-Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. Funciona offline, sem cadastro.
+Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. O controle financeiro funciona offline, sem cadastro.
 
 ## Funcionalidades
 
@@ -12,8 +12,17 @@ Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. Funcion
 - Resumo por categoria e comparação com o mês anterior.
 - Temas claro e escuro, quatro paletas, barra ou círculo de gastos e opção de ocultar valores no Início.
 - Bloqueio opcional por biometria ou credencial do aparelho.
+- Duplicação para hoje com opção de desfazer e comparação mensal por categoria.
 
-## Idiomas e moeda
+## Atualizações
+
+A partir da primeira abertura, o Android agenda a consulta ao GitHub com intervalo de 12 horas. A conexão e o modo de economia de bateria podem atrasá-la. Inclui betas públicas com APK disponível.
+
+Ao encontrar uma versão mais recente, o Sobrou mostra um aviso dentro do app. Você pode abrir a página oficial no GitHub ou ignorar aquela versão. A instalação é manual.
+
+## Privacidade
+
+A consulta é ativada por padrão. Para desativá-la, acesse **Ajustes → Sobre → Buscar atualizações**. O app usa a internet para consultar as versões públicas. O GitHub recebe o endereço IP e dados técnicos da conexão. Nenhum gasto, nota ou saldo é enviado. O controle financeiro continua funcionando offline e sem cadastro.## Idiomas e moeda
 
 Em **Ajustes → Aparência → Idioma**, escolha português do Brasil, português de Portugal, inglês, espanhol, francês, italiano, alemão, japonês, coreano ou chinês simplificado. Também é possível acompanhar o idioma do aparelho. A partir do Android 13, a escolha fica disponível nas configurações do sistema.
 

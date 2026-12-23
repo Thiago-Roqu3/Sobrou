@@ -121,4 +121,15 @@
     <string name="equal_total">동일한 금액</string>
     <string name="ongoing_month">이번 달은 아직 진행 중이에요</string>
     <string name="no_previous">지난달에 기록된 지출이 없어요</string>
+    <string name="duplicate_today">오늘 지출로 복사</string>
+    <string name="copied_today">오늘 지출로 복사했습니다</string>
+    <string name="undo_copy_failed">복사를 취소할 수 없습니다.</string>
+    <string name="category_change">카테고리별 증감</string>
+    <string name="month_pair">이전 달 %1$s · 선택한 달 %2$s</string>
+    <string name="new_spending">이전 달 지출 없음</string>
+    <string name="no_spending">선택한 달 지출 없음</string>
+    <string name="update_check">업데이트 확인</string>
+    <string name="update_info">금융 데이터를 전송하지 않고 12시간마다 GitHub에서 확인합니다.</string>
+    <string name="update_found">Sobrou %1$s 버전이 있습니다</string>
+    <string name="skip_version">이 버전 건너뛰기</string>
 </resources>

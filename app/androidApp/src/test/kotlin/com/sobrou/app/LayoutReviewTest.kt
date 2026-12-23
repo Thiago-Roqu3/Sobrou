@@ -58,6 +58,25 @@ class LayoutReviewTest {
         }
     }
 
+    @Test fun categoryDetailsIncludePreviousOnlyAndNewExpenses() {
+        val month = YearMonth.of(2027, 1)
+        val values = listOf(420L to 500L, 250L to 200L, 150L to 150L, 0L to 50L, 30L to 0L)
+        val groups = values.mapIndexed { index, (now, previous) ->
+            com.sobrou.app.data.local.CategoryComparison(
+                com.sobrou.app.data.local.CategoryTotal(index + 1L, "", now), previous,
+            )
+        }
+        compose.setContent {
+            SobrouTheme {
+                val totals = groups.map { it.category }.filter { it.cents > 0 }
+                SummaryScreen(month, com.sobrou.app.ui.summary.summarize(totals).copy(previous = 900, comparisons = groups)) {}
+            }
+        }
+        for (label in listOf("0,80 a menos (16%)", "0,50 a mais (25%)", "Mesmo total", "Sem gastos no mês selecionado", "Sem gastos no mês anterior")) {
+            compose.onNodeWithText(label, substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        }
+    }
+
     @Test fun comparisonShowsDirectionAndEmptyState() {
         val previous = mutableStateOf(0L)
         compose.setContent {

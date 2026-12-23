@@ -24,15 +24,19 @@ class SecurityRegressionTest {
     private val app: Application get() = RuntimeEnvironment.getApplication()
 
     @Test
-    fun noNetworkOrBackupAndPrivateProviders() {
+    fun updateNetworkWithoutBackupAndPrivateProviders() {
         val flags =
             PackageManager.GET_PERMISSIONS or PackageManager.GET_PROVIDERS or
                 PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS
         val info = app.packageManager.getPackageInfo(app.packageName, flags)
-        assertFalse(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.INTERNET))
+        assertTrue(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.INTERNET))
+        assertFalse(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.REQUEST_INSTALL_PACKAGES))
         assertEquals(0, app.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
         assertTrue(info.providers.orEmpty().none { it.exported })
-        assertTrue(info.services.orEmpty().none { it.exported })
+        assertTrue(info.services.orEmpty().all {
+            !it.exported || (it.name == "androidx.work.impl.background.systemjob.SystemJobService" &&
+                it.permission == "android.permission.BIND_JOB_SERVICE")
+        })
         assertTrue(info.receivers.orEmpty().all { !it.exported || (it.permission == "android.permission.DUMP") })
     }
 

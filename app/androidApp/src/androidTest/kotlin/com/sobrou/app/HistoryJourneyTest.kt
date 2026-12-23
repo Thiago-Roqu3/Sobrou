@@ -3,6 +3,8 @@ package com.sobrou.app
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
+import androidx.datastore.preferences.core.edit
+import com.sobrou.app.data.preferences.settings
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sobrou.app.data.repository.BudgetRepository
@@ -27,6 +29,78 @@ class HistoryJourneyTest {
 
     private fun awaitNode(matcher: SemanticsMatcher, timeout: Long = 12000) {
         compose.waitUntil(timeout) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun updateCanBeSkippedAcrossRecreation() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val tag = "v99.0.0-beta"
+        val title = context.getString(R.string.update_found, tag.drop(1))
+        runBlocking {
+            app.preferences.setLock(false)
+            app.settings.edit {
+                it[UpdateCheck.enabled] = true
+                it.remove(UpdateCheck.dismissed)
+                it[UpdateCheck.available] = tag
+            }
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                awaitNode(hasText(title))
+                compose.onNodeWithText(label(R.string.skip_version)).performClick()
+                compose.waitUntil(10000) { compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty() }
+                assertEquals(tag, runBlocking { app.settings.data.first()[UpdateCheck.dismissed] })
+                scenario.recreate()
+                awaitNode(hasContentDescription(label(R.string.add_expense)) or hasText(label(R.string.start)))
+                compose.onNodeWithText(title).assertDoesNotExist()
+            }
+        } finally {
+            runBlocking {
+                app.settings.edit {
+                    it.remove(UpdateCheck.available)
+                    it.remove(UpdateCheck.dismissed)
+                    it.remove(UpdateCheck.enabled)
+                }
+            }
+        }
+    }
+
+    @Test fun duplicateOnceAndUndo() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val day = LocalDate.now().toEpochDay()
+        val unique = "Teste-006-" + System.nanoTime()
+        fun rows() = runBlocking { dao.expenses(day, day + 1).first().filter { it.note == unique } }
+        val id = runBlocking {
+            app.preferences.setLock(enabled = false)
+            BudgetRepository(dao, app.preferences).save(YearMonth.now(), 10000)
+            dao.insert(com.sobrou.app.data.local.ExpenseEntity(4321, 1, day, unique))
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val title = label(R.string.expenses)
+                val tab = (hasText(title) or hasContentDescription(title)) and hasClickAction()
+                awaitNode(tab)
+                compose.onNode(tab).performClick()
+                awaitNode(hasSetTextAction())
+                compose.onNode(hasSetTextAction()).performTextReplacement(unique)
+                awaitNode(hasScrollToIndexAction())
+                val copy = hasText(label(R.string.duplicate_today))
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(unique))
+                compose.onNode(copy).performScrollTo().performTouchInput { doubleClick() }
+                awaitNode(hasText(label(R.string.copied_today)))
+                assertEquals(2, rows().size)
+                scenario.recreate()
+                val undo = hasText(label(R.string.undo_delete))
+                awaitNode(undo)
+                compose.onNode(undo).performClick()
+                compose.waitUntil(10000) { rows().size == 1 }
+                assertEquals(id, rows().single().id)
+            }
+        } finally {
+            rows().forEach { runBlocking { dao.delete(it) } }
+        }
     }
 
     @Test fun changeLimitAndThemeThenReturnHome() {
@@ -99,7 +173,7 @@ class HistoryJourneyTest {
                 val save = hasText(label(R.string.save_expense))
                 awaitNode(save)
                 compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("1234")
-                compose.onNodeWithText(label(R.string.cat_food)).performScrollTo().performClick()
+                compose.onNode(hasText(label(R.string.cat_food)) and isNotSelected()).performScrollTo().performClick()
                 compose.onAllNodes(hasSetTextAction()).onLast().performScrollTo().performTextReplacement(note)
                 compose.onNode(save).assertIsEnabled().performClick()
                 compose.waitUntil(10000) { entries().size == 1 }
