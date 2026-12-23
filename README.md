@@ -1,0 +1,46 @@
+# Sobrou
+
+Aplicativo Android em português para acompanhar quanto ainda dá para gastar no mês. Funciona offline, sem cadastro.
+
+## Funcionalidades
+
+- Limite mensal, saldo disponível e estimativa diária incluindo o dia atual.
+- Registro em centavos, categorias, notas e datas no formato brasileiro.
+- Histórico por dia com filtros, edição, exclusão e opção de desfazer.
+- Gráfico por categoria, temas claro e escuro e opção de ocultar valores no Início.
+- Bloqueio opcional por biometria ou credencial do aparelho.
+
+## Como executar
+
+Abra a raiz do repositório no Android Studio e aguarde a sincronização do Gradle. Use JDK 21 e o SDK Android 37.1 para compilar. Execute o módulo `:app:androidApp` em um dispositivo ou emulador com Android 7.0 (API 24) ou posterior. A primeira compilação precisa de conexão para baixar dependências.
+
+No Windows, execute na raiz do projeto com PowerShell:
+
+```powershell
+.\gradlew.bat :app:androidApp:assembleDebug
+.\gradlew.bat :app:androidApp:testDebugUnitTest
+```
+
+No macOS ou Linux, use `./gradlew` no lugar de `.\gradlew.bat`. Para os testes instrumentados, conecte um aparelho de teste e rode:
+
+```sh
+./gradlew :app:androidApp:connectedDebugAndroidTest -PsobrouIsolatedTests
+```
+
+A opção de isolamento usa outro identificador de aplicativo para separar os dados de teste.
+
+## Organização
+
+O [módulo Android](app/androidApp/) usa Kotlin, Jetpack Compose, Material 3, ViewModels, corrotinas e Flow. Os dados financeiros ficam no Room com SQLCipher e as preferências no DataStore.
+
+- [Código do aplicativo](app/androidApp/src/main/kotlin/com/sobrou/app/)
+- [Testes locais](app/androidApp/src/test/)
+- [Testes no dispositivo](app/androidApp/src/androidTest/)
+
+## Cuidados com os dados
+
+A versão 1.1 protege a senha do banco com o Android Keystore. O bloqueio opcional controla a interface. A opção de ocultar valores aplica-se à tela Início.
+
+Ainda não há backup ou sincronização. Desinstalar o aplicativo, limpar os dados ou perder a chave local pode tornar os registros irrecuperáveis. Para instalar uma atualização sobre uma versão existente, mantenha a mesma assinatura. Depois de migrar o banco para a versão 1.1, não volte para a versão 1.0.
+
+Este repositório contém o código-fonte. As chaves de assinatura e os APKs ficam fora do controle de versão.

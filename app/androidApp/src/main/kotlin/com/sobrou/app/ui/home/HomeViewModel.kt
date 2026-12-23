@@ -1,0 +1,63 @@
+package com.sobrou.app.ui.home
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.sobrou.app.SobrouApplication
+import com.sobrou.app.data.local.SobrouDao
+import com.sobrou.app.domain.*
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+
+data class RecentExpense(val category: String, val expense: com.sobrou.app.data.local.ExpenseEntity) {
+    val day get() = expense.dateEpochDay
+    val cents get() = expense.amountCents
+}
+
+sealed interface HomeState {
+    data object Loading : HomeState
+    data object Failed : HomeState
+    data class Ready(
+        val month: MonthWindow,
+        val limit: Long,
+        val summary: BudgetSummary,
+        val recent: List<RecentExpense>
+    ) : HomeState
+}
+
+internal fun observeHome(dao: SobrouDao, today: LocalDate): Flow<HomeState> {
+    val month = MonthWindow(today)
+    return combine(
+        dao.budget(month.key),
+        dao.expenses(month.startDay, month.endExclusive),
+        dao.categories()
+    ) { budget, expenses, categories ->
+        if (budget == null) return@combine HomeState.Loading
+        val totals = BudgetCalculator.calculate(month, budget.limitCents, expenses.map { it.amountCents })
+        val names = categories.associate { it.id to it.name }
+        val recent = expenses.take(3).map {
+            RecentExpense(names.getValue(it.categoryId), it)
+        }
+        HomeState.Ready(month, budget.limitCents, totals, recent)
+    }
+}
+
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
+    private val refresh = MutableStateFlow(0)
+    private val days = flow {
+        while (true) {
+            emit(LocalDate.now())
+            delay(60_000)
+        }
+    }.distinctUntilChanged()
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val state = refresh.flatMapLatest {
+        days.flatMapLatest { today ->
+            observeHome((application as SobrouApplication).database.dao(), today)
+        }.catch { emit(HomeState.Failed) }
+    }.flowOn(Dispatchers.Default)
+
+    fun retry() { refresh.update { it + 1 } }
+}
