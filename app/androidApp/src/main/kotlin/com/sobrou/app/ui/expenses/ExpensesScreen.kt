@@ -1,5 +1,6 @@
 package com.sobrou.app.ui.expenses
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -16,20 +17,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.clickable
-import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.R
-import com.sobrou.app.util.*
+import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.ScreenPadding
+import com.sobrou.app.util.*
 import java.time.LocalDate
 import java.time.YearMonth
 
 @Composable
 internal fun ExpensesRoute(
-    month: YearMonth, category: Long?, changeMonth: (YearMonth) -> Unit,
-    filter: (Long?) -> Unit, edit: (ExpenseEntity) -> Unit, model: ExpensesViewModel = viewModel()
+    month: YearMonth,
+    category: Long?,
+    changeMonth: (YearMonth) -> Unit,
+    filter: (Long?) -> Unit,
+    edit: (ExpenseEntity) -> Unit,
+    model: ExpensesViewModel = viewModel(),
 ) {
     var attempt by remember { mutableIntStateOf(0) }
     key(month, category, attempt) {
@@ -39,26 +43,32 @@ internal fun ExpensesRoute(
         when {
             history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit)
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-            else -> Column(Modifier.padding(ScreenPadding)) {
-                Text(stringResource(R.string.history_error))
-                Button(onClick = { attempt++ }) { Text(stringResource(R.string.retry)) }
-            }
+            else ->
+                Column(Modifier.padding(ScreenPadding)) {
+                    Text(stringResource(R.string.history_error))
+                    Button(onClick = { attempt++ }) { Text(stringResource(R.string.retry)) }
+                }
         }
     }
 }
 
 @Composable
 internal fun ExpensesScreen(
-    history: History, month: YearMonth, category: Long?,
-    changeMonth: (YearMonth) -> Unit, filter: (Long?) -> Unit, edit: (ExpenseEntity) -> Unit = {}
+    history: History,
+    month: YearMonth,
+    category: Long?,
+    changeMonth: (YearMonth) -> Unit,
+    filter: (Long?) -> Unit,
+    edit: (ExpenseEntity) -> Unit = {},
 ) {
     val type = MaterialTheme.typography
     val period = monthLabel(month)
     val today = LocalDate.now().toEpochDay()
     val selected = history.categories.indexOfFirst { it.id == category } + 1
     LazyColumn(
-        Modifier.fillMaxSize(), contentPadding = PaddingValues(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -82,15 +92,23 @@ internal fun ExpensesScreen(
         item {
             LazyRow(
                 state = rememberLazyListState(initialFirstVisibleItemIndex = selected),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
-                    FilterChip(category == null, { filter(null) }, { Text(stringResource(R.string.all_categories)) },
-                        modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(
+                        category == null,
+                        { filter(null) },
+                        { Text(stringResource(R.string.all_categories)) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
                 }
                 items(history.categories, key = { it.id }) { entry ->
-                    FilterChip(category == entry.id, { filter(if (category == entry.id) null else entry.id) },
-                        { Text(categoryName(entry.id)) }, modifier = Modifier.heightIn(min = 48.dp))
+                    FilterChip(
+                        category == entry.id,
+                        { filter(if (category == entry.id) null else entry.id) },
+                        { Text(categoryName(entry.id)) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
                 }
             }
         }
@@ -100,19 +118,24 @@ internal fun ExpensesScreen(
                 Text(format(history.total), style = type.headlineMedium)
             }
         }
-        if (history.days.isEmpty()) item {
-            Text(stringResource(if (category == null) R.string.history_empty else R.string.no_matches, period))
-            if (category != null) TextButton(onClick = { filter(null) }) {
-                Text(stringResource(R.string.clear_category))
+        if (history.days.isEmpty()) {
+            item {
+                Text(stringResource(if (category == null) R.string.history_empty else R.string.no_matches, period))
+                if (category != null) {
+                    TextButton(onClick = { filter(null) }) {
+                        Text(stringResource(R.string.clear_category))
+                    }
+                }
             }
         }
         history.days.forEach { group ->
             item(key = "day-${group.day}") {
-                val date = when (group.day) {
-                    today -> stringResource(R.string.today)
-                    today - 1 -> stringResource(R.string.yesterday)
-                    else -> dateLabel(group.day)
-                }
+                val date =
+                    when (group.day) {
+                        today -> stringResource(R.string.today)
+                        today - 1 -> stringResource(R.string.yesterday)
+                        else -> dateLabel(group.day)
+                    }
                 HistoryLine(date, group.total)
             }
             items(group.entries, key = { it.id }) { entry ->
@@ -128,10 +151,17 @@ internal fun ExpensesScreen(
 }
 
 @Composable
-private fun HistoryLine(title: String, cents: Long, categoryId: Long? = null) {
+private fun HistoryLine(
+    title: String,
+    cents: Long,
+    categoryId: Long? = null,
+) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        if (categoryId != null) CategoryLabel(categoryId, title)
-        else Text(title, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.titleMedium)
+        if (categoryId != null) {
+            CategoryLabel(categoryId, title)
+        } else {
+            Text(title, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.titleMedium)
+        }
         Text(format(cents), style = MaterialTheme.typography.titleMedium)
     }
 }

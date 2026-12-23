@@ -25,18 +25,24 @@ fun displayLocale(): Locale {
 }
 
 @Composable
-fun categoryName(id: Long): String = stringResource(when (id) {
-    1L -> R.string.cat_food
-    2L -> R.string.cat_grocery
-    3L -> R.string.cat_transport
-    4L -> R.string.cat_fun
-    5L -> R.string.cat_health
-    6L -> R.string.cat_bills
-    7L -> R.string.cat_shopping
-    else -> R.string.cat_other
-})
+fun categoryName(id: Long): String =
+    stringResource(
+        when (id) {
+            1L -> R.string.cat_food
+            2L -> R.string.cat_grocery
+            3L -> R.string.cat_transport
+            4L -> R.string.cat_fun
+            5L -> R.string.cat_health
+            6L -> R.string.cat_bills
+            7L -> R.string.cat_shopping
+            else -> R.string.cat_other
+        },
+    )
 
-fun money(cents: Long, locale: Locale): String {
+fun money(
+    cents: Long,
+    locale: Locale,
+): String {
     val formatter = NumberFormat.getCurrencyInstance(locale)
     formatter.currency = Currency.getInstance("BRL")
     formatter.minimumFractionDigits = 2
@@ -50,18 +56,25 @@ fun format(cents: Long) = money(cents, displayLocale())
 @Composable
 fun monthLabel(month: YearMonth): String {
     val locale = displayLocale()
-    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "yMMMM")
+    val pattern =
+        android.text.format.DateFormat
+            .getBestDateTimePattern(locale, "yMMMM")
     return month.atDay(1).format(DateTimeFormatter.ofPattern(pattern, locale))
 }
 
 @Composable
 fun dateLabel(day: Long): String {
     val locale = displayLocale()
-    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "yyyyMMdd")
+    val pattern =
+        android.text.format.DateFormat
+            .getBestDateTimePattern(locale, "yyyyMMdd")
     return LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofPattern(pattern, locale))
 }
 
-fun percentage(value: String, locale: Locale): String {
+fun percentage(
+    value: String,
+    locale: Locale,
+): String {
     val decimal = DecimalFormatSymbols.getInstance(locale).decimalSeparator
     val space = if (locale.language in setOf("fr", "de", "es")) "\u00a0" else ""
     return value.removeSuffix("%").replace(',', decimal) + space + "%"

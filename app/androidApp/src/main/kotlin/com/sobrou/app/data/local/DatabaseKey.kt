@@ -14,15 +14,18 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 internal object DatabaseKey {
-    private const val provider = "AndroidKeyStore"
-    private const val transformation = "AES/GCM/NoPadding"
+    private const val PROVIDER = "AndroidKeyStore"
+    private const val TRANSFORMATION = "AES/GCM/NoPadding"
 
     @Synchronized
-    fun readOrCreate(context: Context, name: String): ByteArray {
+    fun readOrCreate(
+        context: Context,
+        name: String,
+    ): ByteArray {
         val alias = "sobrou.wrap.$name"
         val file = AtomicFile(File(context.noBackupFilesDir, "$name.key"))
-        val store = KeyStore.getInstance(provider).apply { load(null) }
-        val cipher = Cipher.getInstance(transformation)
+        val store = KeyStore.getInstance(PROVIDER).apply { load(null) }
+        val cipher = Cipher.getInstance(TRANSFORMATION)
         if (file.baseFile.exists() || context.getDatabasePath(name).exists()) {
             // Não recriar a chave quando um banco existente estiver inacessível.
             val payload = file.readFully()
@@ -30,12 +33,19 @@ internal object DatabaseKey {
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, payload, 0, 12))
             return cipher.doFinal(payload, 12, payload.size - 12)
         }
-        val key = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, provider).apply {
-            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256).build())
-        }.generateKey()
+        val key =
+            KeyGenerator
+                .getInstance(KeyProperties.KEY_ALGORITHM_AES, PROVIDER)
+                .apply {
+                    init(
+                        KeyGenParameterSpec
+                            .Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                            .setKeySize(256)
+                            .build(),
+                    )
+                }.generateKey()
         cipher.init(Cipher.ENCRYPT_MODE, key)
         check(cipher.iv.size == 12)
         val random = ByteArray(32).also { SecureRandom().nextBytes(it) }

@@ -6,9 +6,10 @@ import kotlin.test.*
 
 class FormatterTest {
     @Test fun bankInput() {
-        val amounts = listOf("", "2", "25", "259", "2590").map {
-            MoneyFormatter.format(assertNotNull(MoneyFormatter.parseDigits(it)))
-        }
+        val amounts =
+            listOf("", "2", "25", "259", "2590").map {
+                MoneyFormatter.format(assertNotNull(MoneyFormatter.parseDigits(it)))
+            }
         assertEquals(listOf("R$ 0,00", "R$ 0,02", "R$ 0,25", "R$ 2,59", "R$ 25,90"), amounts)
         assertEquals(1L, MoneyFormatter.parseDigits("00001"))
     }

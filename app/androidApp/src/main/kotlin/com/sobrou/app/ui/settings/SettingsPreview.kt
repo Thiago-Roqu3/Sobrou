@@ -10,11 +10,11 @@ import java.time.YearMonth
 
 @Preview(widthDp = 360, heightDp = 720)
 @Composable
-private fun LightSettingsPreview() = Example(false)
+private fun LightSettingsPreview() = Example(dark = false)
 
 @Preview(widthDp = 360, heightDp = 720)
 @Composable
-private fun DarkSettingsPreview() = Example(true)
+private fun DarkSettingsPreview() = Example(dark = true)
 
 @Composable
 private fun Example(dark: Boolean) {

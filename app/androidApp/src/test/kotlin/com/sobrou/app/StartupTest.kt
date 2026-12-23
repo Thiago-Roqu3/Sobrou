@@ -18,7 +18,11 @@ class StartupTest {
             assertTrue(controller.get().application is SobrouApplication)
             controller.recreate()
             assertFalse(controller.get().isFinishing)
-            assertTrue(controller.get().window.decorView.isAttachedToWindow)
+            assertTrue(
+                controller
+                    .get()
+                    .window.decorView.isAttachedToWindow,
+            )
         } finally {
             controller.pause().stop().destroy()
         }

@@ -21,7 +21,7 @@ private fun AccessibilityPreview() {
     val month = MonthWindow(LocalDate.of(2027, 3, 12))
     val budget = BudgetCalculator.calculate(month, 200000L, emptyList())
     SobrouTheme(darkTheme = false) {
-        Scaffold(bottomBar = { SobrouBottomBar(Destination.Home, {}, {}) }) { insets ->
+        Scaffold(bottomBar = { SobrouBottomBar(Destination.Home, {}) {} }) { insets ->
             Box(Modifier.padding(insets)) {
                 HomeScreen(HomeState.Ready(month, 200000L, budget, emptyList())) {}
             }

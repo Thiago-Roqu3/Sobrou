@@ -8,21 +8,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.sobrou.app.ui.components.BudgetBadge
 import com.sobrou.app.domain.BudgetStatus
+import com.sobrou.app.ui.components.BudgetBadge
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.CardGap
 import com.sobrou.app.ui.theme.ScreenPadding
 
+@androidx.compose.ui.tooling.preview.Preview
 @Composable
 internal fun ThemeDemo() {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
     Surface(color = colors.background, contentColor = colors.onBackground) {
         Column(
-            modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState()).padding(ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(CardGap)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(CardGap),
         ) {
             Text(stringResource(R.string.app_name), style = type.titleLarge)
             Text(stringResource(R.string.demo), color = colors.onSurfaceVariant)
@@ -40,4 +44,3 @@ internal fun ThemeDemo() {
         }
     }
 }
-

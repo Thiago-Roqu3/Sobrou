@@ -7,25 +7,33 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import java.io.File
 
 // A cópia ocorre dentro da transação de criação do novo banco pelo Room.
-internal class LegacyImport(private val file: File) : RoomDatabase.Callback() {
+internal class LegacyImport(
+    private val file: File,
+) : RoomDatabase.Callback() {
     private val tables = listOf("categories", "monthly_budgets", "expenses")
 
     private fun readLegacy(block: (SQLiteDatabase) -> Unit) {
-        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY,
-            android.database.DatabaseErrorHandler { error("Banco de origem inválido") }).use {
-            check(it.version == 1 && it.isDatabaseIntegrityOk)
-            block(it)
-        }
+        SQLiteDatabase
+            .openDatabase(
+                file.path,
+                null,
+                SQLiteDatabase.OPEN_READONLY,
+                { error("Banco de origem inválido") },
+            ).use {
+                check((it.version == 1) && it.isDatabaseIntegrityOk)
+                block(it)
+            }
     }
 
-    private fun Cursor.row(): List<Any?> = columnNames.indices.map {
-        when (getType(it)) {
-            Cursor.FIELD_TYPE_INTEGER -> getLong(it)
-            Cursor.FIELD_TYPE_STRING -> getString(it)
-            Cursor.FIELD_TYPE_NULL -> null
-            else -> error("Tipo inesperado no banco anterior")
+    private fun Cursor.row(): List<Any?> =
+        columnNames.indices.map {
+            when (getType(it)) {
+                Cursor.FIELD_TYPE_INTEGER -> getLong(it)
+                Cursor.FIELD_TYPE_STRING -> getString(it)
+                Cursor.FIELD_TYPE_NULL -> null
+                else -> error("Tipo inesperado no banco anterior")
+            }
         }
-    }
 
     override fun onCreate(db: SupportSQLiteDatabase) {
         readLegacy { old ->

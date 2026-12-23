@@ -21,15 +21,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
-import com.sobrou.app.util.*
 import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.CardGap
 import com.sobrou.app.ui.theme.ScreenPadding
+import com.sobrou.app.util.*
 import java.time.YearMonth
 
 @Composable
-internal fun SummaryRoute(month: YearMonth, model: SummaryViewModel = viewModel(), select: (YearMonth) -> Unit) {
+internal fun SummaryRoute(
+    month: YearMonth,
+    model: SummaryViewModel = viewModel(),
+    select: (YearMonth) -> Unit,
+) {
     var attempt by remember { mutableIntStateOf(0) }
     key(month, attempt) {
         val query = remember(model) { model.summary(month) }
@@ -38,22 +42,27 @@ internal fun SummaryRoute(month: YearMonth, model: SummaryViewModel = viewModel(
         when {
             data != null -> SummaryScreen(month, data, select)
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-            else -> Column(Modifier.padding(ScreenPadding)) {
-                Text(stringResource(R.string.summary_failure))
-                Button(onClick = { attempt++ }) { Text(stringResource(R.string.retry)) }
-            }
+            else ->
+                Column(Modifier.padding(ScreenPadding)) {
+                    Text(stringResource(R.string.summary_failure))
+                    Button(onClick = { attempt++ }) { Text(stringResource(R.string.retry)) }
+                }
         }
     }
 }
 
 @Composable
-internal fun SummaryScreen(month: YearMonth, data: MonthlySummary, select: (YearMonth) -> Unit) {
+internal fun SummaryScreen(
+    month: YearMonth,
+    data: MonthlySummary,
+    select: (YearMonth) -> Unit,
+) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
     val period = monthLabel(month)
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(CardGap)
+        verticalArrangement = Arrangement.spacedBy(CardGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.summary), Modifier.weight(1f), style = type.titleLarge)
@@ -93,15 +102,27 @@ private fun CategoryBar(row: CategorySummary) {
     val fraction by animateFloatAsState(row.tenths / 1000f, tween(250), label = "Participação")
     Column(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             CategoryLabel(row.category.id, categoryName(row.category.id))
             Text(format(row.category.cents), style = MaterialTheme.typography.titleMedium)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).height(10.dp).clip(CircleShape).background(colors.primaryContainer)) {
-                Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(CircleShape).background(colors.primary))
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(10.dp)
+                    .clip(CircleShape)
+                    .background(colors.primaryContainer),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(fraction)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(colors.primary),
+                )
             }
             Text(percentage(row.percentage, displayLocale()), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelLarge)
         }

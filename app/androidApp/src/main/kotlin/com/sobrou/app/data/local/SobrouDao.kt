@@ -3,21 +3,30 @@ package com.sobrou.app.data.local
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 
-data class CategoryTotal(val id: Long, val name: String, val cents: Long)
+data class CategoryTotal(
+    val id: Long,
+    val name: String,
+    val cents: Long,
+)
 
 @Dao
 interface SobrouDao {
     @Query("SELECT * FROM categories ORDER BY sortOrder")
     fun categories(): Flow<List<CategoryEntity>>
 
-    @Query("""
+    @Query(
+        """
         SELECT c.id, c.name, SUM(e.amountCents) AS cents
         FROM expenses e JOIN categories c ON c.id = e.categoryId
         WHERE e.dateEpochDay >= :startDay AND e.dateEpochDay < :endExclusive
         GROUP BY c.id, c.name, c.sortOrder
         ORDER BY cents DESC, c.sortOrder ASC
-    """)
-    fun categoryTotals(startDay: Long, endExclusive: Long): Flow<List<CategoryTotal>>
+    """,
+    )
+    fun categoryTotals(
+        startDay: Long,
+        endExclusive: Long,
+    ): Flow<List<CategoryTotal>>
 
     @Upsert
     suspend fun saveBudget(budget: MonthlyBudgetEntity)
@@ -34,11 +43,17 @@ interface SobrouDao {
     @Delete
     suspend fun delete(expense: ExpenseEntity): Int
 
-    @Query("""
+    @Query(
+        """
         SELECT * FROM expenses
         WHERE dateEpochDay >= :startDay AND dateEpochDay < :endExclusive
           AND (:categoryId IS NULL OR categoryId = :categoryId)
         ORDER BY dateEpochDay DESC, createdAt DESC, id DESC
-    """)
-    fun expenses(startDay: Long, endExclusive: Long, categoryId: Long? = null): Flow<List<ExpenseEntity>>
+    """,
+    )
+    fun expenses(
+        startDay: Long,
+        endExclusive: Long,
+        categoryId: Long? = null,
+    ): Flow<List<ExpenseEntity>>
 }

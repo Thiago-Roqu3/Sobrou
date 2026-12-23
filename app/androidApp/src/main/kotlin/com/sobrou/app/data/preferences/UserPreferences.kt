@@ -11,7 +11,9 @@ internal val Context.settings by preferencesDataStore(name = "sobrou_settings")
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-class UserPreferences(context: Context) {
+class UserPreferences(
+    context: Context,
+) {
     private val store = context.applicationContext.settings
     private val themeKey = stringPreferencesKey("theme")
     private val setupKey = booleanPreferencesKey("setup_complete")
@@ -29,9 +31,10 @@ class UserPreferences(context: Context) {
         store.edit { it[hideKey] = hidden }
     }
 
-    val theme = store.data.map { data ->
-        ThemeMode.entries.find { it.name == data[themeKey] } ?: ThemeMode.SYSTEM
-    }
+    val theme =
+        store.data.map { data ->
+            ThemeMode.entries.find { it.name == data[themeKey] } ?: ThemeMode.SYSTEM
+        }
     val setupComplete = store.data.map { it[setupKey] ?: false }
 
     suspend fun setTheme(mode: ThemeMode) {

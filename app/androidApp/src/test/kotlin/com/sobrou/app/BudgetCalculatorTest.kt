@@ -8,12 +8,12 @@ class BudgetCalculatorTest {
     private val march = MonthWindow(LocalDate.of(2027, 3, 12))
 
     @Test fun monthlyExample() {
-        val result = BudgetCalculator.calculate(march, 200000, listOf(50000L, 25000L))
+        val (spent, remaining, daily, percent) = BudgetCalculator.calculate(march, 200000, listOf(50000L, 25000L))
         assertEquals(20, march.daysLeft)
-        assertEquals(75000L, result.spentCents)
-        assertEquals(125000L, result.remainingCents)
-        assertEquals(6250L, result.dailyCents)
-        assertEquals(37.toBigInteger(), result.percentUsed)
+        assertEquals(75000L, spent)
+        assertEquals(125000L, remaining)
+        assertEquals(6250L, daily)
+        assertEquals(37.toBigInteger(), percent)
     }
 
     @Test fun thresholds() {

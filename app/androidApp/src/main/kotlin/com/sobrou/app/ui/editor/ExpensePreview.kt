@@ -14,9 +14,12 @@ private fun ExpensePreview() {
     val names = listOf("Alimentação", "Mercado", "Transporte", "Lazer", "Saúde", "Contas", "Compras", "Outros")
     SobrouTheme {
         Surface {
-            ExpenseForm(names.mapIndexed { i, name ->
-                CategoryEntity(i + 1L, name, "", "", i)
-            }, SaveState.Idle) { _, _, _, _ -> }
+            ExpenseForm(
+                names.mapIndexed { i, name ->
+                    CategoryEntity(i + 1L, name, "", "", i)
+                },
+                SaveState.Idle,
+            ) { _, _, _, _ -> }
         }
     }
 }
@@ -29,7 +32,7 @@ private fun EditPreview() {
             ExpenseForm(
                 listOf(CategoryEntity(1, "Alimentação", "restaurant", "orange", 1)),
                 SaveState.Idle,
-                original = ExpenseEntity(2590, 1, 20000, "Almoço", id = 1)
+                original = ExpenseEntity(2590, 1, 20000, "Almoço", id = 1),
             ) { _, _, _, _ -> }
         }
     }

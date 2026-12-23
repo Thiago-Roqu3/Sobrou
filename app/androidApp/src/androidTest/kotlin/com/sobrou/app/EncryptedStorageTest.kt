@@ -1,46 +1,62 @@
 package com.sobrou.app
 
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.room.withTransaction
-import androidx.lifecycle.Lifecycle
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import org.junit.Rule
 import androidx.test.core.app.ActivityScenario
-import com.sobrou.app.data.preferences.UserPreferences
-import java.io.File
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.sobrou.app.data.local.*
+import com.sobrou.app.data.preferences.UserPreferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class EncryptedStorageTest {
     @get:Rule val compose = createEmptyComposeRule()
 
-    @Test fun missingKeyDoesNotReplaceDatabase() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val name = "missing-" + UUID.randomUUID()
-        val database = SobrouDatabase.open(context, name)
-        try { database.dao().saveBudget(MonthlyBudgetEntity("2026-12", 12345)) }
-        finally { database.close() }
-        val key = File(context.noBackupFilesDir, "$name.encrypted.key")
-        val saved = key.readBytes()
-        check(key.delete())
-        try {
-            assertThrows(java.io.FileNotFoundException::class.java) { SobrouDatabase.open(context, name) }
-        } finally { key.writeBytes(saved) }
-        val reopened = SobrouDatabase.open(context, name)
-        try { assertEquals(12345L, reopened.dao().budget("2026-12").first()?.limitCents) }
-        finally { reopened.close() }
-        context.deleteDatabase("$name.encrypted")
-        Unit
-    }
+    @Test fun missingKeyDoesNotReplaceDatabase() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "missing-" + UUID.randomUUID()
+            val database = SobrouDatabase.open(context, name)
+            try {
+                database.dao().saveBudget(MonthlyBudgetEntity("2026-12", 12345))
+            } finally {
+                database.close()
+            }
+            val key = File(context.noBackupFilesDir, "$name.encrypted.key")
+            val saved = key.readBytes()
+            check(key.delete())
+            try {
+                assertThrows(java.io.FileNotFoundException::class.java) { SobrouDatabase.open(context, name) }
+            } finally {
+                key.writeBytes(saved)
+            }
+            val reopened = SobrouDatabase.open(context, name)
+            try {
+                assertEquals(
+                    12345L,
+                    reopened
+                        .dao()
+                        .budget("2026-12")
+                        .first()
+                        ?.limitCents,
+                )
+            } finally {
+                reopened.close()
+            }
+            context.deleteDatabase("$name.encrypted")
+            Unit
+        }
 
     @Test fun balancePrivacySurvivesReopening() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -49,11 +65,13 @@ class EncryptedStorageTest {
         val show = context.getString(R.string.show_balance)
         val hide = context.getString(R.string.hide_balance)
         val start = context.getString(R.string.start)
-        fun waitForText(text: String) = compose.waitUntil(10000) {
-            compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
-        }
+
+        fun waitForText(text: String) =
+            compose.waitUntil(10000) {
+                compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+            }
         runBlocking {
-            prefs.setBalanceHidden(false)
+            prefs.setBalanceHidden(hidden = false)
             prefs.setLock(false)
         }
         ActivityScenario.launch(MainActivity::class.java).use {
@@ -103,83 +121,152 @@ class EncryptedStorageTest {
                 scenario.moveToState(Lifecycle.State.RESUMED)
                 assertLocked()
             }
-        } finally { runBlocking { prefs.setLock(prior) } }
-    }
-
-    @Test fun divergentCopiesPreserveOriginal() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val name = "divergent-" + UUID.randomUUID()
-        val encrypted = SobrouDatabase.open(context, name)
-        try { encrypted.dao().saveBudget(MonthlyBudgetEntity("2028-02", 10000)) }
-        finally { encrypted.close() }
-        fun legacy() = Room.databaseBuilder(context, SobrouDatabase::class.java, name)
-            .addCallback(SobrouDatabase.seedCategories).build()
-        val old = legacy()
-        try { old.dao().saveBudget(MonthlyBudgetEntity("2028-02", 20000)) }
-        finally { old.close() }
-        assertThrows(IllegalStateException::class.java) { SobrouDatabase.open(context, name) }
-        assertTrue(context.getDatabasePath(name).exists())
-        assertTrue(context.getDatabasePath("$name.encrypted").exists())
-        val original = legacy()
-        try { assertEquals(20000L, original.dao().budget("2028-02").first()?.limitCents) }
-        finally { original.close() }
-        context.deleteDatabase(name)
-        context.deleteDatabase("$name.encrypted")
-        Unit
-    }
-
-    @Test fun bulkMigrationRetainsAllRowsAndNotes() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val name = "bulk-" + UUID.randomUUID()
-        val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name)
-            .addCallback(SobrouDatabase.seedCategories).build()
-        val items = (1L..500L).map { i ->
-            ExpenseEntity(i * 99, i % 8 + 1, 20000 + i, when (i % 4) {
-                0L -> null
-                1L -> "Almoço $i 🍚"
-                2L -> "Texto antigo ".repeat(48)
-                else -> "Item $i"
-            }, createdAt = i, id = i)
+        } finally {
+            runBlocking { prefs.setLock(prior) }
         }
-        try {
-            original.withTransaction {
-                for (item in items) original.dao().insert(item)
-            }
-        } finally { original.close() }
-        repeat(3) {
-            val reopened = SobrouDatabase.open(context, name)
-            try { assertEquals(items.asReversed(), reopened.dao().expenses(20000, 20501).first()) }
-            finally { reopened.close() }
-        }
-        assertFalse(context.getDatabasePath(name).exists())
-        context.deleteDatabase("$name.encrypted")
-        Unit
     }
 
-    @Test fun migrateAndReopen() = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val name = "migration-" + UUID.randomUUID()
-        val secret = "Nota privada de teste"
-        val old = Room.databaseBuilder(context, SobrouDatabase::class.java, name)
-            .addCallback(SobrouDatabase.seedCategories).build()
-        val item = ExpenseEntity(2500, 1, 100, secret, id = 9)
-        try {
-            old.dao().saveBudget(MonthlyBudgetEntity("2026-12", 50000))
-            old.dao().insert(item)
-        } finally { old.close() }
-        repeat(2) {
+    @Test fun divergentCopiesPreserveOriginal() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "divergent-" + UUID.randomUUID()
             val encrypted = SobrouDatabase.open(context, name)
             try {
-                assertEquals(item, encrypted.dao().expenses(100, 101).first().single())
-                assertEquals(8, encrypted.dao().categories().first().size)
-                assertEquals(50000L, encrypted.dao().budget("2026-12").first()?.limitCents)
-            } finally { encrypted.close() }
+                encrypted.dao().saveBudget(MonthlyBudgetEntity("2028-02", 10000))
+            } finally {
+                encrypted.close()
+            }
+
+            fun legacy() =
+                Room
+                    .databaseBuilder(context, SobrouDatabase::class.java, name)
+                    .addCallback(SobrouDatabase.seedCategories)
+                    .build()
+            val old = legacy()
+            try {
+                old.dao().saveBudget(MonthlyBudgetEntity("2028-02", 20000))
+            } finally {
+                old.close()
+            }
+            assertThrows(IllegalStateException::class.java) { SobrouDatabase.open(context, name) }
+            assertTrue(context.getDatabasePath(name).exists())
+            assertTrue(context.getDatabasePath("$name.encrypted").exists())
+            val original = legacy()
+            try {
+                assertEquals(
+                    20000L,
+                    original
+                        .dao()
+                        .budget("2028-02")
+                        .first()
+                        ?.limitCents,
+                )
+            } finally {
+                original.close()
+            }
+            context.deleteDatabase(name)
+            context.deleteDatabase("$name.encrypted")
+            Unit
         }
-        assertFalse(context.getDatabasePath(name).exists())
-        val contents = context.getDatabasePath("$name.encrypted").readBytes().toString(Charsets.ISO_8859_1)
-        assertFalse(contents.startsWith("SQLite format"))
-        assertFalse(contents.contains(secret))
-        context.deleteDatabase("$name.encrypted")
-        Unit
-    }
+
+    @Test fun bulkMigrationRetainsAllRowsAndNotes() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "bulk-" + UUID.randomUUID()
+            val original =
+                Room
+                    .databaseBuilder(context, SobrouDatabase::class.java, name)
+                    .addCallback(SobrouDatabase.seedCategories)
+                    .build()
+            val items =
+                (1L..500L).map { i ->
+                    ExpenseEntity(
+                        i * 99,
+                        (i % 8) + 1,
+                        20000 + i,
+                        when (i % 4) {
+                            0L -> null
+                            1L -> "Almoço $i 🍚"
+                            2L -> "Texto antigo ".repeat(48)
+                            else -> "Item $i"
+                        },
+                        createdAt = i,
+                        id = i,
+                    )
+                }
+            try {
+                original.withTransaction {
+                    for (item in items) original.dao().insert(item)
+                }
+            } finally {
+                original.close()
+            }
+            repeat(3) {
+                val reopened = SobrouDatabase.open(context, name)
+                try {
+                    assertEquals(items.asReversed(), reopened.dao().expenses(20000, 20501).first())
+                } finally {
+                    reopened.close()
+                }
+            }
+            assertFalse(context.getDatabasePath(name).exists())
+            context.deleteDatabase("$name.encrypted")
+            Unit
+        }
+
+    @Test fun migrateAndReopen() =
+        runBlocking {
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val name = "migration-" + UUID.randomUUID()
+            val secret = "Nota privada de teste"
+            val old =
+                Room
+                    .databaseBuilder(context, SobrouDatabase::class.java, name)
+                    .addCallback(SobrouDatabase.seedCategories)
+                    .build()
+            val item = ExpenseEntity(2500, 1, 100, secret, id = 9)
+            try {
+                old.dao().saveBudget(MonthlyBudgetEntity("2026-12", 50000))
+                old.dao().insert(item)
+            } finally {
+                old.close()
+            }
+            repeat(2) {
+                val encrypted = SobrouDatabase.open(context, name)
+                try {
+                    assertEquals(
+                        item,
+                        encrypted
+                            .dao()
+                            .expenses(100, 101)
+                            .first()
+                            .single(),
+                    )
+                    assertEquals(
+                        8,
+                        encrypted
+                            .dao()
+                            .categories()
+                            .first()
+                            .size,
+                    )
+                    assertEquals(
+                        50000L,
+                        encrypted
+                            .dao()
+                            .budget("2026-12")
+                            .first()
+                            ?.limitCents,
+                    )
+                } finally {
+                    encrypted.close()
+                }
+            }
+            assertFalse(context.getDatabasePath(name).exists())
+            val contents = context.getDatabasePath("$name.encrypted").readBytes().toString(Charsets.ISO_8859_1)
+            assertFalse(contents.startsWith("SQLite format"))
+            assertFalse(contents.contains(secret))
+            context.deleteDatabase("$name.encrypted")
+            Unit
+        }
 }

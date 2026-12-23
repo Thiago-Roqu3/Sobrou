@@ -19,24 +19,24 @@ ksp {
 val isolatedTests = providers.gradleProperty("sobrouIsolatedTests").isPresent
 
 dependencies {
-    implementation("net.zetetic:sqlcipher-android:4.22.0@aar")
-    implementation("androidx.biometric:biometric:1.1.0")
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation(libs.sqlcipher)
+    implementation(libs.biometric)
+    coreLibraryDesugaring(libs.desugarJdk)
     androidTestImplementation(libs.androidx.testRunner)
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.13.0")
-    testImplementation("androidx.compose.ui:ui-test-junit4:1.13.0")
-    debugImplementation("androidx.compose.ui:ui-test-manifest:1.13.0")
+    androidTestImplementation(libs.androidJunit)
+    androidTestImplementation(libs.composeTest)
+    testImplementation(libs.composeTest)
+    debugImplementation(libs.composeTestManifest)
     testImplementation(libs.kotlin.testJunit)
-    testImplementation("org.robolectric:robolectric:4.18.1")
-    ksp("androidx.room:room-compiler:2.8.4")
+    testImplementation(libs.robolectric)
+    ksp(libs.roomCompiler)
     implementation(libs.compose.material3)
     implementation(libs.compose.foundation)
-    implementation("androidx.compose.material:material-icons-core:1.7.8")
+    implementation(libs.materialIcons)
     implementation(libs.androidx.lifecycle.viewmodelCompose)
     implementation(libs.androidx.lifecycle.runtimeCompose)
-    implementation("androidx.room:room-runtime:2.8.4")
-    implementation("androidx.datastore:datastore-preferences:1.2.0")
+    implementation(libs.roomRuntime)
+    implementation(libs.dataPreferences)
 
     implementation(libs.androidx.activity.compose)
 
@@ -58,8 +58,8 @@ android {
         applicationId = "com.sobrou.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "0.0.1-beta"
+        versionCode = 4
+        versionName = "0.0.2-beta"
     }
 
     androidResources {

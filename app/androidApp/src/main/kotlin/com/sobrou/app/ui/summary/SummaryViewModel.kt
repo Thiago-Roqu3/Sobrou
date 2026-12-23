@@ -5,43 +5,59 @@ import androidx.lifecycle.AndroidViewModel
 import com.sobrou.app.SobrouApplication
 import com.sobrou.app.data.local.CategoryTotal
 import com.sobrou.app.data.local.SobrouDao
-import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
+import java.time.YearMonth
 
-data class CategorySummary(val category: CategoryTotal, val tenths: Int, val onlyCategory: Boolean) {
+data class CategorySummary(
+    val category: CategoryTotal,
+    val tenths: Int,
+    val onlyCategory: Boolean,
+) {
     val percentage: String
-        get() = when {
-            tenths == 1000 && !onlyCategory -> "> 99,9%"
-            tenths == 0 -> "< 0,1%"
-            tenths % 10 == 0 -> "${tenths / 10}%"
-            else -> "${tenths / 10},${tenths % 10}%"
-        }
+        get() =
+            when {
+                (tenths == 1000) && !onlyCategory -> "> 99,9%"
+                tenths == 0 -> "< 0,1%"
+                (tenths % 10) == 0 -> "${tenths / 10}%"
+                else -> "${tenths / 10},${tenths % 10}%"
+            }
 }
 
-data class MonthlySummary(val total: Long, val rows: List<CategorySummary>)
+data class MonthlySummary(
+    val total: Long,
+    val rows: List<CategorySummary>,
+)
 
 internal fun summarize(totals: List<CategoryTotal>): MonthlySummary {
     val total = totals.fold(0L) { sum, row -> Math.addExact(sum, row.cents) }
     if (total == 0L) return MonthlySummary(0, emptyList())
     // Arredonda para um décimo de ponto percentual sem converter dinheiro em ponto flutuante.
     val divisor = total.toBigInteger()
-    val rows = totals.map { row ->
-        val scaled = row.cents.toBigInteger() * 1000.toBigInteger()
-        CategorySummary(row, ((scaled + divisor.shiftRight(1)) / divisor).toInt(), totals.size == 1)
-    }
+    val rows =
+        totals.map { row ->
+            val scaled = row.cents.toBigInteger() * 1000.toBigInteger()
+            CategorySummary(row, ((scaled + divisor.shiftRight(1)) / divisor).toInt(), totals.size == 1)
+        }
     return MonthlySummary(total, rows)
 }
 
-internal fun observeSummary(dao: SobrouDao, month: YearMonth): Flow<MonthlySummary> =
-    dao.categoryTotals(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
+internal fun observeSummary(
+    dao: SobrouDao,
+    month: YearMonth,
+): Flow<MonthlySummary> =
+    dao
+        .categoryTotals(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
         .map(::summarize)
 
-class SummaryViewModel(application: Application) : AndroidViewModel(application) {
+class SummaryViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val dao = (application as SobrouApplication).database.dao()
 
-    fun summary(month: YearMonth) = observeSummary(dao, month)
-        .map { Result.success(it) }
-        .catch { emit(Result.failure(it)) }
-        .flowOn(Dispatchers.Default)
+    fun summary(month: YearMonth) =
+        observeSummary(dao, month)
+            .map { Result.success(it) }
+            .catch { emit(Result.failure(it)) }
+            .flowOn(Dispatchers.Default)
 }

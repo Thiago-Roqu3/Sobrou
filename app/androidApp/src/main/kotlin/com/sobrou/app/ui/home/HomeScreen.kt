@@ -3,6 +3,7 @@ package com.sobrou.app.ui.home
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,33 +17,41 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.clickable
-import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.R
-import com.sobrou.app.util.*
-import com.sobrou.app.ui.LocalPrivacy
-import com.sobrou.app.ui.components.CategoryLabel
+import com.sobrou.app.data.local.ExpenseEntity
 import com.sobrou.app.domain.BudgetStatus
+import com.sobrou.app.ui.LocalPrivacy
 import com.sobrou.app.ui.components.BudgetBadge
+import com.sobrou.app.ui.components.CategoryLabel
 import com.sobrou.app.ui.components.SobrouCard
 import com.sobrou.app.ui.theme.CardGap
 import com.sobrou.app.ui.theme.ScreenPadding
+import com.sobrou.app.util.*
 
 @Composable
-internal fun HomeRoute(model: HomeViewModel = viewModel(), edit: (ExpenseEntity) -> Unit, seeAll: () -> Unit) {
+internal fun HomeRoute(
+    model: HomeViewModel = viewModel(),
+    edit: (ExpenseEntity) -> Unit,
+    seeAll: () -> Unit,
+) {
     val state by model.state.collectAsStateWithLifecycle(HomeState.Loading)
     when (val result = state) {
         is HomeState.Ready -> HomeScreen(result, edit, seeAll)
         HomeState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-        HomeState.Failed -> Column(Modifier.padding(ScreenPadding)) {
-            Text(stringResource(R.string.home_failure))
-            Button(onClick = model::retry) { Text(stringResource(R.string.retry)) }
-        }
+        HomeState.Failed ->
+            Column(Modifier.padding(ScreenPadding)) {
+                Text(stringResource(R.string.home_failure))
+                Button(onClick = model::retry) { Text(stringResource(R.string.retry)) }
+            }
     }
 }
 
 @Composable
-internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {}, seeAll: () -> Unit) {
+internal fun HomeScreen(
+    data: HomeState.Ready,
+    edit: (ExpenseEntity) -> Unit = {},
+    seeAll: () -> Unit,
+) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
     val privacy = LocalPrivacy.current
@@ -51,7 +60,7 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
     val period = monthLabel(java.time.YearMonth.from(data.month.today))
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(CardGap)
+        verticalArrangement = Arrangement.spacedBy(CardGap),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.app_name), style = type.titleLarge)
@@ -66,23 +75,42 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
                 }
             }
             Text(if (privacy.hidden) "••••••" else format(requireNotNull(summary.remainingCents)), style = type.displaySmall)
-            if (!privacy.hidden && data.limit > 0) {
+            if (!privacy.hidden && (data.limit > 0)) {
                 val tenths = summary.spentCents.toBigInteger() * 1000.toBigInteger() / data.limit.toBigInteger()
-                val percent = tenths.toString().padStart(2, '0').let {
-                    if (it.last() == '0') it.dropLast(1) else it.dropLast(1) + "," + it.last()
-                }
+                val percent =
+                    tenths.toString().padStart(2, '0').let {
+                        if (it.last() == '0') it.dropLast(1) else it.dropLast(1) + "," + it.last()
+                    }
                 val progress by animateFloatAsState(
-                    tenths.min(1000.toBigInteger()).toInt() / 1000f, tween(250), label = "Consumo"
+                    tenths.min(1000.toBigInteger()).toInt() / 1000f,
+                    tween(250),
+                    label = "Consumo",
                 )
-                val tint = when (status) {
-                    BudgetStatus.Within -> colors.primary
-                    BudgetStatus.Near -> colors.onTertiaryContainer
-                    BudgetStatus.Over -> colors.error
+                val tint =
+                    when (status) {
+                        BudgetStatus.Within -> colors.primary
+                        BudgetStatus.Near -> colors.onTertiaryContainer
+                        BudgetStatus.Over -> colors.error
+                    }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(CircleShape)
+                        .background(colors.onSurface.copy(alpha = 0.1f)),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(progress)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .background(tint),
+                    )
                 }
-                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(colors.onSurface.copy(alpha = 0.1f))) {
-                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(tint))
-                }
-                Text(stringResource(R.string.budget_usage, percentage(percent, displayLocale()), format(data.limit)), style = type.bodyMedium)
+                Text(
+                    stringResource(R.string.budget_usage, percentage(percent, displayLocale()), format(data.limit)),
+                    style = type.bodyMedium,
+                )
             }
             if (!privacy.hidden) BudgetBadge(status)
         }
@@ -108,8 +136,10 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
                 data.recent.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider()
                     Column(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(item.expense) }
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(item.expense) },
                     ) {
                         Metric(categoryName(item.expense.categoryId), item.cents, item.expense.categoryId)
                         Text(dateLabel(item.day), style = type.bodySmall, color = colors.onSurfaceVariant)
@@ -121,14 +151,21 @@ internal fun HomeScreen(data: HomeState.Ready, edit: (ExpenseEntity) -> Unit = {
 }
 
 @Composable
-private fun Metric(label: String, cents: Long, categoryId: Long? = null) {
+private fun Metric(
+    label: String,
+    cents: Long,
+    categoryId: Long? = null,
+) {
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (categoryId != null) CategoryLabel(categoryId, label)
-        else Text(label, Modifier.padding(end = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (categoryId != null) {
+            CategoryLabel(categoryId, label)
+        } else {
+            Text(label, Modifier.padding(end = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(if (LocalPrivacy.current.hidden) "••••" else format(cents), style = MaterialTheme.typography.titleMedium)
     }
 }

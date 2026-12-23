@@ -8,17 +8,19 @@ data class CategoryEntity(
     val name: String,
     val iconKey: String,
     val colorKey: String,
-    val sortOrder: Int
+    val sortOrder: Int,
 )
 
 @Entity(
     tableName = "expenses",
-    foreignKeys = [ForeignKey(
-        entity = CategoryEntity::class,
-        parentColumns = ["id"],
-        childColumns = ["categoryId"]
-    )],
-    indices = [Index("categoryId"), Index("dateEpochDay")]
+    foreignKeys = [
+        ForeignKey(
+            entity = CategoryEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
+        ),
+    ],
+    indices = [Index("categoryId"), Index("dateEpochDay")],
 )
 data class ExpenseEntity(
     val amountCents: Long,
@@ -26,15 +28,17 @@ data class ExpenseEntity(
     val dateEpochDay: Long,
     val note: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
-    @PrimaryKey(autoGenerate = true) val id: Long = 0
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
 ) {
-    init { require(amountCents > 0) }
+    init {
+        require(amountCents > 0)
+    }
 }
 
 @Entity(tableName = "monthly_budgets")
 data class MonthlyBudgetEntity(
     @PrimaryKey val yearMonth: String,
-    val limitCents: Long
+    val limitCents: Long,
 ) {
     init {
         require(yearMonth.matches(Regex("[0-9]{4}-(0[1-9]|1[0-2])")))

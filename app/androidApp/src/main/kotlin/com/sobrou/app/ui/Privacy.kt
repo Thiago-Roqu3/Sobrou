@@ -11,33 +11,41 @@ data class Privacy(
     val lockedOnReturn: Boolean = false,
     val hidden: Boolean = false,
     val changeLock: (Boolean) -> Unit = {},
-    val changeHidden: (Boolean) -> Unit = {}
+    val changeHidden: (Boolean) -> Unit = {},
 )
 
 val LocalPrivacy = compositionLocalOf { Privacy() }
 
 internal class UnlockPrompt(
     private val activity: FragmentActivity,
-    private val failed: (String) -> Unit
+    private val failed: (String) -> Unit,
 ) {
     private var pending: (() -> Unit)? = null
-    private val authenticators = DEVICE_CREDENTIAL or
-        (if (Build.VERSION.SDK_INT >= 30) BIOMETRIC_STRONG else BIOMETRIC_WEAK)
+    private val authenticators =
+        DEVICE_CREDENTIAL or
+            (if (Build.VERSION.SDK_INT >= 30) BIOMETRIC_STRONG else BIOMETRIC_WEAK)
 
-    private val prompt = BiometricPrompt(activity, object : BiometricPrompt.AuthenticationCallback() {
-        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-            val action = pending
-            pending = null
-            action?.invoke()
-        }
+    private val prompt =
+        BiometricPrompt(
+            activity,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    val action = pending
+                    pending = null
+                    action?.invoke()
+                }
 
-        override fun onAuthenticationError(code: Int, message: CharSequence) {
-            pending = null
-            if (code != BiometricPrompt.ERROR_USER_CANCELED && code != BiometricPrompt.ERROR_CANCELED) {
-                failed(message.toString())
-            }
-        }
-    })
+                override fun onAuthenticationError(
+                    code: Int,
+                    message: CharSequence,
+                ) {
+                    pending = null
+                    if ((code != BiometricPrompt.ERROR_USER_CANCELED) && (code != BiometricPrompt.ERROR_CANCELED)) {
+                        failed(message.toString())
+                    }
+                }
+            },
+        )
 
     fun confirm(action: () -> Unit) {
         if (pending != null) return
@@ -47,9 +55,12 @@ internal class UnlockPrompt(
             return
         }
         pending = action
-        prompt.authenticate(BiometricPrompt.PromptInfo.Builder()
-            .setTitle(activity.getString(R.string.confirm_identity))
-            .setAllowedAuthenticators(authenticators)
-            .build())
+        prompt.authenticate(
+            BiometricPrompt.PromptInfo
+                .Builder()
+                .setTitle(activity.getString(R.string.confirm_identity))
+                .setAllowedAuthenticators(authenticators)
+                .build(),
+        )
     }
 }

@@ -9,26 +9,32 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sobrou.app.R
 import com.sobrou.app.navigation.Destination
 
 @Composable
-internal fun SobrouBottomBar(current: Destination, select: (Destination) -> Unit, add: () -> Unit) {
+internal fun SobrouBottomBar(
+    current: Destination,
+    select: (Destination) -> Unit,
+    add: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val showLabels = (maxWidth - 56.dp) / 4 >= 56.dp * LocalDensity.current.fontScale
+        val showLabels = ((maxWidth - 56.dp) / 4) >= (56.dp * LocalDensity.current.fontScale)
         NavigationBar(containerColor = colors.surface) {
             Destination.entries.forEach { page ->
                 if (page == Destination.Summary) {
                     FilledIconButton(
-                        onClick = add, shape = CircleShape, modifier = Modifier.size(56.dp)
+                        onClick = add,
+                        shape = CircleShape,
+                        modifier = Modifier.size(56.dp),
                     ) {
                         Icon(Icons.Default.Add, stringResource(R.string.add_expense), Modifier.size(30.dp))
                     }
@@ -37,14 +43,22 @@ internal fun SobrouBottomBar(current: Destination, select: (Destination) -> Unit
                 NavigationBarItem(
                     selected = current == page,
                     onClick = { select(page) },
-                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                        .semantics { if (!showLabels) contentDescription = title },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = colors.primaryContainer,
-                        selectedIconColor = colors.onPrimaryContainer,
-                        selectedTextColor = colors.onSurface
-                    ),
-                    label = if (showLabels) { { Text(title) } } else null,
+                    modifier =
+                        Modifier
+                            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                            .semantics { if (!showLabels) contentDescription = title },
+                    colors =
+                        NavigationBarItemDefaults.colors(
+                            indicatorColor = colors.primaryContainer,
+                            selectedIconColor = colors.onPrimaryContainer,
+                            selectedTextColor = colors.onSurface,
+                        ),
+                    label =
+                        if (showLabels) {
+                            { Text(title) }
+                        } else {
+                            null
+                        },
                     icon = {
                         when (page) {
                             Destination.Home -> Icon(Icons.Default.Home, null)
@@ -54,14 +68,19 @@ internal fun SobrouBottomBar(current: Destination, select: (Destination) -> Unit
                                 val tint = LocalContentColor.current
                                 Canvas(Modifier.size(24.dp)) {
                                     listOf(11, 5, 8).forEachIndexed { i, top ->
-                                        val x = (6 + i * 6).dp.toPx()
-                                        drawLine(tint, Offset(x, top.dp.toPx()), Offset(x, 19.dp.toPx()),
-                                            3.dp.toPx(), StrokeCap.Round)
+                                        val x = (6 + (i * 6)).dp.toPx()
+                                        drawLine(
+                                            tint,
+                                            Offset(x, top.dp.toPx()),
+                                            Offset(x, 19.dp.toPx()),
+                                            3.dp.toPx(),
+                                            StrokeCap.Round,
+                                        )
                                     }
                                 }
                             }
                         }
-                    }
+                    },
                 )
             }
         }
