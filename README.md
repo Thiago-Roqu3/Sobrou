@@ -60,10 +60,24 @@ O Sobrou consulta o GitHub a cada 12 horas, conforme a disponibilidade da rede e
 
 Este envio é manual e não altera a data de backup no Sobrou. A cópia semanal exige um provedor que aceite acesso permanente a uma pasta pelo seletor do Android. Compartilhar um arquivo não concede esse acesso.
 
-### Patrocínio direto
+### Google AdMob
 
-A versão de desenvolvimento mostra um anúncio de exemplo em Ajustes. Para vender o espaço por um valor fixo, combine o prazo e o texto com o patrocinador. Preencha `sponsor_text` em `app/androidApp/src/main/res/values/sponsor.xml` e gere uma versão de produção. Vazio, o campo oculta o anúncio. A troca ou remoção requer nova distribuição e versões antigas conservam a mensagem. Não há pagamento automático, contagem de impressões ou integração com redes de anúncios.
+O banner adaptativo fica no fim de **Ajustes**. A versão debug usa sempre os [IDs de demonstração do Google](https://developers.google.com/admob/android/test-ads?hl=pt-br). Release também usa esses IDs enquanto as duas propriedades abaixo estiverem ausentes. Anúncios de teste não geram receita. Para usar patrocínio direto em vez do banner na versão release, preencha `sponsor_text` em `app/androidApp/src/main/res/values/sponsor.xml`.
+
+1. Crie uma conta no [AdMob](https://admob.google.com/), confira país, moeda e fuso e complete o perfil de pagamentos, incluindo verificações solicitadas.
+2. Em **Apps → Adicionar app**, selecione Android. Se o Sobrou só estiver no GitHub, cadastre como não publicado. Para aprovação completa, publique em uma loja aceita e vincule a ficha de `com.sobrou.app`. Copie o ID do app em Configurações do app.
+3. Em **Blocos de anúncios → Adicionar bloco → Banner**, crie “Sobrou Ajustes” e copie o ID do bloco. No arquivo pessoal `~/.gradle/gradle.properties` (Windows: `%USERPROFILE%\.gradle\gradle.properties`), substitua os exemplos pelos dois IDs da mesma conta. Não use aspas.
+
+```properties
+sobrouAdMobAppId=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+sobrouAdMobBannerId=ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ
+```
+
+4. Em **Privacidade e mensagens**, configure e publique as mensagens das regiões atendidas. O SDK UMP verifica a permissão antes de pedir anúncios e oferece revisão quando exigida. Revise a [política de privacidade](PRIVACIDADE.md), inclua identificação e contato do responsável e publique uma URL acessível. No Play Console declare anúncios, ID de publicidade e [dados tratados pelo SDK](https://developers.google.com/admob/android/privacy/play-data-disclosure).
+5. Cadastre o site do desenvolvedor na loja. Publique na raiz do domínio, em `/app-ads.txt`, a linha exata fornecida pelo AdMob em **Apps → Ver todos os apps → app-ads.txt**. Solicite a verificação e acompanhe a análise do aplicativo no painel.
+6. Teste com `./gradlew :app:androidApp:assembleDebug` em aparelho com internet e Google Play Services. Abra Ajustes e procure a identificação de anúncio de teste. Verifique também a navegação offline. Para validar com IDs reais, registre antes o aparelho como dispositivo de teste. Nunca clique nos próprios anúncios reais.
+7. Gere a versão de produção assinada no Android Studio com as propriedades configuradas na máquina de build. Confirme os IDs no manifesto mesclado e no BuildConfig de release. Publique pela loja e acompanhe solicitações, impressões e receita estimada no painel. A liberação depende das verificações do Google.
 
 ### Verificação em aparelho de teste
 
-Use dados fictícios. Confira a política offline em Ajustes, compare o anúncio nas versões debug e release e envie um backup ao Drive. Cancele uma vez e verifique que a data não mudou. Repita até concluir, baixe em outro aparelho de teste e tente uma senha errada antes de restaurar com a correta. Confira despesas, notas e limites e teste a cópia semanal em uma pasta compatível.
+Use dados fictícios. Confira a política offline em Ajustes, confirme o banner de teste em debug e envie um backup ao Drive. Cancele uma vez e verifique que a data não mudou. Repita até concluir, baixe em outro aparelho de teste e tente uma senha errada antes de restaurar com a correta. Confira despesas, notas e limites e teste a cópia semanal em uma pasta compatível.
