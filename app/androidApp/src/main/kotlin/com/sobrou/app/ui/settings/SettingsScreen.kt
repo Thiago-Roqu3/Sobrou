@@ -147,16 +147,15 @@ internal fun SettingsScreen(
         com.sobrou.app.notifications.AlertSettings()
         Text(stringResource(R.string.about), style = type.titleMedium)
         com.sobrou.app.UpdateSetting()
-        val sponsor = stringResource(R.string.sponsor_text)
-        if (sponsor.isNotBlank()) {
-            SobrouCard {
-                Text(stringResource(R.string.ad_label), style = type.labelSmall)
-                Text(sponsor)
-            }
-        }
         SobrouCard {
             Text(stringResource(R.string.app_name), style = type.titleMedium)
             Text(stringResource(R.string.version_name, version), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        val sponsor = stringResource(R.string.sponsor_text)
+        if (sponsor.isBlank()) AdMobBanner()
+        else SobrouCard {
+            Text(stringResource(R.string.ad_label), style = type.labelSmall)
+            Text(sponsor)
         }
     }
 }
