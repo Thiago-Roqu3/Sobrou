@@ -12,5 +12,8 @@ internal fun testDatabase(context: Context) =
         .build()
 
 class TestApplication : SobrouApplication() {
+    // Os testes locais não agendam tarefas do sistema nem acessam o GitHub.
+    override suspend fun scheduleUpdates() = Unit
+
     override val database by lazy { testDatabase(this) }
 }

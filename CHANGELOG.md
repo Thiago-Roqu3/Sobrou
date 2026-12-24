@@ -1,21 +1,29 @@
+# Sobrou 0.0.7-beta
+
+[Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk) · [Verificação SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk.sha512)
+
+Esta versão de manutenção organiza a busca por novas versões e traz um guia mais direto para começar a usar o Sobrou.
+
+- O [guia do app](https://github.com/Thiago-Roqu3/Sobrou/blob/v0.0.7-beta/README.md) mostra como definir o limite mensal, registrar um gasto e comparar categorias.
+- A [página de privacidade](https://github.com/Thiago-Roqu3/Sobrou/blob/v0.0.7-beta/PRIVACIDADE.md) explica como funcionam os avisos de atualização. Para mudar essa preferência, abra **Ajustes → Sobre → Buscar atualizações**.
+
+Se já usa a versão oficial, instale o APK sobre a versão atual para manter seu histórico.
+
+---
+
 # Sobrou 0.0.6-beta
 
 [Baixar APK para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.6-beta/Sobrou-0.0.6-beta.apk) · [Conferir SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.6-beta/Sobrou-0.0.6-beta.apk.sha512)
 
-Instale sobre a versão oficial anterior para preservar os dados. O código interno passou para 9 e a assinatura foi mantida. Se você testou a versão local com código 8, instale este APK uma vez para ativar as próximas verificações.
+Para manter o histórico, atualize o Sobrou sem desinstalar a versão anterior. Se você participou do teste local da 0.0.6-beta, instale este APK para receber os próximos avisos.
 
 ## Novidades
 
-- Em **Gastos**, toque em **Duplicar para hoje** para copiar valor, categoria e nota. Desfazer remove apenas a cópia.
-- Em **Resumo**, compare os gastos de cada categoria com o mês anterior em reais e porcentagem. O mês atual ainda está em andamento.
-- A partir da primeira abertura, o Android agenda a consulta ao GitHub com intervalo de 12 horas. A conexão e o modo de economia de bateria podem atrasá-la. Inclui betas públicas com APK disponível.
-- Ao encontrar uma versão mais recente, o Sobrou mostra um aviso dentro do app. Você pode abrir a página oficial no GitHub ou ignorar aquela versão. A instalação é manual.
+- **Repetir um gasto.** Em **Gastos**, toque em **Duplicar para hoje**. O Sobrou copia o valor, a categoria e a nota. Use **Desfazer** para remover a cópia.
+- **Comparar categorias.** O **Resumo** mostra quanto você gastou a mais ou a menos em relação ao mês anterior, em reais e em porcentagem.
+- **Receber avisos de atualização.** O Sobrou consulta o GitHub a cada 12 horas, conforme a conexão e a disponibilidade do Android. Você escolhe quando instalar. A opção vem ativada e pode ser desligada em **Ajustes → Sobre → Buscar atualizações**.
 
-## Privacidade
-
-A consulta é ativada por padrão. Para desativá-la, acesse **Ajustes → Sobre → Buscar atualizações**. O app usa a internet para consultar as versões públicas. O GitHub recebe o endereço IP e dados técnicos da conexão. Nenhum gasto, nota ou saldo é enviado. O controle financeiro continua funcionando offline e sem cadastro.
-
-[Roteiro de testes](https://github.com/Thiago-Roqu3/Sobrou/blob/v0.0.6-beta/TESTES-0.0.6-beta.md)
+Seus registros financeiros ficam no aparelho. [Saiba como funciona a consulta ao GitHub](PRIVACIDADE.md).
 
 SHA-512 do APK assinado
 

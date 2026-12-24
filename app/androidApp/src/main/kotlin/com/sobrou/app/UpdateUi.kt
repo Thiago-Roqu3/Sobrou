@@ -17,6 +17,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sobrou.app.data.preferences.settings
 import com.sobrou.app.ui.components.SobrouCard
+import com.sobrou.app.updates.GitHubReleases
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -40,7 +41,7 @@ internal fun UpdateSetting() {
                     it[UpdateCheck.enabled] = value
                     if (!value) it.remove(UpdateCheck.available)
                 }
-                UpdateCheck.schedule(context.applicationContext)
+                (context.applicationContext as SobrouApplication).scheduleUpdates()
             } catch (_: IOException) {
                 Toast.makeText(context, R.string.save_failed, Toast.LENGTH_SHORT).show()
             }
@@ -61,7 +62,7 @@ internal fun UpdatePrompt() {
     if (prefs[UpdateCheck.enabled] == false || prefs[UpdateCheck.dismissed] == tag) return
     val context = LocalContext.current
     val installed = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
-    if (!UpdateCheck.newer(tag, installed)) return
+    if (!GitHubReleases.newer(tag, installed)) return
     val scope = rememberCoroutineScope()
     fun dismiss() {
         scope.launch {

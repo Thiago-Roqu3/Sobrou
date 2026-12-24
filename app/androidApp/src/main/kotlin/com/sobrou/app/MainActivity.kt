@@ -148,7 +148,7 @@ class MainActivity : FragmentActivity() {
         prompt = UnlockPrompt(this) { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
         lifecycleScope.launch {
             try {
-                UpdateCheck.schedule(applicationContext)
+                app.scheduleUpdates()
             } catch (_: java.io.IOException) {
                 // A leitura da preferência será repetida na próxima abertura.
             }

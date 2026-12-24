@@ -1,64 +1,29 @@
 # Sobrou
 
-**Pré-lançamento 0.0.6-beta** · [Baixar APK](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.6-beta/Sobrou-0.0.6-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.6-beta/Sobrou-0.0.6-beta.apk.sha512) · [Notas da versão](CHANGELOG.md)
+**Quanto ainda dá para gastar este mês?** Defina um limite e registre suas despesas. O Sobrou mostra quanto sobrou e quanto você pode gastar por dia até o fim do mês.
 
-Aplicativo Android para acompanhar quanto ainda dá para gastar no mês. O controle financeiro funciona offline, sem cadastro.
+[Baixar para Android · 0.0.7-beta](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk) · [Novidades](https://github.com/Thiago-Roqu3/Sobrou/releases/tag/v0.0.7-beta) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk.sha512)
 
-## Funcionalidades
+Android 7.0 ou mais recente. O controle de gastos funciona offline e sem cadastro.
 
-- Limite mensal, saldo disponível e estimativa diária incluindo o dia atual.
-- Registro em centavos, categorias, notas e datas no formato do idioma escolhido.
-- Histórico por dia com busca por nota, filtros por período e categoria, edição, exclusão e opção de desfazer.
-- Resumo por categoria e comparação com o mês anterior.
-- Temas claro e escuro, quatro paletas, barra ou círculo de gastos e opção de ocultar valores no Início.
-- Bloqueio opcional por biometria ou credencial do aparelho.
-- Duplicação para hoje com opção de desfazer e comparação mensal por categoria.
+## Como começar
 
-## Atualizações
+1. Defina seu limite mensal. Você pode alterá-lo depois em **Ajustes**.
+2. Toque em **+**, digite o valor, escolha a categoria e salve. A data já vem preenchida com o dia de hoje.
+3. Confira o saldo no **Início**. Em **Resumo**, veja quanto gastou por categoria e compare com o mês anterior.
 
-A partir da primeira abertura, o Android agenda a consulta ao GitHub com intervalo de 12 horas. A conexão e o modo de economia de bateria podem atrasá-la. Inclui betas públicas com APK disponível.
+Em **Gastos**, pesquise pelas notas ou filtre por período e categoria. Comprou o mesmo item de novo? Toque em **Duplicar para hoje**. Se mudar de ideia, use **Desfazer**.
 
-Ao encontrar uma versão mais recente, o Sobrou mostra um aviso dentro do app. Você pode abrir a página oficial no GitHub ou ignorar aquela versão. A instalação é manual.
+## Do seu jeito
 
-## Privacidade
+Escolha o tema claro ou escuro, uma das quatro paletas e a visualização do limite em barra ou círculo. O app oferece dez opções de idioma e mantém os valores em reais.
 
-A consulta é ativada por padrão. Para desativá-la, acesse **Ajustes → Sobre → Buscar atualizações**. O app usa a internet para consultar as versões públicas. O GitHub recebe o endereço IP e dados técnicos da conexão. Nenhum gasto, nota ou saldo é enviado. O controle financeiro continua funcionando offline e sem cadastro.## Idiomas e moeda
+## Privacidade e atualizações
 
-Em **Ajustes → Aparência → Idioma**, escolha português do Brasil, português de Portugal, inglês, espanhol, francês, italiano, alemão, japonês, coreano ou chinês simplificado. Também é possível acompanhar o idioma do aparelho. A partir do Android 13, a escolha fica disponível nas configurações do sistema.
+Seus registros ficam no aparelho. Você pode ocultar os valores no **Início** e ativar o bloqueio por biometria ou credencial do celular em **Ajustes**.
 
-A moeda continua sendo o real brasileiro (BRL). O idioma altera a apresentação de datas, valores e percentuais, sem converter dinheiro nem modificar as notas.
+Para manter o histórico, instale a nova versão sobre a anterior. Como o Sobrou ainda não oferece backup ou sincronização, desinstalar o app ou limpar os dados remove os registros.
 
-## Como executar
+O Sobrou consulta o GitHub a cada 12 horas, conforme a disponibilidade da rede e do Android. A consulta não envia gastos, notas nem saldos. Você decide quando instalar a atualização e pode desativar os avisos e a consulta em **Ajustes → Sobre → Buscar atualizações**.
 
-Abra a raiz do repositório no Android Studio e aguarde a sincronização do Gradle. Use JDK 21 e o SDK Android 37.1 para compilar. Execute o módulo `:app:androidApp` em um dispositivo ou emulador com Android 7.0 (API 24) ou posterior. A primeira compilação precisa de conexão para baixar dependências.
-
-No Windows, execute na raiz do projeto com PowerShell:
-
-```powershell
-.\gradlew.bat :app:androidApp:assembleDebug
-.\gradlew.bat :app:androidApp:testDebugUnitTest
-```
-
-No macOS ou Linux, use `./gradlew` no lugar de `.\gradlew.bat`. Para os testes instrumentados, conecte um aparelho de teste e rode:
-
-```sh
-./gradlew :app:androidApp:connectedDebugAndroidTest -PsobrouIsolatedTests
-```
-
-A opção de isolamento usa outro identificador de aplicativo para separar os dados de teste.
-
-## Organização
-
-O [módulo Android](app/androidApp/) usa Kotlin, Jetpack Compose, Material 3, ViewModels, corrotinas e Flow. Os dados financeiros ficam no Room com SQLCipher e as preferências no DataStore.
-
-- [Código do aplicativo](app/androidApp/src/main/kotlin/com/sobrou/app/)
-- [Testes locais](app/androidApp/src/test/)
-- [Testes no dispositivo](app/androidApp/src/androidTest/)
-
-## Cuidados com os dados
-
-O Sobrou protege a senha do banco com o Android Keystore. O bloqueio opcional controla a interface. A opção de ocultar valores aplica-se à tela Início.
-
-Ainda não há backup ou sincronização. Desinstalar o aplicativo, limpar os dados ou perder a chave local pode tornar os registros irrecuperáveis. Para instalar uma atualização sobre uma versão existente, mantenha a mesma assinatura.
-
-Este repositório contém o código-fonte. As chaves de assinatura e os APKs ficam fora do controle de versão.
+[Mais sobre privacidade](PRIVACIDADE.md) · [Guia para desenvolvedores](CONTRIBUTING.md)

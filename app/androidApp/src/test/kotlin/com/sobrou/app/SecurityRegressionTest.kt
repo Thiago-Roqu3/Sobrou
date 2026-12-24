@@ -32,6 +32,7 @@ class SecurityRegressionTest {
         assertTrue(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.INTERNET))
         assertFalse(info.requestedPermissions.orEmpty().contains(android.Manifest.permission.REQUEST_INSTALL_PACKAGES))
         assertEquals(0, app.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
+        assertEquals(0, app.applicationInfo.flags and ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC)
         assertTrue(info.providers.orEmpty().none { it.exported })
         assertTrue(info.services.orEmpty().all {
             !it.exported || (it.name == "androidx.work.impl.background.systemjob.SystemJobService" &&
