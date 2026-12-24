@@ -18,7 +18,20 @@ ksp {
 
 val isolatedTests = providers.gradleProperty("sobrouIsolatedTests").isPresent
 
+val testAppId = "ca-app-pub-3940256099942544~3347511713"
+val testBannerId = "ca-app-pub-3940256099942544/9214589741"
+val liveAppId = providers.gradleProperty("sobrouAdMobAppId").orNull
+val liveBannerId = providers.gradleProperty("sobrouAdMobBannerId").orNull
+require((liveAppId == null && liveBannerId == null) ||
+    (liveAppId?.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]{10}")) == true &&
+     liveBannerId?.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]{10}")) == true &&
+     liveAppId.substringBefore('~') == liveBannerId.substringBefore('/'))) {
+    "Configure os dois IDs do AdMob da mesma conta ou remova ambos para testar."
+}
+
 dependencies {
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation(libs.glanceWidget)
     implementation(libs.workRuntime)
     implementation(libs.sqlcipher)
@@ -84,9 +97,13 @@ android {
 
     buildTypes {
         debug {
+            manifestPlaceholders["admobAppId"] = testAppId
+            buildConfigField("String", "BANNER_ID", "\"$testBannerId\"")
             if (isolatedTests) applicationIdSuffix = ".isolatedtests"
         }
         release {
+            manifestPlaceholders["admobAppId"] = liveAppId ?: testAppId
+            buildConfigField("String", "BANNER_ID", "\"${liveBannerId ?: testBannerId}\"")
             // Ativa ofuscação, remoção de código morto e otimização de bytecode (R8)
             isMinifyEnabled = true
             // Remove imagens, XMLs e recursos não referenciados no código
@@ -106,6 +123,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }
