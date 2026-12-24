@@ -19,7 +19,9 @@ O widget pode mostrar dados na tela inicial quando o saldo está visível e o bl
 
 ## Cookies e publicidade
 
-O Sobrou não usa cookies, identificadores de publicidade nem ferramentas de rastreamento. O espaço de publicidade em Ajustes exibe uma mensagem incluída no aplicativo. O patrocinador não recebe dados de visualização, gastos ou identificadores pelo Sobrou. Sites abertos no navegador e aplicativos de terceiros podem usar cookies e outras tecnologias conforme suas próprias políticas.
+Em Ajustes, o Sobrou pode exibir um banner do Google AdMob. Mesmo em testes, os serviços do Google podem tratar endereço IP (incluindo localização aproximada), identificadores do dispositivo e de publicidade, interações com anúncios e dados de diagnóstico para fornecer e medir anúncios, prevenir fraudes e, quando permitido, personalizar publicidade. O Sobrou não envia gastos, saldos, notas nem backups ao AdMob.
+
+O Google e os sites abertos pelos anúncios podem usar cookies e tecnologias semelhantes. Quando exigido, o Google apresenta um formulário e a opção **Opções de privacidade dos anúncios** em Ajustes permite rever a escolha. Você também pode gerenciar o identificador de publicidade nas configurações do Android. Consulte [como o Google usa dados de apps parceiros](https://policies.google.com/technologies/partner-sites?hl=pt-BR).
 
 ## Compartilhamento e exclusão
 
