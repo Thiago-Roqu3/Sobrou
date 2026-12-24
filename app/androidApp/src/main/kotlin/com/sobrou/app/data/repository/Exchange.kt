@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.sobrou.app.data.local.*
 import com.sobrou.app.data.preferences.UserPreferences
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -86,6 +87,7 @@ internal object Exchange {
                 }
                 after = rows.last().id
             }
+            dao.plans().first().forEach { check(dao.updatePlan(it.copy(cents = quote.convert(it.cents))) == 1) }
             dao.allLimits().forEach { dao.saveLimit(it.copy(cents = quote.convert(it.cents))) }
             dao.allBudgets().forEach { dao.saveBudget(it.copy(limitCents = quote.convert(it.limitCents))) }
             dao.saveCurrency(CurrencyState(quote.to))

@@ -2,6 +2,7 @@ package com.sobrou.app.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
@@ -16,13 +17,16 @@ import com.sobrou.app.util.monthLabel
 import java.time.YearMonth
 
 @Composable
-internal fun HistoryHeader(title: String, action: String, showAction: Boolean, onAction: () -> Unit) {
+internal fun HistoryHeader(title: String, action: String, showAction: Boolean, calendar: (() -> Unit)? = null, onAction: () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth().heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge)
+        if (calendar != null) {
+            IconButton(onClick = calendar) { Icon(Icons.Filled.DateRange, stringResource(R.string.calendar)) }
+        }
         if (showAction) {
             TextButton(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) { Text(action) }
         }

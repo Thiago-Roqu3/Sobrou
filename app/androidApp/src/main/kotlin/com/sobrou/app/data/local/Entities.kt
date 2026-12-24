@@ -53,3 +53,31 @@ data class CategoryLimit(val month: String, val categoryId: Long, val cents: Lon
 
 @Entity(tableName = "currency_state")
 data class CurrencyState(val code: String, @PrimaryKey val id: Int = 1)
+
+@Entity(tableName = "schedules")
+data class Schedule(
+    val cents: Long,
+    val category: Long,
+    val anchor: Long,
+    val frequency: Int,
+    val note: String?,
+    val untilDay: Long? = null,
+    val occurrence: Int = 0,
+    val paused: Boolean = false,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+) {
+    init {
+        require(cents > 0 && frequency in 1..4 && occurrence >= 0)
+        require(untilDay == null || untilDay >= anchor)
+    }
+
+    fun date(index: Int = occurrence): java.time.LocalDate {
+        val start = java.time.LocalDate.ofEpochDay(anchor)
+        return when (frequency) {
+            1 -> start.plusDays(index.toLong())
+            2 -> start.plusWeeks(index.toLong())
+            3 -> start.plusMonths(index.toLong())
+            else -> start.plusYears(index.toLong())
+        }
+    }
+}

@@ -44,6 +44,16 @@ class MainActivity : FragmentActivity() {
         super.attachBaseContext(withLanguage(newBase))
     }
 
+    var widgetAdd by mutableStateOf(false)
+        private set
+
+    fun consumeAdd() { widgetAdd = false }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == "com.sobrou.app.ADD") widgetAdd = true
+    }
+
     private var resumed = false
     private val gate = UnlockGate()
 
@@ -70,6 +80,7 @@ class MainActivity : FragmentActivity() {
         gate.stopped(prompt.inProgress)
         unlocked = false
         super.onStop()
+        if (!isChangingConfigurations) com.sobrou.app.widget.refresh(app)
     }
 
     private fun applyPreference(write: suspend () -> Unit) {
@@ -130,6 +141,7 @@ class MainActivity : FragmentActivity() {
                                     app.preferences.setLock(value)
                                     unlocked = value
                                     lockEnabled = value
+                                    com.sobrou.app.widget.refresh(app)
                                 }
                             }
                         },
@@ -137,14 +149,16 @@ class MainActivity : FragmentActivity() {
                         applyPreference {
                             app.preferences.setBalanceHidden(value)
                             hidden = value
+                            com.sobrou.app.widget.refresh(app)
                         }
                     }
                 holder.SaveableStateProvider("session") {
                     CompositionLocalProvider(
                         LocalPrivacy provides privacy,
                         com.sobrou.app.util.LocalCurrency provides currency,
-                    ) { QuickProvider { OnboardingRoute() } }
+                    ) { QuickProvider { OnboardingRoute(); com.sobrou.app.ui.backup.FileDialog(this@MainActivity) } }
                 }
+                com.sobrou.app.notifications.RequestAlerts()
                 UpdatePrompt()
             } else {
                 Column(
@@ -173,6 +187,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        widgetAdd = savedInstanceState == null && intent.action == "com.sobrou.app.ADD"
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (Build.VERSION.SDK_INT >= 33) {
             setRecentsScreenshotEnabled(false)
@@ -203,7 +218,7 @@ class MainActivity : FragmentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(0xE6FFFFFF.toInt(), 0x80111315.toInt()) { dark },
                 )
             }
-            SobrouTheme(darkTheme = dark, palette = palette) { ProtectedContent() }
+            SobrouTheme(darkTheme = dark, palette = palette) { com.sobrou.app.ui.backup.FileHost { ProtectedContent() } }
         }
     }
 }

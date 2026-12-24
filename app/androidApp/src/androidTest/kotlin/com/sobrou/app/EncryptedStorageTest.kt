@@ -3,6 +3,7 @@ package com.sobrou.app
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.lifecycle.Lifecycle
+import androidx.datastore.preferences.core.edit
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.core.app.ActivityScenario
@@ -28,6 +29,13 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class EncryptedStorageTest {
+    @org.junit.Before fun prepareExistingUser() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        if (context.packageName.endsWith(".isolatedtests")) runBlocking {
+            context.settings.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("asked_notifications")] = true }
+        }
+    }
+
     @Test fun encryptedVersionOneUpgradeRetainsHistory() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val name = "upgrade-" + UUID.randomUUID()
@@ -44,7 +52,7 @@ class EncryptedStorageTest {
             assertEquals(100L, upgraded.dao().expenseById(42)?.amountCents)
             assertEquals(9000L, upgraded.dao().budget("2028-01").first()?.limitCents)
             assertTrue(upgraded.dao().limits("2028-01").first().isEmpty())
-            assertEquals(2, upgraded.openHelper.writableDatabase.version)
+            assertEquals(3, upgraded.openHelper.writableDatabase.version)
         } finally {
             upgraded.close()
             context.deleteDatabase("$name.encrypted")
@@ -53,6 +61,7 @@ class EncryptedStorageTest {
 
     private val versionOneFixture = object : androidx.room.RoomDatabase.Callback() {
         override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("DROP TABLE schedules")
             db.execSQL("DROP TABLE category_limits")
             db.execSQL("DROP TABLE currency_state")
             db.execSQL("DROP TABLE room_master_table")
@@ -282,7 +291,7 @@ class EncryptedStorageTest {
             assertThrows(IllegalStateException::class.java) { SobrouDatabase.open(context, name) }
             assertTrue(context.getDatabasePath(name).exists())
             assertTrue(context.getDatabasePath("$name.encrypted").exists())
-            val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name).addMigrations(SobrouDatabase.migration).build()
+            val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name).addMigrations(SobrouDatabase.migration, SobrouDatabase.plansMigration).build()
             try {
                 assertEquals(
                     20000L,

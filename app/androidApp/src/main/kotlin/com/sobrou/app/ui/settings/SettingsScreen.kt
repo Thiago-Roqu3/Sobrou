@@ -135,6 +135,8 @@ internal fun SettingsScreen(
             }
             Text(stringResource(R.string.lock_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        com.sobrou.app.ui.backup.FileSettings()
+        com.sobrou.app.notifications.AlertSettings()
         Text(stringResource(R.string.about), style = type.titleMedium)
         com.sobrou.app.UpdateSetting()
         SobrouCard {

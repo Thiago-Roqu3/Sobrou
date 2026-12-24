@@ -31,6 +31,7 @@ class ExpenseEditorViewModel(
         val deleted: ExpenseEntity? = null,
         val duplicate: ExpenseEntity? = null,
         val failed: Boolean = false,
+        val pending: Boolean = false,
         val restoreFailed: Boolean = false,
     )
 
@@ -46,6 +47,15 @@ class ExpenseEditorViewModel(
 
     fun dismiss() {
         if (state.value != SaveState.Saving) visible = false
+    }
+
+    fun schedule(cents: Long, category: Long, day: Long, note: String, mode: Int, count: Int, end: Long?) {
+        if (original != null) return
+        val plans = com.sobrou.app.data.repository.Plans(getApplication<SobrouApplication>().database)
+        submit(null, pending = mode != 5) {
+            if (mode == 5) plans.installments(cents, count, category, day, note)
+            else plans.change(null, com.sobrou.app.data.local.Schedule(cents, category, day, mode, note.trim().ifEmpty { null }, end))
+        }
     }
 
     fun save(
@@ -93,6 +103,7 @@ class ExpenseEditorViewModel(
 
     private fun submit(
         deleted: ExpenseEntity?,
+        pending: Boolean = false,
         action: suspend () -> Unit,
     ) {
         if (!visible || (state.value == SaveState.Saving)) return
@@ -102,7 +113,7 @@ class ExpenseEditorViewModel(
                 action()
                 visible = false
                 state.value = SaveState.Idle
-                queue.add(Notice(deleted))
+                queue.add(Notice(deleted, pending = pending))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

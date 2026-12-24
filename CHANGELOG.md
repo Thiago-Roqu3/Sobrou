@@ -1,3 +1,17 @@
+# Sobrou 0.1.0-beta
+
+[Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.0-beta/Sobrou-0.1.0-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.0-beta/Sobrou-0.1.0-beta.apk.sha512)
+
+- **Backup com senha.** Crie uma cópia manual ou escolha uma pasta para cópias semanais em Ajustes → Dados e backup. Guarde a senha separadamente.
+- **Exportação.** Salve o histórico em CSV ou um relatório do mês atual em PDF. Esses arquivos são legíveis sem senha.
+- **Recorrências.** No botão +, toque em Uma vez e escolha a frequência. Cada vencimento fica pendente até você confirmar o pagamento em Gastos → Calendário.
+- **Parcelas.** Digite o valor total e escolha de 2 a 360 parcelas. Cada parcela entra no orçamento do mês correspondente.
+- **Widget e notificações.** Redimensione o widget na tela inicial e escolha os lembretes em Ajustes. O app continua funcionando se você recusar as notificações.
+
+Instale sobre a versão oficial anterior para manter seus dados. A restauração de um backup substitui os dados financeiros e os favoritos atuais.
+
+---
+
 # Sobrou 0.0.9-beta
 
 [Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.9-beta/Sobrou-0.0.9-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.9-beta/Sobrou-0.0.9-beta.apk.sha512)

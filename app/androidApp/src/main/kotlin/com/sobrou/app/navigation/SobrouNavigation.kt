@@ -39,6 +39,13 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
     var month by rememberSaveable { mutableStateOf<String?>(null) }
     var category by rememberSaveable { mutableStateOf<Long?>(null) }
     val editor: ExpenseEditorViewModel = viewModel()
+    val activity = androidx.activity.compose.LocalActivity.current as? com.sobrou.app.MainActivity
+    LaunchedEffect(activity?.widgetAdd) {
+        if (activity?.widgetAdd == true) {
+            activity.consumeAdd()
+            editor.open()
+        }
+    }
 
     BackHandler(enabled = !editor.visible && (current != Destination.Home)) {
         current = Destination.Home
@@ -49,6 +56,7 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
             stringResource(
                 when {
                     notice.failed -> R.string.save_failed
+                    notice.pending -> R.string.pending
                     notice.duplicate != null && notice.restoreFailed -> R.string.undo_copy_failed
                     notice.duplicate != null -> R.string.copied_today
                     notice.restoreFailed -> R.string.restore_failed
@@ -73,9 +81,14 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
         }
     }
     Scaffold(
-        snackbarHost = { SnackbarHost(messages) },
+        snackbarHost = { if (editor.notice?.pending != true) SnackbarHost(messages) },
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = { SobrouBottomBar(current, { current = it }) { editor.open() } },
+        bottomBar = {
+            Column {
+                if (editor.notice?.pending == true) SnackbarHost(messages)
+                SobrouBottomBar(current, { current = it }) { editor.open() }
+            }
+        },
     ) { padding ->
         Crossfade(
             targetState = current,

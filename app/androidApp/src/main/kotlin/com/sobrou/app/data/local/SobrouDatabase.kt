@@ -8,8 +8,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
-    entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class, CategoryLimit::class, CurrencyState::class],
-    version = 2,
+    entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class, CategoryLimit::class, CurrencyState::class, Schedule::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class SobrouDatabase : RoomDatabase() {
@@ -20,6 +20,15 @@ abstract class SobrouDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE category_limits (month TEXT NOT NULL, categoryId INTEGER NOT NULL, cents INTEGER NOT NULL, PRIMARY KEY(month, categoryId))")
                 db.execSQL("CREATE TABLE currency_state (code TEXT NOT NULL, id INTEGER NOT NULL PRIMARY KEY)")
+            }
+        }
+
+        val plansMigration = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE schedules (
+                    cents INTEGER NOT NULL, category INTEGER NOT NULL, anchor INTEGER NOT NULL,
+                    frequency INTEGER NOT NULL, note TEXT, untilDay INTEGER, occurrence INTEGER NOT NULL,
+                    paused INTEGER NOT NULL, id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)""")
             }
         }
 
@@ -36,7 +45,7 @@ abstract class SobrouDatabase : RoomDatabase() {
             fun build() =
                 Room
                     .databaseBuilder(context.applicationContext, SobrouDatabase::class.java, target)
-                    .addMigrations(migration)
+                    .addMigrations(migration, plansMigration)
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.readOrCreate(context, target)))
                     .addCallback(legacy ?: seedCategories)
                     .build()

@@ -124,6 +124,10 @@ fun OnboardingScreen(
                     )
                 },
             )
+            val files = com.sobrou.app.ui.backup.LocalFiles.current
+            TextButton(onClick = { files.select(com.sobrou.app.ui.backup.FileOp.Restore) }) {
+                Text(stringResource(R.string.restore_file))
+            }
             if (state.failed) Text(stringResource(R.string.save_failed), color = MaterialTheme.colorScheme.error)
             Button(onClick = submit, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(if (state.saving) R.string.saving else R.string.start))

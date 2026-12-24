@@ -47,13 +47,18 @@ internal fun ExpensesRoute(
             kotlinx.coroutines.delay(1.minutes)
         }
     }
+    var calendar by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (calendar) {
+        com.sobrou.app.ui.calendar.CalendarPage(month, changeMonth, edit) { calendar = false }
+        return
+    }
     val range = periodRange(filters.period, month, today, filters.custom)
     key(range, category, attempt) {
         val query = remember(model, filters) { model.history(range, category, snapshotFlow { filters.query }) }
         val result = model.snapshot.observe(Triple(range, category, filters.query), query)
         val history = result?.getOrNull()
         when {
-            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters, duplicate)
+            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters, duplicate, { calendar = true })
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
             else ->
                 Column(Modifier.padding(ScreenPadding)) {
@@ -74,6 +79,7 @@ internal fun ExpensesScreen(
     edit: (ExpenseEntity) -> Unit = {},
     filters: HistoryFilters = remember { HistoryFilters() },
     duplicate: (ExpenseEntity) -> Unit = {},
+    showCalendar: (() -> Unit)? = null,
 ) {
     val type = MaterialTheme.typography
     val period = monthLabel(month)
@@ -90,6 +96,7 @@ internal fun ExpensesScreen(
                 stringResource(R.string.expenses),
                 stringResource(R.string.clear_filters),
                 filtered || month != YearMonth.now(),
+                calendar = showCalendar,
             ) {
                 filters.reset()
                 filter(null)

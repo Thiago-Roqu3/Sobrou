@@ -22,6 +22,13 @@ import java.time.YearMonth
 
 @RunWith(AndroidJUnit4::class)
 class HistoryJourneyTest {
+    @org.junit.Before fun prepareExistingUser() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        if (context.packageName.endsWith(".isolatedtests")) runBlocking {
+            context.settings.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("asked_notifications")] = true }
+        }
+    }
+
     @get:Rule val compose = createEmptyComposeRule()
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
@@ -29,6 +36,57 @@ class HistoryJourneyTest {
 
     private fun awaitNode(matcher: SemanticsMatcher, timeout: Long = 12000) {
         compose.waitUntil(timeout) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test fun calendarConfirmsOnceAndKeepsNextMonthPending() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val today = LocalDate.now()
+        val note = "Plan-" + System.nanoTime()
+        fun rows() = runBlocking { dao.ledger().filter { it.note == note } }
+        runBlocking {
+            app.preferences.setLock(false)
+            BudgetRepository(dao, app.preferences).save(YearMonth.now(), 10000)
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                val plus = hasContentDescription(label(R.string.add_expense))
+                awaitNode(plus)
+                compose.onNode(plus).performClick()
+                val value = hasSetTextAction() and hasText(label(R.string.expense_value))
+                awaitNode(value)
+                compose.onNode(value).performTextReplacement("1234")
+                compose.onNode(hasText(label(R.string.cat_food)) and isNotSelected()).performScrollTo().performClick()
+                val memo = hasSetTextAction() and hasText(label(R.string.note))
+                awaitNode(memo)
+                compose.onNode(memo).performScrollTo().performTextReplacement(note)
+                compose.onNodeWithText(label(R.string.once)).performScrollTo().performClick()
+                awaitNode(hasText(label(R.string.monthly)))
+                compose.onNodeWithText(label(R.string.monthly)).performClick()
+                compose.onNodeWithText(label(R.string.save_expense)).performClick()
+                compose.waitUntil(10000) { runBlocking { dao.plans().first().any { it.note == note } } }
+                assertEquals(0, rows().size)
+                val title = label(R.string.expenses)
+                val tab = (hasText(title) or hasContentDescription(title)) and hasClickAction()
+                awaitNode(tab)
+                compose.onNode(tab).performClick()
+                awaitNode(hasContentDescription(label(R.string.calendar)))
+                compose.onNodeWithContentDescription(label(R.string.calendar)).performClick()
+                val confirm = hasText(label(R.string.confirm_payment))
+                awaitNode(hasScrollToIndexAction())
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(confirm)
+                compose.onNode(confirm).performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+                compose.waitUntil(10000) { rows().size == 1 }
+                assertEquals(1234L, rows().single().amountCents)
+                assertEquals(today.plusMonths(1), runBlocking { dao.plans().first().single { it.note == note }.date() })
+            }
+        } finally {
+            runBlocking {
+                dao.plans().first().filter { it.note == note }.forEach { dao.cancel(it) }
+                rows().forEach { dao.delete(it) }
+            }
+        }
     }
 
     @Test fun updateCanBeSkippedAcrossRecreation() {
@@ -290,7 +348,8 @@ class HistoryJourneyTest {
                 compose.onNode(hasSetTextAction()).assertTextContains("cafe teste")
                 fun openExpense() {
                     compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(note))
-                    compose.onNodeWithText(note).performClick()
+                    compose.onNode(hasText(note) and hasClickAction()).performScrollTo().assertIsDisplayed()
+                        .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
                     awaitNode(hasText(label(R.string.save_changes)))
                 }
                 openExpense()

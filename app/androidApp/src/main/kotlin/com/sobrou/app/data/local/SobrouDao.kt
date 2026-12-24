@@ -16,6 +16,18 @@ data class CategoryComparison(
 
 @Dao
 interface SobrouDao {
+    @Insert suspend fun schedule(plan: Schedule): Long
+    @Update suspend fun updatePlan(plan: Schedule): Int
+    @Delete suspend fun cancel(plan: Schedule): Int
+    @Query("SELECT * FROM schedules ORDER BY id") fun plans(): Flow<List<Schedule>>
+    @Query("SELECT * FROM schedules WHERE id = :id") suspend fun plan(id: Long): Schedule?
+    @Query("DELETE FROM schedules") suspend fun clearPlans()
+    @Query("DELETE FROM expenses") suspend fun clearExpenses()
+    @Query("DELETE FROM monthly_budgets") suspend fun clearBudgets()
+    @Query("DELETE FROM category_limits") suspend fun clearLimits()
+    @Query("DELETE FROM categories") suspend fun clearCategories()
+    @Query("SELECT * FROM expenses ORDER BY dateEpochDay, id") suspend fun ledger(): List<ExpenseEntity>
+
     @Query("SELECT COALESCE(SUM(amountCents), 0) FROM expenses WHERE dateEpochDay BETWEEN :start AND :today")
     fun spentThrough(start: Long, today: Long): Flow<Long>
 

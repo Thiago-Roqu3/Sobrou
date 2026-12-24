@@ -36,7 +36,9 @@ class SecurityRegressionTest {
         assertTrue(info.providers.orEmpty().none { it.exported })
         assertTrue(info.services.orEmpty().all {
             !it.exported || (it.name == "androidx.work.impl.background.systemjob.SystemJobService" &&
-                it.permission == "android.permission.BIND_JOB_SERVICE")
+                it.permission == "android.permission.BIND_JOB_SERVICE") ||
+                (it.name == "androidx.glance.appwidget.GlanceRemoteViewsService" &&
+                    it.permission == "android.permission.BIND_REMOTEVIEWS")
         })
         assertTrue(info.receivers.orEmpty().all { !it.exported || (it.permission == "android.permission.DUMP") })
     }

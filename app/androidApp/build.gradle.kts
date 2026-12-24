@@ -19,6 +19,7 @@ ksp {
 val isolatedTests = providers.gradleProperty("sobrouIsolatedTests").isPresent
 
 dependencies {
+    implementation(libs.glanceWidget)
     implementation(libs.workRuntime)
     implementation(libs.sqlcipher)
     implementation(libs.biometric)
@@ -28,6 +29,7 @@ dependencies {
     androidTestImplementation(libs.composeTest)
     // O ServiceLoader precisa encontrar o coletor no mesmo APK das corrotinas.
     if (isolatedTests) debugImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation(libs.workTesting)
     testImplementation(libs.composeTest)
     debugImplementation(libs.composeTestManifest)
     testImplementation(libs.kotlin.testJunit)
@@ -61,8 +63,8 @@ android {
         applicationId = "com.sobrou.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 12
-        versionName = "0.0.9-beta"
+        versionCode = 13
+        versionName = "0.1.0-beta"
     }
 
     bundle { language { enableSplit = false } }

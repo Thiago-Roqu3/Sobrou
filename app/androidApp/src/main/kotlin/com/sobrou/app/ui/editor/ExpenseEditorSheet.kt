@@ -33,7 +33,7 @@ internal fun ExpenseEditorSheet(model: ExpenseEditorViewModel) {
     val result by model.result.collectAsStateWithLifecycle()
     val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ModalBottomSheet(sheetState = sheet, onDismissRequest = model::dismiss) {
-        ExpenseForm(categories, result, model.original, model::delete, model::save)
+        ExpenseForm(categories, result, model.original, model::delete, model::schedule, model::save)
     }
 }
 
@@ -43,6 +43,7 @@ internal fun ExpenseForm(
     result: SaveState,
     original: ExpenseEntity? = null,
     delete: () -> Unit = {},
+    schedule: ((Long, Long, Long, String, Int, Int, Long?) -> Unit)? = null,
     save: (Long, Long, Long, String) -> Unit,
 ) {
     val input =
@@ -60,7 +61,13 @@ internal fun ExpenseForm(
     var noteRejected by rememberSaveable { mutableStateOf(value = false) }
     val digits = input.text.toString()
     val amount = MoneyFormatter.parseDigits(digits)
-    val invalid = tooLong || (amount == null) || (amount <= 0)
+    var mode by rememberSaveable { mutableIntStateOf(0) }
+    var count by rememberSaveable { mutableStateOf("2") }
+    var end by rememberSaveable { mutableStateOf<Long?>(null) }
+    val installments = count.toIntOrNull() ?: 0
+    val invalidPlan = (mode == 5 && (installments !in 2..360 || (amount ?: 0L) < installments || note.trim().length > 490)) ||
+        (mode in 1..4 && (end ?: day) < day)
+    val invalid = invalidPlan || tooLong || (amount == null) || (amount <= 0)
     val busy = result == SaveState.Saving
     val focus = remember { FocusRequester() }
     val manager = LocalFocusManager.current
@@ -192,6 +199,10 @@ internal fun ExpenseForm(
                 maxLines = 3,
                 label = { Text(stringResource(R.string.note)) },
             )
+            if (original == null && schedule != null) {
+                com.sobrou.app.ui.calendar.PlanOptions(mode, { mode = it }, count, { count = it }, day, end, { end = it })
+                if (invalidPlan) Text(stringResource(R.string.plan_invalid), color = MaterialTheme.colorScheme.error)
+            }
             if (original != null) {
                 TextButton(onClick = delete, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.delete_expense), color = MaterialTheme.colorScheme.error)
@@ -206,7 +217,8 @@ internal fun ExpenseForm(
                 val category = selected ?: return@Button
                 if (cents <= 0 || tooLong || noteRejected) return@Button
                 manager.clearFocus()
-                save(cents, category, day, note)
+                if (mode == 0) save(cents, category, day, note)
+                else schedule?.invoke(cents, category, day, note, mode, installments, end)
             },
             enabled =
                 !busy && !invalid && !noteRejected && (note.length <= 500 || note == original?.note) &&
