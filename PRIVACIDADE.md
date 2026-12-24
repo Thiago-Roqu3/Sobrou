@@ -16,3 +16,13 @@ O backup é opcional. Você escolhe o destino pelo seletor do Android. Se escolh
 O Sobrou não recupera senhas perdidas. CSV e PDF são arquivos sem criptografia e podem conter informações financeiras e notas. Escolha onde guardar e com quem compartilhar.
 
 O widget pode mostrar dados na tela inicial quando o saldo está visível e o bloqueio está desativado. Os lembretes são locais, opcionais e não incluem valores nem notas.
+
+## Cookies e publicidade
+
+O Sobrou não usa cookies, identificadores de publicidade nem ferramentas de rastreamento. O espaço de publicidade em Ajustes exibe uma mensagem incluída no aplicativo. O patrocinador não recebe dados de visualização, gastos ou identificadores pelo Sobrou. Sites abertos no navegador e aplicativos de terceiros podem usar cookies e outras tecnologias conforme suas próprias políticas.
+
+## Compartilhamento e exclusão
+
+Ao enviar um backup pelo menu do Android, confira o destinatário. O aplicativo escolhido recebe acesso de leitura ao arquivo criptografado e pode manter uma cópia. A senha não acompanha o arquivo. O Sobrou tenta remover cópias temporárias com mais de 24 horas no próximo envio. Você também pode limpar o cache nas configurações do Android.
+
+Para excluir os registros locais, limpe o armazenamento do Sobrou nas configurações do Android. Isso apaga também suas preferências. Exclua separadamente os arquivos exportados e as cópias na nuvem, inclusive na lixeira do provedor. Para consultar ou corrigir despesas, use o histórico no app.
