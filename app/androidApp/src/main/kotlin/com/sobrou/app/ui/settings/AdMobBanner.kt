@@ -62,7 +62,7 @@ internal fun AdMobBanner() {
                 factory = { context ->
                     AdView(context).apply {
                         adUnitId = BuildConfig.BANNER_ID
-                        setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, width))
+                        setAdSize(AdSize.getInlineAdaptiveBannerAdSize(width, 100))
                         loadAd(AdRequest.Builder().build())
                     }
                 },
