@@ -195,4 +195,10 @@
     <string name="notifications">Notificações</string>
     <string name="alerts_hint">Escolha os lembretes</string>
     <string name="alert_generic">Abra o Sobrou para conferir.</string>
+    <string name="cloud_backup">Enviar backup para a nuvem</string>
+    <string name="cloud_hint">Escolha Drive, OneDrive ou MEGA no menu de compartilhamento, se disponível. Confirme o envio no serviço. Para restaurar, baixe o arquivo e escolha Restaurar.</string>
+    <string name="policy_title">Privacidade e cookies</string>
+    <string name="policy_hint">Dados locais, serviços externos e publicidade</string>
+    <string name="policy_body">Seus gastos ficam protegidos no aparelho. Para apagá-los, limpe os dados do app nas configurações do Android. Isso não apaga arquivos exportados.\n\nO Sobrou não usa cookies, identificadores de publicidade nem rastreamento. Anúncios de patrocinadores são textos locais iguais para todos. Sites externos têm políticas próprias.\n\nO GitHub recebe seu IP ao verificar atualizações. Desative a busca em Sobre. Ao trocar de moeda, a AwesomeAPI recebe seu IP e pares de moedas. Nenhum deles recebe seus gastos.\n\nAo compartilhar, o destino escolhido recebe o backup criptografado. A cópia temporária pode ficar no cache. CSV e PDF não têm senha. Para excluir cópias, use o serviço de destino.</string>
+    <string name="ad_label">Publicidade</string>
 </resources>
