@@ -31,6 +31,38 @@ import java.time.YearMonth
 class StorageTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
 
+    @Test fun currencyAndFavoritesKeepOriginalAmounts() = runBlocking {
+        val db = testDatabase(context)
+        try {
+            val preferences = UserPreferences(context)
+            val dao = db.dao()
+            val category = CategoryEntity(9, "Curso", "2", "3", 9)
+            dao.insertCategory(category)
+            assertEquals(category, dao.categories().first().last())
+            val repo = ExpenseRepository(db)
+            val id = repo.add(1250, 9, LocalDate.now().toEpochDay(), "Livro")
+            preferences.toggleFavorite(id)
+            val original = dao.favorites(preferences.favorites.first()).first().single()
+            for (code in UserPreferences.currencies) {
+                preferences.setCurrency(code)
+                assertEquals(code, preferences.currency.first())
+                assertEquals(original, dao.expenseById(id))
+                val formatted = com.sobrou.app.util.money(original.amountCents, java.util.Locale.US, code)
+                assertTrue(formatted.contains("12.50"))
+                assertTrue(formatted.contains(java.util.Currency.getInstance(code).getSymbol(java.util.Locale.US)))
+            }
+            assertTrue(runCatching { preferences.setCurrency("invalid") }.isFailure)
+            repo.delete(original)
+            assertTrue(dao.favorites(listOf(id)).first().isEmpty())
+            repo.restore(original)
+            assertEquals(original, dao.favorites(listOf(id)).first().single())
+            preferences.toggleFavorite(id)
+            assertFalse(id in preferences.favorites.first())
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun duplicateIsIndependentAndUndoChecksChanges() = runBlocking {
         val db = testDatabase(context)
         try {

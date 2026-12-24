@@ -16,6 +16,13 @@ data class CategoryComparison(
 
 @Dao
 interface SobrouDao {
+    @Insert
+    suspend fun insertCategory(category: CategoryEntity)
+
+    @Query("SELECT * FROM expenses WHERE id IN (:ids) ORDER BY id DESC")
+    fun favorites(ids: List<Long>): Flow<List<ExpenseEntity>>
+
+
     @Query("SELECT * FROM categories ORDER BY sortOrder")
     fun categories(): Flow<List<CategoryEntity>>
 

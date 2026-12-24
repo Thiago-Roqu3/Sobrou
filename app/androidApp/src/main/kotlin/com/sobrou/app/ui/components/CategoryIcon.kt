@@ -30,10 +30,13 @@ private val outlines =
 
 @Composable
 fun CategoryIcon(id: Long) {
-    val color = MaterialTheme.colorScheme.onPrimaryContainer
+    val custom = com.sobrou.app.ui.LocalCategories.current[id]
+    val icon = custom?.iconKey?.toLongOrNull() ?: id
+    val color = custom?.colorKey?.toIntOrNull()?.let { com.sobrou.app.ui.home.sliceColors().getOrNull(it) }
+        ?: MaterialTheme.colorScheme.onPrimaryContainer
     val path =
-        remember(id) {
-            PathParser().parsePathString(outlines[id] ?: "M5 12H6 M11.5 12H12.5 M18 12H19").toPath()
+        remember(icon) {
+            PathParser().parsePathString(outlines[icon] ?: "M5 12H6 M11.5 12H12.5 M18 12H19").toPath()
         }
     Canvas(Modifier.size(20.dp)) {
         scale(size.minDimension / 24f, pivot = Offset.Zero) {

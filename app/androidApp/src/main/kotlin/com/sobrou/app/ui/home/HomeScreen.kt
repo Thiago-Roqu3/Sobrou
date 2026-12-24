@@ -33,7 +33,7 @@ internal fun HomeRoute(
     openCategory: (Long) -> Unit = {},
     seeAll: () -> Unit,
 ) {
-    val state by model.state.collectAsStateWithLifecycle(HomeState.Loading)
+    val state by model.state.collectAsStateWithLifecycle()
     when (val result = state) {
         is HomeState.Ready -> HomeScreen(result, edit, openCategory, seeAll)
         HomeState.Loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
@@ -125,6 +125,7 @@ internal fun HomeScreen(
         if (!privacy.hidden && data.chart != null && data.chart.slices.isNotEmpty()) {
             ChartLegend(data.chart, openCategory, edit)
         }
+        com.sobrou.app.ui.FavoriteRow()
         if (data.recent.isEmpty()) {
             SobrouCard {
                 Text(stringResource(R.string.empty_month), style = type.titleMedium)

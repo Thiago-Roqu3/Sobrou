@@ -29,6 +29,21 @@ import java.util.Locale
 class LocaleTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun currencyForEveryLanguageOption() {
+        for (tag in languages.keys) {
+            val locale = Locale.forLanguageTag(tag)
+            for (cents in listOf(0L, 1L, 125099L, -125099L, Long.MAX_VALUE)) {
+                val text = money(cents, locale)
+                val digits = cents.toString().removePrefix("-").padStart(3, '0')
+                assertTrue("$tag $text", text.contains("R$") || text.contains("BRL"))
+                assertEquals("$tag $text", digits, text.filter { it.isDigit() })
+                val separator = java.text.DecimalFormatSymbols.getInstance(locale).decimalSeparator
+                assertTrue("$tag $text", text.contains("$separator${digits.takeLast(2)}"))
+                if (cents < 0) assertNotEquals(text, money(-cents, locale))
+            }
+        }
+    }
+
     @Test fun historyInTenLanguages() {
         val base = InstrumentationRegistry.getInstrumentation().targetContext
         val month = YearMonth.of(2024, 3)

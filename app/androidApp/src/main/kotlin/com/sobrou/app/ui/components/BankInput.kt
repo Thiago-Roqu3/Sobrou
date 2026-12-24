@@ -26,11 +26,12 @@ internal fun centsInput(onTooLong: (Boolean) -> Unit) =
 
 internal data class BankInput(
     val locale: Locale,
+    val currency: String = "BRL",
 ) : OutputTransformation {
     override fun TextFieldBuffer.transformOutput() {
         if (length == 0) return
         val amount = MoneyFormatter.parseDigits(asCharSequence().toString()) ?: return
-        val formatted = money(amount, locale)
+        val formatted = money(amount, locale, currency)
         // Insere apenas a máscara para o Compose preservar a posição do cursor.
         val positions = formatted.indices.filter { formatted[it].isDigit() }.takeLast(length)
         var end = formatted.length

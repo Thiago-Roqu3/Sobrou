@@ -2,7 +2,7 @@
 
 **Quanto ainda dá para gastar este mês?** Defina um limite e registre suas despesas. O Sobrou mostra quanto sobrou e quanto você pode gastar por dia até o fim do mês.
 
-[Baixar para Android · 0.0.7-beta](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk) · [Novidades](https://github.com/Thiago-Roqu3/Sobrou/releases/tag/v0.0.7-beta) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk.sha512)
+[Baixar para Android · 0.0.8-beta](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.8-beta/Sobrou-0.0.8-beta.apk) · [Novidades](https://github.com/Thiago-Roqu3/Sobrou/releases/tag/v0.0.8-beta) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.8-beta/Sobrou-0.0.8-beta.apk.sha512)
 
 Android 7.0 ou mais recente. O controle de gastos funciona offline e sem cadastro.
 
@@ -14,9 +14,11 @@ Android 7.0 ou mais recente. O controle de gastos funciona offline e sem cadastr
 
 Em **Gastos**, pesquise pelas notas ou filtre por período e categoria. Comprou o mesmo item de novo? Toque em **Duplicar para hoje**. Se mudar de ideia, use **Desfazer**.
 
+Marque um gasto com a estrela para adicioná-lo aos favoritos. No **Início**, toque no favorito para registrar uma cópia hoje. Os favoritos ficam ocultos quando o saldo está escondido.
+
 ## Do seu jeito
 
-Escolha o tema claro ou escuro, uma das quatro paletas e a visualização do limite em barra ou círculo. O app oferece dez opções de idioma e mantém os valores em reais.
+Escolha o tema claro ou escuro, uma das quatro paletas e a visualização do limite em barra ou círculo. Escolha entre dez idiomas e seis moedas em **Ajustes**. A troca de moeda mantém os números de todos os gastos e limites, sem conversão cambial. Também é possível criar categorias com nome, ícone e cor.
 
 ## Privacidade e atualizações
 

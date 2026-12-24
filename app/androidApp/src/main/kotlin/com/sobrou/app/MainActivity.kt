@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.first
 class MainActivity : FragmentActivity() {
     private var unlocked by mutableStateOf(value = false)
     private var lockEnabled by mutableStateOf<Boolean?>(null)
+    private var currency by mutableStateOf("BRL")
     private var hidden by mutableStateOf(value = true)
     private var failed by mutableStateOf(value = false)
     private lateinit var prompt: UnlockPrompt
@@ -43,7 +44,30 @@ class MainActivity : FragmentActivity() {
         super.attachBaseContext(withLanguage(newBase))
     }
 
+    private var resumed = false
+    private val gate = UnlockGate()
+
+    private fun requestUnlock() {
+        if (!gate.shouldRequest(resumed, lockEnabled, unlocked, failed)) return
+        prompt.confirm { unlocked = true }
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        resumed = true
+        requestUnlock()
+    }
+
+    override fun onPause() {
+        resumed = false
+        super.onPause()
+    }
+
     override fun onStop() {
+        if (lockEnabled == true && unlocked) {
+            findViewById<android.view.View>(android.R.id.content).alpha = 0f
+        }
+        gate.stopped(prompt.inProgress)
         unlocked = false
         super.onStop()
     }
@@ -62,8 +86,10 @@ class MainActivity : FragmentActivity() {
         failed = false
         lifecycleScope.launch {
             try {
+                currency = app.preferences.currency.first()
                 hidden = app.preferences.balanceHidden.first()
                 lockEnabled = app.preferences.lockEnabled.first()
+                requestUnlock()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -74,6 +100,7 @@ class MainActivity : FragmentActivity() {
 
     @Composable
     private fun ProtectedContent() {
+        val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
         val enabled = lockEnabled
         val allowed = (enabled == false) || unlocked
         var ready by remember { mutableStateOf(value = false) }
@@ -91,6 +118,7 @@ class MainActivity : FragmentActivity() {
             }
         }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            SideEffect { findViewById<android.view.View>(android.R.id.content).alpha = 1f }
             if (allowed && ready && !failed) {
                 val privacy =
                     Privacy(
@@ -111,7 +139,18 @@ class MainActivity : FragmentActivity() {
                             hidden = value
                         }
                     }
-                CompositionLocalProvider(LocalPrivacy provides privacy) { OnboardingRoute() }
+                holder.SaveableStateProvider("session") {
+                    CompositionLocalProvider(
+                        LocalPrivacy provides privacy,
+                        com.sobrou.app.util.LocalCurrency provides currency,
+                        com.sobrou.app.util.LocalCurrencyChange provides { code ->
+                            applyPreference {
+                                app.preferences.setCurrency(code)
+                                currency = code
+                            }
+                        },
+                    ) { QuickProvider { OnboardingRoute() } }
+                }
                 UpdatePrompt()
             } else {
                 Column(
@@ -140,10 +179,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if (Build.VERSION.SDK_INT >= 33) {
             setRecentsScreenshotEnabled(false)
-        } else {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
         prompt = UnlockPrompt(this) { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
         lifecycleScope.launch {

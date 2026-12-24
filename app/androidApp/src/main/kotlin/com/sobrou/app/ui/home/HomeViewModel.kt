@@ -1,6 +1,9 @@
 package com.sobrou.app.ui.home
 
 import android.app.Application
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import androidx.lifecycle.AndroidViewModel
 import com.sobrou.app.SobrouApplication
 import com.sobrou.app.data.local.SobrouDao
@@ -83,6 +86,7 @@ class HomeViewModel(
                         observeHome(app.database.dao(), today, app.preferences.limitView)
                     }.catch { emit(HomeState.Failed) }
             }.flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeState.Loading)
 
     fun retry() {
         refresh.update { it + 1 }

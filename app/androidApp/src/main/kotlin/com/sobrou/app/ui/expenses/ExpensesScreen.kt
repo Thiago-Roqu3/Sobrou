@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -48,7 +50,7 @@ internal fun ExpensesRoute(
     val range = periodRange(filters.period, month, today, filters.custom)
     key(range, category, attempt) {
         val query = remember(model, filters) { model.history(range, category, snapshotFlow { filters.query }) }
-        val result by query.collectAsStateWithLifecycle(null)
+        val result = model.snapshot.observe(Triple(range, category, filters.query), query)
         val history = result?.getOrNull()
         when {
             history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters, duplicate)
@@ -125,7 +127,7 @@ internal fun ExpensesScreen(
         item {
             SobrouCard {
                 Text(stringResource(if (filtered) R.string.result_total else R.string.history_total))
-                Text(money(history.exactTotal, displayLocale()), style = type.headlineMedium)
+                Text(money(history.exactTotal, displayLocale(), com.sobrou.app.util.LocalCurrency.current), style = type.headlineMedium)
                 Text(stringResource(R.string.result_count, history.count))
             }
         }
@@ -145,15 +147,29 @@ internal fun ExpensesScreen(
                 HistoryLine(date, group.total)
             }
             items(group.entries, key = { it.id }) { entry ->
-                SobrouCard(Modifier.clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(entry) }) {
-                    HistoryLine(categoryName(entry.categoryId), entry.amountCents, entry.categoryId)
-                    entry.note?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SobrouCard {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(entry) },
+                    ) {
+                        HistoryLine(categoryName(entry.categoryId), entry.amountCents, entry.categoryId)
+                        entry.note?.takeIf { it.isNotBlank() }?.let {
+                            Text(it, style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
-                    TextButton(
-                        onClick = { duplicate(entry) },
-                        modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp),
-                    ) { Text(stringResource(R.string.duplicate_today)) }
+                    val toggle = com.sobrou.app.ui.LocalToggle.current
+                    val selectedFavorite = com.sobrou.app.ui.LocalFavorites.current.any { it.id == entry.id }
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        IconButton(onClick = { toggle(entry.id) }) {
+                            val label = stringResource(if (selectedFavorite) R.string.fav_remove else R.string.fav_add)
+                            Text(if (selectedFavorite) "★" else "☆", Modifier.semantics { contentDescription = label },
+                                style = type.headlineSmall)
+                        }
+                        TextButton(
+                            onClick = { duplicate(entry) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text(stringResource(R.string.duplicate_today)) }
+                    }
                 }
             }
         }

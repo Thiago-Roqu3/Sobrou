@@ -74,6 +74,7 @@ internal fun observeSummary(
 class SummaryViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
+    internal val snapshot = com.sobrou.app.ui.ScreenSnapshot<YearMonth, MonthlySummary>()
     private val dao = (application as SobrouApplication).database.dao()
 
     fun summary(month: YearMonth) =

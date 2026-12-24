@@ -65,7 +65,7 @@ internal fun SettingsRoute(
         }
     key(month, attempt) {
         val query = remember(model) { model.limit(month) }
-        val result by query.collectAsStateWithLifecycle(null)
+        val result = model.snapshot.observe(month, query)
         val limit = result?.getOrNull()
         when {
             limit != null -> {
@@ -115,6 +115,8 @@ internal fun SettingsScreen(
         }
         Text(stringResource(R.string.appearance), style = type.titleMedium)
         LanguageSetting()
+        CurrencySetting()
+        CategorySetting()
         SettingCard(stringResource(R.string.theme_title), stringResource(theme.label())) {
             open(SettingsDialog.Theme)
         }
@@ -202,7 +204,7 @@ internal fun SettingsDialogContent(
                         lineLimits = TextFieldLineLimits.SingleLine,
                         readOnly = state.saving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        outputTransformation = BankInput(displayLocale()),
+                        outputTransformation = BankInput(displayLocale(), com.sobrou.app.util.LocalCurrency.current),
                         isError = !valid,
                         supportingText = {
                             Text(

@@ -1,3 +1,17 @@
+# Sobrou 0.0.8-beta
+
+[Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.8-beta/Sobrou-0.0.8-beta.apk) · [Verificação SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.8-beta/Sobrou-0.0.8-beta.apk.sha512)
+
+- **Desbloqueio automático.** Com o bloqueio ativo, o Sobrou pede a biometria ou a credencial do celular ao abrir ou voltar ao app. Se cancelar, toque em Desbloquear para tentar de novo.
+- **Retorno à tela anterior.** O app preserva a aba e os filtros ao alternar entre aplicativos.
+- **Favoritos.** Em Gastos, toque na estrela. No Início, toque no favorito para registrar uma cópia hoje. Você pode desfazer o lançamento.
+- **Categorias personalizadas.** Em Ajustes, escolha nome, ícone e cor.
+- **Moeda independente do idioma.** Escolha BRL, USD, EUR, JPY, KRW ou CNY. A troca exige confirmação e mantém os números de todos os gastos e limites, sem conversão cambial.
+
+Para manter seu histórico, instale o APK sobre a versão oficial anterior.
+
+---
+
 # Sobrou 0.0.7-beta
 
 [Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk) · [Verificação SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.7-beta/Sobrou-0.0.7-beta.apk.sha512)

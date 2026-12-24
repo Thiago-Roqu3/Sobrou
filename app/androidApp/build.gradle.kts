@@ -26,6 +26,8 @@ dependencies {
     androidTestImplementation(libs.androidx.testRunner)
     androidTestImplementation(libs.androidJunit)
     androidTestImplementation(libs.composeTest)
+    // O ServiceLoader precisa encontrar o coletor no mesmo APK das corrotinas.
+    if (isolatedTests) debugImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation(libs.composeTest)
     debugImplementation(libs.composeTestManifest)
     testImplementation(libs.kotlin.testJunit)
@@ -59,8 +61,8 @@ android {
         applicationId = "com.sobrou.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 10
-        versionName = "0.0.7-beta"
+        versionCode = 11
+        versionName = "0.0.8-beta"
     }
 
     bundle { language { enableSplit = false } }

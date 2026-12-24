@@ -132,4 +132,11 @@
     <string name="update_info">每 12 小时在 GitHub 上检查一次，不发送财务数据。</string>
     <string name="update_found">Sobrou %1$s 已发布</string>
     <string name="skip_version">跳过此版本</string>
+    <string name="currency_title">货币</string>
+    <string name="currency_warning">所有支出和限额的数值保持不变，仅更改货币，不进行汇率换算。是否继续？</string>
+    <string name="category_create">创建类别</string>
+    <string name="category_name">类别名称</string>
+    <string name="fav_add">加入收藏</string>
+    <string name="fav_remove">取消收藏</string>
+    <string name="fav_today">从收藏中添加今日支出</string>
 </resources>

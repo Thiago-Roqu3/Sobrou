@@ -91,7 +91,9 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                         category = selected
                         current = Destination.Expenses
                     }
-                    HomeRoute(edit = editor::open, openCategory = ::openHistory) { openHistory(null) }
+                    CompositionLocalProvider(com.sobrou.app.ui.LocalDuplicate provides editor::duplicate) {
+                        HomeRoute(edit = editor::open, openCategory = ::openHistory) { openHistory(null) }
+                    }
                 }
                 Destination.Summary -> {
                     SummaryRoute(summaryMonth?.let { YearMonth.parse(it) } ?: activeMonth) { selected ->

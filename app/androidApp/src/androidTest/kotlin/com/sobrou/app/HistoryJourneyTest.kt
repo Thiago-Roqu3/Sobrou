@@ -65,6 +65,56 @@ class HistoryJourneyTest {
         }
     }
 
+    @Test fun favoriteAddsTodayAndSurvivesBackground() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val day = LocalDate.now().toEpochDay()
+        val unique = "Fav-" + System.nanoTime()
+        fun rows() = runBlocking { dao.expenses(day, day + 1).first().filter { it.note == unique } }
+        val id = runBlocking {
+            app.preferences.setLock(false)
+            app.preferences.setBalanceHidden(false)
+            BudgetRepository(dao, app.preferences).save(YearMonth.now(), 10000)
+            dao.insert(com.sobrou.app.data.local.ExpenseEntity(1234, 2, day, unique))
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                fun tab(id: Int) {
+                    val title = label(id)
+                    val item = (hasText(title) or hasContentDescription(title)) and hasClickAction()
+                    awaitNode(item)
+                    compose.onNode(item).performClick()
+                }
+                tab(R.string.expenses)
+                awaitNode(hasSetTextAction())
+                compose.onNode(hasSetTextAction()).performTextReplacement(unique)
+                val add = hasContentDescription(label(R.string.fav_add))
+                awaitNode(hasScrollToIndexAction())
+                compose.waitForIdle()
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(unique))
+                compose.onNode(add).performScrollTo().performClick()
+                awaitNode(hasContentDescription(label(R.string.fav_remove)))
+                scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+                scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+                awaitNode(hasContentDescription(label(R.string.fav_remove)))
+                tab(R.string.home)
+                val button = hasText("+ $unique", substring = true)
+                awaitNode(button)
+                compose.onNode(button).performScrollTo().performClick()
+                awaitNode(hasText(label(R.string.copied_today)))
+                assertEquals(2, rows().size)
+                compose.onNodeWithText(label(R.string.undo_delete)).performClick()
+                compose.waitUntil(10000) { rows().size == 1 }
+            }
+        } finally {
+            runBlocking {
+                if (id in app.preferences.favorites.first()) app.preferences.toggleFavorite(id)
+                rows().forEach { dao.delete(it) }
+            }
+        }
+    }
+
     @Test fun duplicateOnceAndUndo() {
         assumeTrue(context.packageName.endsWith(".isolatedtests"))
         val app = context.applicationContext as SobrouApplication

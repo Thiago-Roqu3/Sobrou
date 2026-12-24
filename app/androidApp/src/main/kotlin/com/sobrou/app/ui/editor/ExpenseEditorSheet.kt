@@ -117,7 +117,7 @@ internal fun ExpenseForm(
                 readOnly = busy,
                 isError = digits.isNotEmpty() && invalid,
                 textStyle = MaterialTheme.typography.headlineMedium,
-                outputTransformation = BankInput(displayLocale()),
+                outputTransformation = BankInput(displayLocale(), com.sobrou.app.util.LocalCurrency.current),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             if (tooLong) {

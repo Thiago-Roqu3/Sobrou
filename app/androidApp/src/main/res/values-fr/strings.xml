@@ -132,4 +132,11 @@
     <string name="update_info">Consulte GitHub toutes les 12 heures sans envoyer de données financières.</string>
     <string name="update_found">Sobrou %1$s est disponible</string>
     <string name="skip_version">Ignorer cette version</string>
+    <string name="currency_title">Devise</string>
+    <string name="currency_warning">Les montants des dépenses et des plafonds resteront identiques. Seule la devise changera, sans conversion. Continuer ?</string>
+    <string name="category_create">Créer une catégorie</string>
+    <string name="category_name">Nom de la catégorie</string>
+    <string name="fav_add">Ajouter aux favoris</string>
+    <string name="fav_remove">Retirer des favoris</string>
+    <string name="fav_today">Favoris · ajouter pour aujourd’hui</string>
 </resources>

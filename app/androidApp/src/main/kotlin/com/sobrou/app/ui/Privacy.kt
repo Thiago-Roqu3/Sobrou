@@ -47,6 +47,8 @@ internal class UnlockPrompt(
             },
         )
 
+    val inProgress get() = pending != null
+
     fun confirm(action: () -> Unit) {
         if (pending != null) return
         val keyguard = activity.getSystemService(android.app.KeyguardManager::class.java)
@@ -62,5 +64,19 @@ internal class UnlockPrompt(
                 .setAllowedAuthenticators(authenticators)
                 .build(),
         )
+    }
+}
+
+internal class UnlockGate {
+    private var requested = false
+
+    fun shouldRequest(resumed: Boolean, enabled: Boolean?, unlocked: Boolean, failed: Boolean): Boolean {
+        if (!resumed || enabled != true || unlocked || failed || requested) return false
+        requested = true
+        return true
+    }
+
+    fun stopped(inProgress: Boolean) {
+        if (!inProgress) requested = false
     }
 }

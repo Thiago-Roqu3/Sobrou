@@ -132,4 +132,11 @@
     <string name="update_info">Prüft GitHub alle 12 Stunden, ohne Finanzdaten zu senden.</string>
     <string name="update_found">Sobrou %1$s ist verfügbar</string>
     <string name="skip_version">Diese Version überspringen</string>
+    <string name="currency_title">Währung</string>
+    <string name="currency_warning">Die Zahlenwerte aller Ausgaben und Limits bleiben gleich. Nur die Währung ändert sich. Es erfolgt keine Umrechnung. Fortfahren?</string>
+    <string name="category_create">Kategorie erstellen</string>
+    <string name="category_name">Kategoriename</string>
+    <string name="fav_add">Zu Favoriten hinzufügen</string>
+    <string name="fav_remove">Aus Favoriten entfernen</string>
+    <string name="fav_today">Favoriten · für heute hinzufügen</string>
 </resources>

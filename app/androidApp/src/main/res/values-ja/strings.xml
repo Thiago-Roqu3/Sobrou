@@ -132,4 +132,11 @@
     <string name="update_info">財務データを送信せず、12時間ごとにGitHubで確認します。</string>
     <string name="update_found">Sobrou %1$s が利用できます</string>
     <string name="skip_version">このバージョンをスキップ</string>
+    <string name="currency_title">通貨</string>
+    <string name="currency_warning">すべての支出と上限額の数値はそのままで、通貨のみを変更します。為替換算は行いません。続けますか？</string>
+    <string name="category_create">カテゴリを作成</string>
+    <string name="category_name">カテゴリ名</string>
+    <string name="fav_add">お気に入りに追加</string>
+    <string name="fav_remove">お気に入りから削除</string>
+    <string name="fav_today">お気に入りから今日の支出に追加</string>
 </resources>

@@ -25,6 +25,7 @@ data class SettingsState(
 class SettingsViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
+    internal val snapshot = com.sobrou.app.ui.ScreenSnapshot<YearMonth, Long>()
     private val app = application as SobrouApplication
     private val budgets by lazy { BudgetRepository(app.database.dao(), app.preferences) }
     private val state = MutableStateFlow(SettingsState())

@@ -101,7 +101,7 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 label = { Text(stringResource(R.string.monthly_limit)) },
                 textStyle = MaterialTheme.typography.headlineMedium,
-                outputTransformation = BankInput(displayLocale()),
+                outputTransformation = BankInput(displayLocale(), com.sobrou.app.util.LocalCurrency.current),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 readOnly = state.saving,
                 isError = digits.isNotEmpty() && !valid,

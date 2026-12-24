@@ -35,7 +35,7 @@ internal fun SummaryRoute(
     var attempt by remember { mutableIntStateOf(0) }
     key(month, attempt) {
         val query = remember(model) { model.summary(month) }
-        val result by query.collectAsStateWithLifecycle(null)
+        val result = model.snapshot.observe(month, query)
         val data = result?.getOrNull()
         when {
             data != null -> SummaryScreen(month, data, select)

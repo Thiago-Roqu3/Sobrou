@@ -132,4 +132,11 @@
     <string name="update_info">Consulta GitHub cada 12 horas sin enviar datos financieros.</string>
     <string name="update_found">Sobrou %1$s disponible</string>
     <string name="skip_version">Omitir esta versión</string>
+    <string name="currency_title">Moneda</string>
+    <string name="currency_warning">Los gastos y límites conservarán sus importes. Solo cambiará la moneda, sin aplicar ningún tipo de cambio. ¿Continuar?</string>
+    <string name="category_create">Crear categoría</string>
+    <string name="category_name">Nombre de la categoría</string>
+    <string name="fav_add">Añadir a favoritos</string>
+    <string name="fav_remove">Quitar de favoritos</string>
+    <string name="fav_today">Favoritos · añadir hoy</string>
 </resources>

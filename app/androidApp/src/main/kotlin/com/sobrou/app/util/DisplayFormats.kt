@@ -27,6 +27,7 @@ fun displayLocale(): Locale {
 
 @Composable
 fun categoryName(id: Long): String =
+    com.sobrou.app.ui.LocalCategories.current[id]?.takeIf { id > 8 }?.name ?:
     stringResource(
         when (id) {
             1L -> R.string.cat_food
@@ -40,21 +41,25 @@ fun categoryName(id: Long): String =
         },
     )
 
+val LocalCurrency = androidx.compose.runtime.compositionLocalOf { "BRL" }
+val LocalCurrencyChange = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
+
 fun money(
     cents: Long,
     locale: Locale,
-): String = money(cents.toBigInteger(), locale)
+    code: String = "BRL",
+): String = money(cents.toBigInteger(), locale, code)
 
-fun money(cents: java.math.BigInteger, locale: Locale): String {
+fun money(cents: java.math.BigInteger, locale: Locale, code: String = "BRL"): String {
     val formatter = NumberFormat.getCurrencyInstance(locale)
-    formatter.currency = Currency.getInstance("BRL")
+    formatter.currency = Currency.getInstance(code)
     formatter.minimumFractionDigits = 2
     formatter.maximumFractionDigits = 2
     return formatter.format(java.math.BigDecimal(cents, 2))
 }
 
 @Composable
-fun format(cents: Long) = money(cents, displayLocale())
+fun format(cents: Long) = money(cents, displayLocale(), LocalCurrency.current)
 
 @Composable
 fun monthLabel(month: YearMonth): String {

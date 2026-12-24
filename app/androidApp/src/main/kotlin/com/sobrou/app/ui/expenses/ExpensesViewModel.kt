@@ -57,6 +57,7 @@ internal fun observeHistory(
 class ExpensesViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
+    internal val snapshot = com.sobrou.app.ui.ScreenSnapshot<Triple<DayRange, Long?, String>, History>()
     // Mantém a busca em memória durante a rotação, sem gravar notas no estado salvo.
     internal val filters = HistoryFilters()
     private val dao = (application as SobrouApplication).database.dao()

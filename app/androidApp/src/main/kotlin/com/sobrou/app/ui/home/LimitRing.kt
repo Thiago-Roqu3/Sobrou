@@ -41,13 +41,15 @@ private val darkSlices = listOf(
 )
 
 @Composable
-private fun sliceColors() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) darkSlices else lightSlices
+internal fun sliceColors() = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) darkSlices else lightSlices
 
-private fun ChartSlice.tint(colors: List<Color>) = colors[Math.floorMod(colorKey - 1, colors.size.toLong()).toInt()]
+private fun ChartSlice.tint(colors: List<Color>, custom: Map<Long, Int>) =
+    (if (expense == null) custom[categoryId]?.let(colors::getOrNull) else null) ?: colors[Math.floorMod(colorKey - 1, colors.size.toLong()).toInt()]
 
 @Composable
 internal fun LimitRing(chart: ChartData, usage: String, remaining: Long) {
     val colors = sliceColors()
+    val custom = com.sobrou.app.ui.LocalCategories.current.mapValues { it.value.colorKey.toIntOrNull() ?: -1 }
     val scheme = MaterialTheme.colorScheme
     val track = scheme.onSurface.copy(alpha = 0.13f)
     val preview = LocalInspectionMode.current
@@ -64,7 +66,7 @@ internal fun LimitRing(chart: ChartData, usage: String, remaining: Long) {
                 val sweep = end - start
                 if (sweep > 0f) {
                     val gap = if (sweep > 5f && chart.slices.size > 1) 1.4f else 0f
-                    drawArc(slice.tint(colors), start - 90f, sweep - gap, false, style = stroke)
+                    drawArc(slice.tint(colors, custom), start - 90f, sweep - gap, false, style = stroke)
                 }
                 if (end >= edge) break
                 start = end
@@ -95,6 +97,7 @@ private const val PAGE_SIZE = 5
 @Composable
 internal fun ChartLegend(chart: ChartData, openCategory: (Long) -> Unit, edit: (ExpenseEntity) -> Unit) {
     val colors = sliceColors()
+    val custom = com.sobrou.app.ui.LocalCategories.current.mapValues { it.value.colorKey.toIntOrNull() ?: -1 }
     var page by remember(chart.mode, chart.slices.size) { mutableIntStateOf(0) }
     val first = page * PAGE_SIZE
     val end = minOf(first + PAGE_SIZE, chart.slices.size)
@@ -111,7 +114,7 @@ internal fun ChartLegend(chart: ChartData, openCategory: (Long) -> Unit, edit: (
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(Modifier.size(14.dp).background(slice.tint(colors), CircleShape))
+                Box(Modifier.size(14.dp).background(slice.tint(colors, custom), CircleShape))
                 FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.padding(end = 8.dp)) {
                         Text(categoryName(slice.categoryId))

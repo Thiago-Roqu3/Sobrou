@@ -18,7 +18,32 @@ enum class LimitView { BAR, CATEGORY, EXPENSE }
 class UserPreferences(
     context: Context,
 ) {
+    private val favoriteKey = androidx.datastore.preferences.core.stringSetPreferencesKey("favorites")
+    val favorites = context.applicationContext.settings.data.map { data ->
+        data[favoriteKey].orEmpty().mapNotNull(String::toLongOrNull)
+    }
+
+    suspend fun toggleFavorite(id: Long) {
+        store.edit {
+            val ids = it[favoriteKey].orEmpty()
+            val key = id.toString()
+            it[favoriteKey] = if (key in ids) ids - key else ids + key
+        }
+    }
+
     private val store = context.applicationContext.settings
+    private val currencyKey = stringPreferencesKey("currency")
+    val currency = store.data.map { it[currencyKey]?.takeIf(currencies::contains) ?: "BRL" }
+
+    suspend fun setCurrency(code: String) {
+        require(code in currencies)
+        store.edit { it[currencyKey] = code }
+    }
+
+    companion object {
+        val currencies = listOf("BRL", "USD", "EUR", "JPY", "KRW", "CNY")
+    }
+
     private val themeKey = stringPreferencesKey("theme")
     private val paletteKey = stringPreferencesKey("palette")
     private val limitViewKey = stringPreferencesKey("limit_view")
