@@ -51,3 +51,19 @@ Para manter o histórico, instale a nova versão sobre a anterior. Antes de desi
 O Sobrou consulta o GitHub a cada 12 horas, conforme a disponibilidade da rede e do Android. A consulta não envia gastos, notas nem saldos. Você decide quando instalar a atualização e pode desativar os avisos e a consulta em **Ajustes → Sobre → Buscar atualizações**.
 
 [Mais sobre privacidade](PRIVACIDADE.md) · [Guia para desenvolvedores](CONTRIBUTING.md)
+
+### Envio manual para a nuvem
+
+1. Em **Ajustes → Dados e backup → Enviar backup para a nuvem**, crie e confirme a senha. Guarde a senha separadamente.
+2. Escolha Google Drive, OneDrive ou MEGA, conforme os aplicativos instalados que aceitem o arquivo. Confira a conta e a pasta, conclua o envio e verifique o arquivo no serviço. Se o serviço não aparecer, use **Criar backup** e envie o arquivo pelo próprio serviço.
+3. Para restaurar, baixe o arquivo .sobrou e abra a opção de restauração. A restauração substitui os dados atuais.
+
+Este envio é manual e não altera a data de backup no Sobrou. A cópia semanal exige um provedor que aceite acesso permanente a uma pasta pelo seletor do Android. Compartilhar um arquivo não concede esse acesso.
+
+### Patrocínio direto
+
+A versão de desenvolvimento mostra um anúncio de exemplo em Ajustes. Para vender o espaço por um valor fixo, combine o prazo e o texto com o patrocinador. Preencha `sponsor_text` em `app/androidApp/src/main/res/values/sponsor.xml` e gere uma versão de produção. Vazio, o campo oculta o anúncio. A troca ou remoção requer nova distribuição e versões antigas conservam a mensagem. Não há pagamento automático, contagem de impressões ou integração com redes de anúncios.
+
+### Verificação em aparelho de teste
+
+Use dados fictícios. Confira a política offline em Ajustes, compare o anúncio nas versões debug e release e envie um backup ao Drive. Cancele uma vez e verifique que a data não mudou. Repita até concluir, baixe em outro aparelho de teste e tente uma senha errada antes de restaurar com a correta. Confira despesas, notas e limites e teste a cópia semanal em uma pasta compatível.
