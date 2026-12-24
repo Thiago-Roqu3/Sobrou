@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.*
 
 internal enum class FileOp(val title: Int) {
-    Backup(R.string.backup_now), Restore(R.string.restore_file), Weekly(R.string.auto_backup),
+    Backup(R.string.backup_now), Cloud(R.string.cloud_backup), Restore(R.string.restore_file), Weekly(R.string.auto_backup),
     Csv(R.string.csv_export), Pdf(R.string.pdf_export),
 }
 
@@ -57,6 +57,7 @@ internal fun FileHost(content: @Composable () -> Unit) {
             val name = "Sobrou-" + java.time.LocalDate.now()
             when (op) {
                 FileOp.Backup -> create.launch("$name.sobrou")
+                FileOp.Cloud -> state.request = op to Uri.EMPTY
                 FileOp.Restore -> restore.launch(arrayOf("*/*"))
                 FileOp.Weekly -> folder.launch(null)
                 FileOp.Csv -> csv.launch("$name.csv")
@@ -87,6 +88,7 @@ internal fun FileSettings() {
         title = { Text(stringResource(R.string.data_menu)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.cloud_hint))
                 FileOp.entries.forEach { op ->
                     if (op == FileOp.Weekly && enabled) {
                         TextButton(onClick = {
@@ -147,7 +149,21 @@ internal fun FileDialog(activity: MainActivity) {
                 error = false
                 activity.lifecycleScope.launch {
                     try {
-                        withContext(Dispatchers.IO) {
+                        val share = withContext<Uri?>(Dispatchers.IO) {
+                            if (op == FileOp.Cloud) {
+                                val key = Archive.material(password)
+                                try {
+                                    val dir = java.io.File(app.cacheDir, "shared-backups")
+                                    check(dir.isDirectory || dir.mkdirs())
+                                    val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
+                                    dir.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
+                                    val file = java.io.File.createTempFile("Sobrou-", ".sobrou", dir)
+                                    file.writeBytes(Archive.seal(Archive.snapshot(app), key))
+                                    return@withContext androidx.core.content.FileProvider.getUriForFile(
+                                        app, "${app.packageName}.backup", file
+                                    )
+                                } finally { key.fill(0) }
+                            }
                             when {
                                 plain -> export(app, uri, op == FileOp.Csv, locale, labels, YearMonth.now())
                                 restoring -> Archive.restore(app, Archive.open(Archive.read(app, uri), password))
@@ -172,9 +188,18 @@ internal fun FileDialog(activity: MainActivity) {
                                     } finally { material.fill(0) }
                                 }
                             }
+                            null
                         }
+                        if (share != null) {
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "application/octet-stream"
+                                putExtra(Intent.EXTRA_STREAM, share)
+                                clipData = android.content.ClipData.newRawUri("Sobrou", share)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            activity.startActivity(Intent.createChooser(send, activity.getString(R.string.cloud_backup)))
+                        } else Toast.makeText(activity, R.string.file_done, Toast.LENGTH_LONG).show()
                         state.request = null
-                        Toast.makeText(activity, R.string.file_done, Toast.LENGTH_LONG).show()
                         if (restoring) {
                             activity.finish()
                             activity.startActivity(Intent(activity, MainActivity::class.java))
