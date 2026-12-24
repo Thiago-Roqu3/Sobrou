@@ -135,10 +135,25 @@ internal fun SettingsScreen(
             }
             Text(stringResource(R.string.lock_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        var policy by rememberSaveable { mutableStateOf(false) }
+        SettingCard(stringResource(R.string.policy_title), stringResource(R.string.policy_hint)) { policy = true }
+        if (policy) AlertDialog(
+            onDismissRequest = { policy = false },
+            title = { Text(stringResource(R.string.policy_title)) },
+            text = { Text(stringResource(R.string.policy_body), Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { policy = false }) { Text(stringResource(android.R.string.ok)) } }
+        )
         com.sobrou.app.ui.backup.FileSettings()
         com.sobrou.app.notifications.AlertSettings()
         Text(stringResource(R.string.about), style = type.titleMedium)
         com.sobrou.app.UpdateSetting()
+        val sponsor = stringResource(R.string.sponsor_text)
+        if (sponsor.isNotBlank()) {
+            SobrouCard {
+                Text(stringResource(R.string.ad_label), style = type.labelSmall)
+                Text(sponsor)
+            }
+        }
         SobrouCard {
             Text(stringResource(R.string.app_name), style = type.titleMedium)
             Text(stringResource(R.string.version_name, version), color = MaterialTheme.colorScheme.onSurfaceVariant)
