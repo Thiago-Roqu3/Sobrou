@@ -185,4 +185,10 @@
     <string name="notifications">Notifications</string>
     <string name="alerts_hint">Choose reminders</string>
     <string name="alert_generic">Open Sobrou to review.</string>
+    <string name="cloud_backup">Send backup to cloud</string>
+    <string name="cloud_hint">Choose Drive, OneDrive or MEGA if available. Confirm upload in that app. To restore, download the file and select Restore.</string>
+    <string name="policy_title">Privacy and cookies</string>
+    <string name="policy_hint">Local data, external services and ads</string>
+    <string name="policy_body">Expenses are stored securely on this device. Clear app data in Android settings to erase them. Exported files remain.\n\nSobrou uses no cookies, advertising IDs or tracking. Sponsor messages are local text shown to everyone. External sites have their own policies.\n\nGitHub receives your IP during update checks. Disable checks in About. When changing currency, AwesomeAPI receives your IP and currency pairs. Neither receives expenses.\n\nThe selected destination receives an encrypted backup. A temporary copy may remain in cache. CSV and PDF are unprotected. Delete copies at their destination.</string>
+    <string name="ad_label">Advertisement</string>
 </resources>
