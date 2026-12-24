@@ -108,7 +108,7 @@ class MainActivity : FragmentActivity() {
         LaunchedEffect(allowed, attempt) {
             if (allowed && !ready) {
                 try {
-                    withContext(Dispatchers.IO) { app.database }
+                    currency = withContext(Dispatchers.IO) { app.database.dao().currency() } ?: currency
                     ready = true
                 } catch (e: CancellationException) {
                     throw e
@@ -143,12 +143,6 @@ class MainActivity : FragmentActivity() {
                     CompositionLocalProvider(
                         LocalPrivacy provides privacy,
                         com.sobrou.app.util.LocalCurrency provides currency,
-                        com.sobrou.app.util.LocalCurrencyChange provides { code ->
-                            applyPreference {
-                                app.preferences.setCurrency(code)
-                                currency = code
-                            }
-                        },
                     ) { QuickProvider { OnboardingRoute() } }
                 }
                 UpdatePrompt()

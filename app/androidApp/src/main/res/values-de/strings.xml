@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s ist verfügbar</string>
     <string name="skip_version">Diese Version überspringen</string>
     <string name="currency_title">Währung</string>
-    <string name="currency_warning">Die Zahlenwerte aller Ausgaben und Limits bleiben gleich. Nur die Währung ändert sich. Es erfolgt keine Umrechnung. Fortfahren?</string>
+    <string name="currency_warning">Alle Ausgaben und Limits zu diesem Kurs umrechnen? Beträge werden auf zwei Nachkommastellen gerundet. Beim Zurückwechseln können sich die Beträge ändern.</string>
+    <string name="fx_error">Heutiger Kurs nicht verfügbar. Verbindung prüfen und erneut versuchen.</string>
+    <string name="fx_failed">Nicht alle Beträge konnten umgerechnet werden. Die Währung bleibt unverändert.</string>
+    <string name="forecast_title">Voraussichtliche Monatsausgaben</string>
+    <string name="forecast_hint">Bisheriger Tagesdurchschnitt mal Anzahl der Tage im Monat.</string>
+    <string name="category_caps">Limits pro Kategorie</string>
+    <string name="cap_choose">Kategorie auswählen</string>
+    <string name="cap_remove">Limit entfernen</string>
+    <string name="cap_above">Limit überschritten um</string>
     <string name="category_create">Kategorie erstellen</string>
     <string name="category_name">Kategoriename</string>
     <string name="fav_add">Zu Favoriten hinzufügen</string>

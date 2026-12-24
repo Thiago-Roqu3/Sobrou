@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s が利用できます</string>
     <string name="skip_version">このバージョンをスキップ</string>
     <string name="currency_title">通貨</string>
-    <string name="currency_warning">すべての支出と上限額の数値はそのままで、通貨のみを変更します。為替換算は行いません。続けますか？</string>
+    <string name="currency_warning">すべての支出と上限額をこのレートで換算しますか？小数第2位までに丸めるため、元の通貨に戻しても金額が変わる場合があります。</string>
+    <string name="fx_error">本日のレートを取得できません。接続を確認して再試行してください。</string>
+    <string name="fx_failed">一部の金額を換算できなかったため、通貨は変更されませんでした。</string>
+    <string name="forecast_title">今月の支出予測</string>
+    <string name="forecast_hint">今日までの1日平均支出に今月の日数を掛けた金額です。</string>
+    <string name="category_caps">カテゴリ別の上限</string>
+    <string name="cap_choose">カテゴリを選択</string>
+    <string name="cap_remove">上限を削除</string>
+    <string name="cap_above">超過額</string>
     <string name="category_create">カテゴリを作成</string>
     <string name="category_name">カテゴリ名</string>
     <string name="fav_add">お気に入りに追加</string>

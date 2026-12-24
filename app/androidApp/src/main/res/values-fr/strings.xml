@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s est disponible</string>
     <string name="skip_version">Ignorer cette version</string>
     <string name="currency_title">Devise</string>
-    <string name="currency_warning">Les montants des dépenses et des plafonds resteront identiques. Seule la devise changera, sans conversion. Continuer ?</string>
+    <string name="currency_warning">Convertir toutes les dépenses et tous les plafonds à ce taux ? Les montants sont arrondis à deux décimales. Revenir à la devise précédente peut les modifier.</string>
+    <string name="fx_error">Taux du jour indisponible. Vérifiez votre connexion et réessayez.</string>
+    <string name="fx_failed">Conversion impossible pour certains montants. Devise inchangée.</string>
+    <string name="forecast_title">Dépenses prévues ce mois-ci</string>
+    <string name="forecast_hint">Moyenne quotidienne à ce jour multipliée par le nombre de jours du mois.</string>
+    <string name="category_caps">Plafonds par catégorie</string>
+    <string name="cap_choose">Choisir une catégorie</string>
+    <string name="cap_remove">Supprimer le plafond</string>
+    <string name="cap_above">Dépassement de</string>
     <string name="category_create">Créer une catégorie</string>
     <string name="category_name">Nom de la catégorie</string>
     <string name="fav_add">Ajouter aux favoris</string>

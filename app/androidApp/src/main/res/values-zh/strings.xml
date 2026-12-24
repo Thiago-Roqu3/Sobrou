@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s 已发布</string>
     <string name="skip_version">跳过此版本</string>
     <string name="currency_title">货币</string>
-    <string name="currency_warning">所有支出和限额的数值保持不变，仅更改货币，不进行汇率换算。是否继续？</string>
+    <string name="currency_warning">按此汇率换算全部支出和限额？每笔金额保留两位小数，换回原货币时金额可能会有变化。</string>
+    <string name="fx_error">无法获取今日汇率。请检查网络连接后重试。</string>
+    <string name="fx_failed">部分金额无法换算，货币未更改。</string>
+    <string name="forecast_title">本月预计支出</string>
+    <string name="forecast_hint">截至今天的日均支出乘以本月天数。</string>
+    <string name="category_caps">分类限额</string>
+    <string name="cap_choose">选择类别</string>
+    <string name="cap_remove">移除限额</string>
+    <string name="cap_above">超出限额</string>
     <string name="category_create">创建类别</string>
     <string name="category_name">类别名称</string>
     <string name="fav_add">加入收藏</string>

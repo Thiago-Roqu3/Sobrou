@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s disponible</string>
     <string name="skip_version">Omitir esta versión</string>
     <string name="currency_title">Moneda</string>
-    <string name="currency_warning">Los gastos y límites conservarán sus importes. Solo cambiará la moneda, sin aplicar ningún tipo de cambio. ¿Continuar?</string>
+    <string name="currency_warning">¿Convertir todos los gastos y límites a este tipo de cambio? Se redondea a dos decimales. Volver a la moneda anterior puede cambiar los importes.</string>
+    <string name="fx_error">Cotización de hoy no disponible. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="fx_failed">No se pudieron convertir todos los importes. Se mantuvo la moneda.</string>
+    <string name="forecast_title">Gasto previsto para el mes</string>
+    <string name="forecast_hint">Promedio diario hasta hoy multiplicado por los días del mes.</string>
+    <string name="category_caps">Límites por categoría</string>
+    <string name="cap_choose">Elegir categoría</string>
+    <string name="cap_remove">Quitar límite</string>
+    <string name="cap_above">Exceso sobre el límite</string>
     <string name="category_create">Crear categoría</string>
     <string name="category_name">Nombre de la categoría</string>
     <string name="fav_add">Añadir a favoritos</string>

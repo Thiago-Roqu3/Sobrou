@@ -92,7 +92,8 @@ class HistoryJourneyTest {
                 val add = hasContentDescription(label(R.string.fav_add))
                 awaitNode(hasScrollToIndexAction())
                 compose.waitForIdle()
-                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(unique))
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(unique) and hasClickAction() and hasSetTextAction().not())
+                awaitNode(add)
                 compose.onNode(add).performScrollTo().performClick()
                 awaitNode(hasContentDescription(label(R.string.fav_remove)))
                 scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
@@ -111,6 +112,49 @@ class HistoryJourneyTest {
             runBlocking {
                 if (id in app.preferences.favorites.first()) app.preferences.toggleFavorite(id)
                 rows().forEach { dao.delete(it) }
+            }
+        }
+    }
+
+    @Test fun planCategoryAndRemoveLimit() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val month = YearMonth.now()
+        fun cap() = runBlocking { dao.limits(month.toString()).first().find { it.categoryId == 1L } }
+        val prior = cap()
+        runBlocking {
+            app.preferences.setLock(false)
+            BudgetRepository(dao, app.preferences).save(month, 10000)
+            dao.clearLimit(month.toString(), 1)
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                val title = label(R.string.summary)
+                val tab = (hasText(title) or hasContentDescription(title)) and hasClickAction()
+                awaitNode(tab)
+                compose.onNode(tab).performClick()
+                awaitNode(hasText(label(R.string.forecast_title)))
+                fun choose() {
+                    compose.onNodeWithText(label(R.string.cap_choose)).performScrollTo().performClick()
+                    val option = hasText(label(R.string.cat_food)) and hasAnyAncestor(isDialog())
+                    awaitNode(option)
+                    compose.onNode(option).performClick()
+                    awaitNode(hasSetTextAction())
+                }
+                choose()
+                compose.onNode(hasSetTextAction()).performTextReplacement("4521")
+                compose.onNodeWithText(label(android.R.string.ok)).performClick()
+                compose.waitUntil(8000) { cap()?.cents == 4521L }
+                compose.waitForIdle()
+                choose()
+                compose.onNodeWithText(label(R.string.cap_remove)).performScrollTo().performClick()
+                compose.waitUntil(8000) { cap() == null }
+            }
+        } finally {
+            runBlocking {
+                dao.clearLimit(month.toString(), 1)
+                if (prior != null) dao.saveLimit(prior)
             }
         }
     }
@@ -137,7 +181,7 @@ class HistoryJourneyTest {
                 compose.onNode(hasSetTextAction()).performTextReplacement(unique)
                 awaitNode(hasScrollToIndexAction())
                 val copy = hasText(label(R.string.duplicate_today))
-                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(unique))
+                compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(hasText(unique) and hasClickAction() and hasSetTextAction().not())
                 compose.onNode(copy).performScrollTo().performTouchInput { doubleClick() }
                 awaitNode(hasText(label(R.string.copied_today)))
                 assertEquals(2, rows().size)
@@ -224,7 +268,9 @@ class HistoryJourneyTest {
                 awaitNode(save)
                 compose.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("1234")
                 compose.onNode(hasText(label(R.string.cat_food)) and isNotSelected()).performScrollTo().performClick()
-                compose.onAllNodes(hasSetTextAction()).onLast().performScrollTo().performTextReplacement(note)
+                val noteField = hasSetTextAction() and hasText(label(R.string.note))
+                awaitNode(noteField)
+                compose.onNode(noteField).performScrollTo().performTextReplacement(note)
                 compose.onNode(save).assertIsEnabled().performClick()
                 compose.waitUntil(10000) { entries().size == 1 }
                 assertEquals(1234L, entries().single().amountCents)

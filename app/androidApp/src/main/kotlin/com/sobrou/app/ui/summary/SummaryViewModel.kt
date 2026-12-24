@@ -77,6 +77,16 @@ class SummaryViewModel(
     internal val snapshot = com.sobrou.app.ui.ScreenSnapshot<YearMonth, MonthlySummary>()
     private val dao = (application as SobrouApplication).database.dao()
 
+    internal fun limits(month: YearMonth) = dao.limits(month.toString())
+
+    internal fun spent(today: java.time.LocalDate) =
+        dao.spentThrough(today.withDayOfMonth(1).toEpochDay(), today.toEpochDay())
+
+    internal suspend fun setLimit(month: YearMonth, category: Long, cents: Long?) {
+        if (cents == null) dao.clearLimit(month.toString(), category)
+        else dao.saveLimit(com.sobrou.app.data.local.CategoryLimit(month.toString(), category, cents))
+    }
+
     fun summary(month: YearMonth) =
         observeSummary(dao, month)
             .map { Result.success(it) }

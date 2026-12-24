@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s is available</string>
     <string name="skip_version">Skip this version</string>
     <string name="currency_title">Currency</string>
-    <string name="currency_warning">All expenses and limits will keep their numeric values. Only the currency will change. No exchange rate will be applied. Continue?</string>
+    <string name="currency_warning">Convert all expenses and limits at this rate? Each amount is rounded to two decimal places. Switching back may change the amounts.</string>
+    <string name="fx_error">Today’s rate is unavailable. Check your connection and try again.</string>
+    <string name="fx_failed">Some amounts could not be converted. Currency unchanged.</string>
+    <string name="forecast_title">Projected spending this month</string>
+    <string name="forecast_hint">Daily average through today multiplied by the number of days in the month.</string>
+    <string name="category_caps">Category limits</string>
+    <string name="cap_choose">Choose category</string>
+    <string name="cap_remove">Remove limit</string>
+    <string name="cap_above">Over limit by</string>
     <string name="category_create">Create category</string>
     <string name="category_name">Category name</string>
     <string name="fav_add">Add to favorites</string>

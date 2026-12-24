@@ -1,3 +1,17 @@
+# Sobrou 0.0.9-beta
+
+[Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.9-beta/Sobrou-0.0.9-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.9-beta/Sobrou-0.0.9-beta.apk.sha512)
+
+- **Câmbio em Ajustes.** Confira a cotação e o horário antes de confirmar. A conversão usa a referência do dia da AwesomeAPI para todos os gastos e limites, inclusive de meses anteriores. Cada valor é arredondado a duas casas decimais. Voltar à moeda anterior pode resultar em valores diferentes.
+- **Limites por categoria.** Em Resumo, selecione o mês e toque em Escolher categoria. Acompanhe o consumo e toque no limite para editar ou remover. O limite geral continua independente.
+- **Previsão de gastos.** O Resumo mostra uma estimativa para o mês atual com base na média diária até hoje. Ela pode variar bastante no início do mês.
+
+A troca de moeda exige internet e uma cotação do dia. Se a cotação estiver indisponível ou um valor positivo for arredondado para zero, os registros permanecem como estavam.
+
+Instale o APK sobre a versão oficial anterior para manter o histórico.
+
+---
+
 # Sobrou 0.0.8-beta
 
 [Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.8-beta/Sobrou-0.0.8-beta.apk) · [Verificação SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.0.8-beta/Sobrou-0.0.8-beta.apk.sha512)

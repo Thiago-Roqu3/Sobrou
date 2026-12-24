@@ -133,7 +133,15 @@
     <string name="update_found">Sobrou %1$s disponível</string>
     <string name="skip_version">Ignorar esta versão</string>
     <string name="currency_title">Moeda</string>
-    <string name="currency_warning">As despesas e os limites mantêm os mesmos valores. Apenas a moeda muda, sem conversão cambial. Continuar?</string>
+    <string name="currency_warning">Converter todas as despesas e limites a esta taxa? Os valores são arredondados a duas casas decimais. Mudar de volta pode alterar os valores.</string>
+    <string name="fx_error">Cotação de hoje indisponível. Verifique a ligação e tente novamente.</string>
+    <string name="fx_failed">Não foi possível converter todos os valores. A moeda foi mantida.</string>
+    <string name="forecast_title">Previsão até ao fim do mês</string>
+    <string name="forecast_hint">Média diária até hoje multiplicada pelos dias do mês.</string>
+    <string name="category_caps">Limites por categoria</string>
+    <string name="cap_choose">Escolher categoria</string>
+    <string name="cap_remove">Remover limite</string>
+    <string name="cap_above">Acima do limite</string>
     <string name="category_create">Criar categoria</string>
     <string name="category_name">Nome da categoria</string>
     <string name="fav_add">Adicionar aos favoritos</string>

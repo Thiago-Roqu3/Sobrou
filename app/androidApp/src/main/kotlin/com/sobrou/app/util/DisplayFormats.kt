@@ -42,7 +42,6 @@ fun categoryName(id: Long): String =
     )
 
 val LocalCurrency = androidx.compose.runtime.compositionLocalOf { "BRL" }
-val LocalCurrencyChange = androidx.compose.runtime.staticCompositionLocalOf<(String) -> Unit> { {} }
 
 fun money(
     cents: Long,

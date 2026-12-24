@@ -45,3 +45,11 @@ data class MonthlyBudgetEntity(
         require(limitCents >= 0)
     }
 }
+
+@Entity(tableName = "category_limits", primaryKeys = ["month", "categoryId"])
+data class CategoryLimit(val month: String, val categoryId: Long, val cents: Long) {
+    init { require(cents > 0) }
+}
+
+@Entity(tableName = "currency_state")
+data class CurrencyState(val code: String, @PrimaryKey val id: Int = 1)

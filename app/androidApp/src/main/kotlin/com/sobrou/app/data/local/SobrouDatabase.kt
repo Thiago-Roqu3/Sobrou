@@ -8,14 +8,21 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
-    entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class],
-    version = 1,
+    entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class, CategoryLimit::class, CurrencyState::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class SobrouDatabase : RoomDatabase() {
     abstract fun dao(): SobrouDao
 
     companion object {
+        val migration = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE category_limits (month TEXT NOT NULL, categoryId INTEGER NOT NULL, cents INTEGER NOT NULL, PRIMARY KEY(month, categoryId))")
+                db.execSQL("CREATE TABLE currency_state (code TEXT NOT NULL, id INTEGER NOT NULL PRIMARY KEY)")
+            }
+        }
+
         @Synchronized
         fun open(
             context: Context,
@@ -29,6 +36,7 @@ abstract class SobrouDatabase : RoomDatabase() {
             fun build() =
                 Room
                     .databaseBuilder(context.applicationContext, SobrouDatabase::class.java, target)
+                    .addMigrations(migration)
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.readOrCreate(context, target)))
                     .addCallback(legacy ?: seedCategories)
                     .build()

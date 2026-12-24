@@ -38,7 +38,7 @@ internal fun SummaryRoute(
         val result = model.snapshot.observe(month, query)
         val data = result?.getOrNull()
         when {
-            data != null -> SummaryScreen(month, data, select)
+            data != null -> SummaryScreen(month, data, select, model)
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
             else ->
                 Column(Modifier.padding(ScreenPadding)) {
@@ -50,10 +50,15 @@ internal fun SummaryRoute(
 }
 
 @Composable
-internal fun SummaryScreen(
+internal fun SummaryScreen(month: YearMonth, data: MonthlySummary, select: (YearMonth) -> Unit) =
+    SummaryScreen(month, data, select, null)
+
+@Composable
+private fun SummaryScreen(
     month: YearMonth,
     data: MonthlySummary,
     select: (YearMonth) -> Unit,
+    planner: SummaryViewModel?,
 ) {
     val type = MaterialTheme.typography
     val colors = MaterialTheme.colorScheme
@@ -72,6 +77,7 @@ internal fun SummaryScreen(
             Text(stringResource(R.string.spent_total), color = colors.onSurfaceVariant)
             Text(format(data.total), style = type.displaySmall)
         }
+        if (planner != null) MonthlyPlan(month, data, planner)
         SobrouCard {
             Text(stringResource(R.string.compare_month, monthLabel(month.minusMonths(1))), style = type.titleMedium)
             val difference = data.total - data.previous

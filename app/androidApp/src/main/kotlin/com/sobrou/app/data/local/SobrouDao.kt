@@ -16,6 +16,26 @@ data class CategoryComparison(
 
 @Dao
 interface SobrouDao {
+    @Query("SELECT COALESCE(SUM(amountCents), 0) FROM expenses WHERE dateEpochDay BETWEEN :start AND :today")
+    fun spentThrough(start: Long, today: Long): Flow<Long>
+
+    @Upsert suspend fun saveCurrency(state: CurrencyState)
+    @Query("SELECT code FROM currency_state WHERE id = 1")
+    suspend fun currency(): String?
+
+    @Upsert suspend fun saveLimit(limit: CategoryLimit)
+    @Query("SELECT * FROM category_limits WHERE month = :month")
+    fun limits(month: String): Flow<List<CategoryLimit>>
+    @Query("DELETE FROM category_limits WHERE month = :month AND categoryId = :id")
+    suspend fun clearLimit(month: String, id: Long)
+
+    @Query("SELECT * FROM expenses WHERE id > :after ORDER BY id LIMIT 500")
+    suspend fun batch(after: Long): List<ExpenseEntity>
+    @Query("SELECT * FROM category_limits")
+    suspend fun allLimits(): List<CategoryLimit>
+    @Query("SELECT * FROM monthly_budgets")
+    suspend fun allBudgets(): List<MonthlyBudgetEntity>
+
     @Insert
     suspend fun insertCategory(category: CategoryEntity)
 
