@@ -110,7 +110,12 @@ internal fun SettingsScreen(
     ) {
         Text(stringResource(R.string.settings), style = type.titleLarge)
         Text(stringResource(R.string.planning), style = type.titleMedium)
-        SettingCard(stringResource(R.string.edit_month_limit, monthLabel(month)), format(limit)) {
+        val privacy = com.sobrou.app.ui.LocalPrivacy.current
+        SettingCard(stringResource(R.string.edit_month_limit, monthLabel(month)), if (privacy.hidden) stringResource(R.string.fin_reveal) else format(limit)) {
+            if (privacy.hidden) {
+                privacy.changeHidden(false)
+                return@SettingCard
+            }
             open(SettingsDialog.Limit)
         }
         Text(stringResource(R.string.appearance), style = type.titleMedium)

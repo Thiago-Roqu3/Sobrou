@@ -99,7 +99,12 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                 animationSpec = tween(250),
                 label = "Troca de aba",
             ) { page ->
-                when (page) {
+                val privacy = com.sobrou.app.ui.LocalPrivacy.current
+                if (privacy.hidden && (page == Destination.Summary || page == Destination.Expenses)) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                        Button({ privacy.changeHidden(false) }) { Text(stringResource(R.string.fin_reveal)) }
+                    }
+                } else when (page) {
                     Destination.Home -> {
                         fun openHistory(selected: Long?) {
                             filters.reset()

@@ -39,6 +39,7 @@ data class IncomeRuleEntity(
     val automatic: Boolean,
     val paused: Boolean = false,
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val processedThrough: Long? = null,
 ) {
     init { require(title.isNotBlank() && amountCents > 0) }
 }

@@ -228,4 +228,13 @@
         <item>Rosa</item>
         <item>Gris</item>
     </string-array>
+    <string name="widget_open">Abrir app</string>
+    <string name="widget_setup">Fijar límite</string>
+    <string name="fin_edit">Editar</string>
+    <string name="fin_delete">Eliminar</string>
+    <string name="fin_deleted">Movimiento eliminado</string>
+    <string name="fin_edit_series">Editar serie</string>
+    <string name="fin_future">Los cambios se aplican a los próximos cobros.</string>
+    <string name="fin_only">Solo se modificará este cobro.</string>
+    <string name="fin_reveal">Mostrar importes</string>
 </resources>

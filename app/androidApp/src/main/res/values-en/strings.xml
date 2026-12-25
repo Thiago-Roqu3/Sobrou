@@ -228,4 +228,13 @@
         <item>Pink</item>
         <item>Gray</item>
     </string-array>
+    <string name="widget_open">Open app</string>
+    <string name="widget_setup">Set limit</string>
+    <string name="fin_edit">Edit</string>
+    <string name="fin_delete">Delete</string>
+    <string name="fin_deleted">Transaction deleted</string>
+    <string name="fin_edit_series">Edit series</string>
+    <string name="fin_future">Changes apply to future payments.</string>
+    <string name="fin_only">Only this payment will change.</string>
+    <string name="fin_reveal">Show amounts</string>
 </resources>

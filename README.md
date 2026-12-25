@@ -2,7 +2,7 @@
 
 **Quanto ainda dá para gastar este mês?** Defina um limite e registre suas despesas. O Sobrou mostra quanto sobrou e quanto você pode gastar por dia até o fim do mês.
 
-[Baixar para Android · 0.1.1-beta](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.1-beta/Sobrou-0.1.1-beta.apk) · [Novidades](https://github.com/Thiago-Roqu3/Sobrou/releases/tag/v0.1.1-beta) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.1-beta/Sobrou-0.1.1-beta.apk.sha512)
+[Baixar para Android · 0.1.2-beta](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.2-beta/Sobrou-0.1.2-beta.apk) · [Novidades](https://github.com/Thiago-Roqu3/Sobrou/releases/tag/v0.1.2-beta) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.2-beta/Sobrou-0.1.2-beta.apk.sha512)
 
 Android 7.0 ou mais recente. O controle de gastos funciona offline e sem cadastro.
 

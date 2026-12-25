@@ -63,8 +63,8 @@ android {
         applicationId = "com.sobrou.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 16
-        versionName = "0.1.1-beta"
+        versionCode = 17
+        versionName = "0.1.2-beta"
     }
 
     bundle { language { enableSplit = false } }

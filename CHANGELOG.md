@@ -1,3 +1,15 @@
+# Sobrou 0.1.2-beta
+
+## Mais controle sobre receitas e transferências
+
+- Edite receitas e transferências, exclua lançamentos e use **Desfazer** para recuperá-los.
+- Ajuste, pause ou retome receitas recorrentes. Os lançamentos excluídos permanecem excluídos.
+- O modo de privacidade agora protege mais telas.
+- O widget aproveita melhor o espaço disponível para valores e botões.
+- Os backups incluem o controle de recorrências e continuam aceitando arquivos anteriores.
+
+Para atualizar, instale **Sobrou-0.1.2-beta.apk** sobre a versão anterior. O arquivo .sha512 permite conferir a integridade do download.
+
 # Sobrou 0.1.1-beta
 
 ## Contas, receitas e transferências

@@ -147,7 +147,7 @@ internal fun HomeScreen(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .clickable(onClickLabel = stringResource(R.string.edit_expense)) { edit(item.expense) },
+                            .clickable(enabled = !privacy.hidden, onClickLabel = stringResource(R.string.edit_expense)) { edit(item.expense) },
                     ) {
                         Metric(categoryName(item.expense.categoryId), item.cents, item.expense.categoryId)
                         Text(dateLabel(item.day), style = type.bodySmall, color = colors.onSurfaceVariant)

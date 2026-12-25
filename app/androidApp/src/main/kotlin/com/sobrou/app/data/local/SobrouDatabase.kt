@@ -10,7 +10,7 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 @Database(
     entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class, CategoryLimit::class, CurrencyState::class, Schedule::class,
         AccountEntity::class, IncomeRuleEntity::class, IncomeEntity::class, TransferEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class SobrouDatabase : RoomDatabase() {
@@ -46,7 +46,7 @@ abstract class SobrouDatabase : RoomDatabase() {
             fun build() =
                 Room
                     .databaseBuilder(context.applicationContext, SobrouDatabase::class.java, target)
-                    .addMigrations(migration, plansMigration, AccountsMigration, PrimaryMigration)
+                    .addMigrations(migration, plansMigration, AccountsMigration, PrimaryMigration, IncomeMigration)
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.readOrCreate(context, target)))
                     .addCallback(legacy ?: seedCategories)
                     .build()

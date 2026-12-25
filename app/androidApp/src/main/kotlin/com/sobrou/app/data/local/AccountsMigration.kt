@@ -48,3 +48,9 @@ internal object PrimaryMigration : Migration(4, 5) {
         db.query("SELECT id FROM accounts WHERE primarySlot = 1").use { check(it.moveToFirst()) }
     }
 }
+
+internal object IncomeMigration : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE income_rules ADD COLUMN processedThrough INTEGER")
+    }
+}

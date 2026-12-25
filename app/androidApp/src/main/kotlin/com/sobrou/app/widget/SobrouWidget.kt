@@ -33,18 +33,24 @@ class SobrouReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget = SobrouWidget()
 }
 
+private val revisions = MutableStateFlow(0L)
 private val updates = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 internal fun refresh(app: SobrouApplication) {
     updates.launch {
         try {
             val ids = AppWidgetManager.getInstance(app).getAppWidgetIds(ComponentName(app, SobrouReceiver::class.java))
-            if (ids.isNotEmpty()) SobrouWidget().updateAll(app)
+            if (ids.isNotEmpty()) {
+                revisions.update { it + 1 }
+                val manager = GlanceAppWidgetManager(app)
+                val widget = SobrouWidget()
+                for (id in ids) widget.update(app, manager.getGlanceIdBy(id))
+            }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { /* O launcher solicitará nova atualização. */ }
     }
 }
 
-internal data class Snapshot(val balance: String, val usage: String, val due: String, val available: Boolean = false)
+internal data class Snapshot(val balance: String, val usage: String, val due: String, val available: Boolean = false, val needsSetup: Boolean = false)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun widgetUpdates(app: SobrouApplication, month: YearMonth): Flow<Snapshot?> =
@@ -80,7 +86,7 @@ internal fun widgetUpdates(app: SobrouApplication, month: YearMonth): Flow<Snaps
                 }.orEmpty()
                 return@combine Snapshot(money(available, locale, code), usage, reminder, true)
             }
-            if (values == null) return@combine null
+            if (values == null) return@combine Snapshot(ctx.getString(R.string.widget_setup), "", "", needsSetup = true)
             val (budget, spent, currency) = values
             val code = currency ?: display.currency
             val percent = if (budget > 0) {
@@ -92,6 +98,9 @@ internal fun widgetUpdates(app: SobrouApplication, month: YearMonth): Flow<Snaps
                 reminder,
             )
         }
+    }.retryWhen { _, attempt ->
+        emit(null)
+        if (attempt >= 2) false else { delay(1000); true }
     }.catch { emit(null) }.flowOn(Dispatchers.IO)
 
 internal suspend fun widgetSnapshot(app: SobrouApplication): Snapshot? =
@@ -99,12 +108,21 @@ internal suspend fun widgetSnapshot(app: SobrouApplication): Snapshot? =
 
 class SobrouWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
+    @OptIn(ExperimentalCoroutinesApi::class)
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as SobrouApplication
-        val ctx = withLanguage(app)
-        val updates = widgetUpdates(app, YearMonth.now())
+        val updates = revisions.flatMapLatest {
+            flow {
+                while (true) {
+                    emit(LocalDate.now() to withLanguage(app).resources.configuration.locales[0])
+                    delay(30000)
+                }
+            }.distinctUntilChanged().flatMapLatest { (date, _) ->
+                widgetUpdates(app, YearMonth.from(date))
+            }
+        }
         provideContent {
-            WidgetBody(ctx, updates.collectAsState(null).value)
+            WidgetBody(withLanguage(app), updates.collectAsState(null).value)
         }
     }
 }
@@ -116,14 +134,46 @@ internal fun WidgetBody(context: Context, data: Snapshot?) {
     val add = Intent(open).setAction("com.sobrou.app.ADD")
     val size = LocalSize.current
     val color = ColorProvider(Color.White)
+    val scale = ctx.resources.configuration.fontScale.coerceAtLeast(1f)
+    val padding = if (size.height < 80.dp || size.width < 160.dp) 4 else 10
+    val width = size.width.value - 2 * padding
+    val height = size.height.value - 2 * padding
+    val value = data?.balance ?: "••••••"
+    val paint = android.text.TextPaint().apply { typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    fun fits(text: String, sp: Int): Boolean {
+        paint.textSize = sp * scale
+        return paint.measureText(text) <= width - 3
+    }
+    val fit = (18 downTo 10).firstOrNull { fits(value, it) && height >= it * 1.55f * scale }
+    // Um saldo parcial pode induzir a erro. Se não couber, ofereça a abertura do app.
+    val shown = if (fit == null && data != null) ctx.getString(R.string.widget_open) else value
+    val font = fit ?: 11
+    val compact = fit == null || height < (font + 13) * 1.55f * scale
+    val title = if (data == null || data.needsSetup) "Sobrou"
+        else ctx.getString(if (data.available) R.string.fin_available else R.string.remaining)
     val normal = TextStyle(color = color, fontSize = 13.sp)
-    Column(GlanceModifier.fillMaxSize().background(Color(0xFF12493D)).clickable(actionStartActivity(open)).padding(10.dp)) {
-        Text(if (data == null) "Sobrou" else ctx.getString(if (data.available) R.string.fin_available else R.string.remaining), style = normal)
-        Text(data?.balance ?: "••••••", style = TextStyle(color = color, fontWeight = FontWeight.Bold, fontSize = 18.sp))
-        if (data != null && size.height >= 100.dp) Text(data.usage, style = normal)
-        if (size.height >= 170.dp) {
-            if (data != null && data.due.isNotBlank()) Text(data.due, style = normal)
-            Button("+ " + ctx.getString(R.string.add_expense), onClick = actionStartActivity(add))
+    val showTitle = !compact && fits(title, 13)
+    var spare = height - (font * 1.55f + if (showTitle) 21f else 0f) * scale
+    val button = !compact && size.height >= 170.dp && spare >= 56
+    if (button) spare -= 56
+    Column(
+        GlanceModifier.fillMaxSize().background(Color(0xFF12493D))
+            .clickable(actionStartActivity(open)).padding(padding.dp),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+    ) {
+        if (showTitle) Text(title, style = normal, maxLines = 1)
+        Text(shown, style = TextStyle(color = color, fontWeight = FontWeight.Bold, fontSize = font.sp))
+        if (!compact && data != null && size.height >= 100.dp && spare >= 21 * scale &&
+            data.usage.isNotBlank() && fits(data.usage, 13)) {
+            Text(data.usage, style = normal, maxLines = 1)
+            spare -= 21 * scale
+        }
+        if (button) {
+            if (data != null && data.due.isNotBlank() && spare >= 21 * scale && fits(data.due, 13)) {
+                Text(data.due, style = normal, maxLines = 1)
+            }
+            val label = "+ " + ctx.getString(R.string.add_expense)
+            Button(if (fits(label, 17)) label else "+", onClick = actionStartActivity(add))
         }
     }
 }

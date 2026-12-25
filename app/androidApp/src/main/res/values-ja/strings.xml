@@ -228,4 +228,13 @@
         <item>ピンク</item>
         <item>グレー</item>
     </string-array>
+    <string name="widget_open">アプリを開く</string>
+    <string name="widget_setup">上限を設定</string>
+    <string name="fin_edit">編集</string>
+    <string name="fin_delete">削除</string>
+    <string name="fin_deleted">取引を削除しました</string>
+    <string name="fin_edit_series">繰り返しを編集</string>
+    <string name="fin_future">変更は今後の入金に適用されます。</string>
+    <string name="fin_only">今回の入金のみ変更します。</string>
+    <string name="fin_reveal">金額を表示</string>
 </resources>

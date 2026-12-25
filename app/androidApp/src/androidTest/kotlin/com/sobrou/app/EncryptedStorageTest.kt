@@ -52,7 +52,7 @@ class EncryptedStorageTest {
             assertEquals(100L, upgraded.dao().expenseById(42)?.amountCents)
             assertEquals(9000L, upgraded.dao().budget("2028-01").first()?.limitCents)
             assertTrue(upgraded.dao().limits("2028-01").first().isEmpty())
-            assertEquals(5, upgraded.openHelper.writableDatabase.version)
+            assertEquals(6, upgraded.openHelper.writableDatabase.version)
         } finally {
             upgraded.close()
             context.deleteDatabase("$name.encrypted")
@@ -291,7 +291,7 @@ class EncryptedStorageTest {
             assertThrows(IllegalStateException::class.java) { SobrouDatabase.open(context, name) }
             assertTrue(context.getDatabasePath(name).exists())
             assertTrue(context.getDatabasePath("$name.encrypted").exists())
-            val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name).addMigrations(SobrouDatabase.migration, SobrouDatabase.plansMigration, AccountsMigration, PrimaryMigration).build()
+            val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name).addMigrations(SobrouDatabase.migration, SobrouDatabase.plansMigration, AccountsMigration, PrimaryMigration, IncomeMigration).build()
             try {
                 assertEquals(
                     20000L,

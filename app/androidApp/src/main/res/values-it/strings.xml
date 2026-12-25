@@ -228,4 +228,13 @@
         <item>Rosa</item>
         <item>Grigio</item>
     </string-array>
+    <string name="widget_open">Apri app</string>
+    <string name="widget_setup">Imposta limite</string>
+    <string name="fin_edit">Modifica</string>
+    <string name="fin_delete">Elimina</string>
+    <string name="fin_deleted">Movimento eliminato</string>
+    <string name="fin_edit_series">Modifica serie</string>
+    <string name="fin_future">Le modifiche valgono per i prossimi accrediti.</string>
+    <string name="fin_only">Verrà modificato solo questo accredito.</string>
+    <string name="fin_reveal">Mostra importi</string>
 </resources>

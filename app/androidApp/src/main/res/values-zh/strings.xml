@@ -228,4 +228,13 @@
         <item>粉色</item>
         <item>灰色</item>
     </string-array>
+    <string name="widget_open">打开应用</string>
+    <string name="widget_setup">设置限额</string>
+    <string name="fin_edit">编辑</string>
+    <string name="fin_delete">删除</string>
+    <string name="fin_deleted">已删除交易</string>
+    <string name="fin_edit_series">编辑周期设置</string>
+    <string name="fin_future">更改仅适用于后续收款。</string>
+    <string name="fin_only">仅修改本次收款。</string>
+    <string name="fin_reveal">显示金额</string>
 </resources>

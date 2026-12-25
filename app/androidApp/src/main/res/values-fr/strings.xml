@@ -228,4 +228,13 @@
         <item>Rose</item>
         <item>Gris</item>
     </string-array>
+    <string name="widget_open">Ouvrir</string>
+    <string name="widget_setup">Fixer un plafond</string>
+    <string name="fin_edit">Modifier</string>
+    <string name="fin_delete">Supprimer</string>
+    <string name="fin_deleted">Opération supprimée</string>
+    <string name="fin_edit_series">Modifier la série</string>
+    <string name="fin_future">Les changements concernent les prochains versements.</string>
+    <string name="fin_only">Seul ce versement sera modifié.</string>
+    <string name="fin_reveal">Afficher les montants</string>
 </resources>

@@ -36,6 +36,11 @@ interface SobrouDao {
     @Query("DELETE FROM income_rules") suspend fun clearRules()
     @Query("DELETE FROM accounts") suspend fun clearAccounts()
     @Update suspend fun updateAccount(row: AccountEntity): Int
+    @Query("SELECT * FROM incomes WHERE id = :id") suspend fun incomeById(id: Long): IncomeEntity?
+    @Query("SELECT * FROM transfers WHERE id = :id") suspend fun transferById(id: Long): TransferEntity?
+    @Query("SELECT * FROM income_rules WHERE id = :id") suspend fun incomeRule(id: Long): IncomeRuleEntity?
+    @Delete suspend fun deleteIncome(row: IncomeEntity): Int
+    @Delete suspend fun deleteTransfer(row: TransferEntity): Int
     @Update suspend fun updateIncome(row: IncomeEntity): Int
     @Update suspend fun updateRule(row: IncomeRuleEntity): Int
     @Update suspend fun updateTransfer(row: TransferEntity): Int

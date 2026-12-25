@@ -238,4 +238,13 @@
         <item>Rosa</item>
         <item>Cinza</item>
     </string-array>
+    <string name="widget_open">Abrir app</string>
+    <string name="widget_setup">Definir limite</string>
+    <string name="fin_edit">Editar</string>
+    <string name="fin_delete">Excluir</string>
+    <string name="fin_deleted">Movimentação excluída</string>
+    <string name="fin_edit_series">Editar série</string>
+    <string name="fin_future">As mudanças valem para os próximos recebimentos.</string>
+    <string name="fin_only">Só este recebimento será alterado.</string>
+    <string name="fin_reveal">Mostrar valores</string>
 </resources>

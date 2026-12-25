@@ -228,4 +228,13 @@
         <item>Rosa</item>
         <item>Grau</item>
     </string-array>
+    <string name="widget_open">Öffnen</string>
+    <string name="widget_setup">Limit setzen</string>
+    <string name="fin_edit">Bearbeiten</string>
+    <string name="fin_delete">Löschen</string>
+    <string name="fin_deleted">Buchung gelöscht</string>
+    <string name="fin_edit_series">Serie bearbeiten</string>
+    <string name="fin_future">Änderungen gelten für künftige Einnahmen.</string>
+    <string name="fin_only">Nur dieser Zahlungseingang wird geändert.</string>
+    <string name="fin_reveal">Beträge anzeigen</string>
 </resources>

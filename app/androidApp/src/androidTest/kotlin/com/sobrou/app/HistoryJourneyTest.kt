@@ -105,6 +105,22 @@ class HistoryJourneyTest {
                 compose.onNodeWithText(label(R.string.save_changes)).performClick()
                 compose.waitUntil(12000) { runBlocking { dao.incomes().any { it.title == marker } } }
                 assertEquals(12345L, runBlocking { dao.incomes().single { it.title == marker }.amountCents })
+                fun ledgerAction(id: Int) {
+                    val action = hasText(label(id)) and hasClickAction()
+                    awaitNode(hasScrollToIndexAction())
+                    compose.onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToNode(action)
+                    compose.onNode(action).assertIsDisplayed().performClick()
+                }
+                ledgerAction(R.string.fin_edit)
+                awaitNode(source)
+                compose.onNode(hasSetTextAction() and hasText(label(R.string.fin_amount))).performTextReplacement("23456")
+                compose.onNodeWithText(label(R.string.save_changes)).performClick()
+                compose.waitUntil(12000) { runBlocking { dao.incomes().any { it.title == marker && it.amountCents == 23456L } } }
+                ledgerAction(R.string.fin_delete)
+                awaitNode(hasText(label(R.string.undo_delete)))
+                assertEquals(0, runBlocking { dao.incomes().count { it.title == marker } })
+                compose.onNodeWithText(label(R.string.undo_delete)).performClick()
+                compose.waitUntil(12000) { runBlocking { dao.incomes().any { it.title == marker && it.amountCents == 23456L } } }
                 val ok = hasText(label(android.R.string.ok))
                 awaitNode(ok)
                 compose.onNode(ok).performClick()

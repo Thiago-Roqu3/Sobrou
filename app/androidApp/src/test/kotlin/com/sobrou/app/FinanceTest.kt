@@ -23,6 +23,59 @@ class FinanceTest {
     private val today = LocalDate.now()
     private val day = today.toEpochDay()
 
+    @Test fun deletingLastReceiptSurvivesSyncAndBackup() = runBlocking {
+        repo.income(1, "Salary", 500, day, IncomeFrequency.MONTHLY, true)
+        val row = dao.incomes().single()
+        val receipt = row.copy(title = "Correction", amountCents = 700)
+        repo.editIncome(row, receipt)
+        assertTrue(runCatching { repo.editIncome(row, receipt) }.isFailure)
+        val deleted = repo.remove(MovementRecord.Income(receipt))
+        repo.sync(today)
+        assertTrue(dao.incomes().isEmpty())
+        repo.undo(deleted)
+        assertTrue(runCatching { repo.undo(deleted) }.isFailure)
+        assertEquals(receipt, dao.incomes().single())
+        repo.remove(MovementRecord.Income(receipt))
+        val archive = Archive.snapshot(app)
+        Archive.restore(app, archive)
+        repo.sync(today.plusMonths(1))
+        assertEquals(500L, dao.incomes().single().amountCents)
+        assertEquals(today.plusMonths(1).toEpochDay(), dao.incomes().single().dueDay)
+    }
+
+    @Test fun transferCorrectionAndUndoAreAtomic() = runBlocking {
+        val wallet = repo.account("Other", 2000)
+        repo.transfer(wallet, 1, 100, day)
+        val row = dao.transfers().single()
+        val reversed = row.copy(sourceId = 1, targetId = wallet, amountCents = 900)
+        repo.editTransfer(row, reversed)
+        assertTrue(runCatching { repo.remove(MovementRecord.Transfer(row)) }.isFailure)
+        val before = repo.observe(day).first()
+        assertEquals(2900.toBigInteger(), before.balances[wallet])
+        val deleted = repo.remove(MovementRecord.Transfer(reversed))
+        assertEquals(2000.toBigInteger(), repo.observe(day).first().balances[wallet])
+        repo.undo(deleted)
+        assertEquals(before.balances, repo.observe(day).first().balances)
+        assertEquals(2000.toBigInteger(), before.available)
+        val again = repo.remove(MovementRecord.Transfer(reversed))
+        dao.saveCurrency(CurrencyState("EUR"))
+        assertTrue(runCatching { repo.undo(again) }.isFailure)
+        assertTrue(dao.transfers().isEmpty())
+    }
+
+    @Test fun pauseResumeAndChangeFutureReceipts() = runBlocking {
+        val anchor = today.minusWeeks(4)
+        repo.income(1, "Old", 100, anchor.toEpochDay(), IncomeFrequency.WEEKLY, true, anchor)
+        val rule = dao.rules().single()
+        repo.changeRule(rule, rule.copy(paused = true))
+        repo.sync(today)
+        assertEquals(1, dao.incomes().size)
+        val paused = dao.rules().single()
+        repo.changeRule(paused, paused.copy(title = "New", paused = false, amountCents = 300))
+        repeat(3) { repo.sync(today) }
+        assertEquals(listOf(300L, 100L), dao.incomes().map { it.amountCents })
+    }
+
     @Test fun versionOneFinanceBackupAndRejectedDuplicatePrimary() = runBlocking {
         fun fixture(version: Int): ByteArray {
             val buffer = java.io.ByteArrayOutputStream()

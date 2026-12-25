@@ -137,7 +137,7 @@ class BetaDeviceTest {
             repeat(2) {
                 val after = SobrouDatabase.open(context, name)
                 try {
-                    assertEquals(5, after.openHelper.writableDatabase.version)
+                    assertEquals(6, after.openHelper.writableDatabase.version)
                     assertEquals(AccountEntity(id = MAIN_ACCOUNT_ID), after.dao().accounts().first().single())
                     assertEquals(expense, after.dao().expenseById(42))
                     assertEquals(plan, after.dao().plan(23))
@@ -164,7 +164,7 @@ class BetaDeviceTest {
         } finally { before.close() }
         val after = SobrouDatabase.open(application, name)
         try {
-            assertEquals(5, after.openHelper.writableDatabase.version)
+            assertEquals(6, after.openHelper.writableDatabase.version)
             assertEquals("USD", after.dao().currency())
             assertEquals(55L, after.dao().allLimits().single().cents)
             assertTrue(after.dao().plans().first().isEmpty())

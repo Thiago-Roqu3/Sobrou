@@ -91,7 +91,7 @@ internal object Archive {
         return db.withTransaction {
             val bytes = ByteArrayOutputStream()
             with(DataOutputStream(bytes)) {
-                text("finance-v2")
+                text("finance-v3")
                 writeBoolean(highlight)
                 text(dao.currency() ?: fallback)
                 val accounts = dao.accounts().first()
@@ -105,6 +105,7 @@ internal object Archive {
                 rules.forEach {
                     writeLong(it.id); writeLong(it.accountId); text(it.title); writeLong(it.amountCents)
                     writeLong(it.startDay); text(it.frequency.name); writeBoolean(it.automatic); writeBoolean(it.paused)
+                    writeLong(it.processedThrough ?: Long.MIN_VALUE)
                 }
                 val incomes = dao.incomes()
                 writeInt(incomes.size)
@@ -155,7 +156,8 @@ internal object Archive {
         with(input) {
             fun count() = readInt().also { require(it in 0..available() / 8) }
             val first = requireNotNull(text())
-            val personalized = first == "finance-v2"
+            val cursor = first == "finance-v3"
+            val personalized = cursor || first == "finance-v2"
             if (personalized) restoredHighlight = readBoolean()
             val financial = personalized || first == "finance-v1"
             val currency = if (financial) requireNotNull(text()) else first
@@ -179,7 +181,9 @@ internal object Archive {
                     repeat(count()) {
                         val id = idValue()
                         dao.insertIncomeRule(IncomeRuleEntity(idValue(), requireNotNull(text()), readLong(),
-                            dayValue(), IncomeFrequency.valueOf(requireNotNull(text())), readBoolean(), readBoolean(), id))
+                            dayValue(), IncomeFrequency.valueOf(requireNotNull(text())), readBoolean(), readBoolean(), id,
+                            if (cursor) readLong().takeUnless { it == Long.MIN_VALUE }
+                                ?.also { require(LocalDate.ofEpochDay(it).year in 1..9999) } else null))
                     }
                     repeat(count()) {
                         val id = idValue()

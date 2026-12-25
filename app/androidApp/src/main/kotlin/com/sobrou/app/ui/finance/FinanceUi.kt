@@ -23,6 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sobrou.app.R
 import com.sobrou.app.data.local.*
 import com.sobrou.app.data.repository.Finance
+import com.sobrou.app.data.repository.MovementRecord
+import com.sobrou.app.data.repository.RemovedMovement
 import com.sobrou.app.ui.LocalPrivacy
 import com.sobrou.app.ui.components.*
 import com.sobrou.app.ui.editor.ExpenseEditorViewModel
@@ -125,8 +127,11 @@ private enum class Action(val title: Int) {
 
 @Composable
 private fun Ledger(model: FinanceViewModel, data: Finance, close: () -> Unit) {
-    var action by rememberSaveable { mutableStateOf<Action?>(null) }
-    var editing by rememberSaveable { mutableStateOf<Long?>(null) }
+    var record by remember { mutableStateOf<MovementRecord?>(null) }
+    var series by remember { mutableStateOf<IncomeRuleEntity?>(null) }
+    var removed by remember { mutableStateOf<RemovedMovement?>(null) }
+    var action by remember { mutableStateOf<Action?>(null) }
+    var editing by remember { mutableStateOf<Long?>(null) }
     var history by rememberSaveable { mutableStateOf<Long?>(null) }
     val details = data.accounts.find { it.id == history }
     if (details != null) {
@@ -135,15 +140,47 @@ private fun Ledger(model: FinanceViewModel, data: Finance, close: () -> Unit) {
     }
     val selected = action
     if (selected != null) {
-        key(selected) { EntryForm(model, data, selected, data.accounts.find { it.id == editing }) { action = null; editing = null } }
+        key(selected) {
+            EntryForm(model, data, selected, data.accounts.find { it.id == editing }, record, series) {
+                action = null
+                editing = null
+                record = null
+                series = null
+            }
+        }
         return
     }
     val names = mutableMapOf<Long, String>()
     data.accounts.forEach { names[it.id] = it.label() }
     val privacy = LocalPrivacy.current
     val hidden = privacy.hidden
+    @Composable
+    fun actions(entry: MovementRecord) {
+        if (!hidden) FlowRow {
+            TextButton({
+                record = entry
+                action = if (entry is MovementRecord.Income) Action.Income else Action.Transfer
+            }, enabled = !model.busy) { Text(stringResource(R.string.fin_edit)) }
+            TextButton({ model.submit { removed = remove(entry) } }, enabled = !model.busy && removed == null) {
+                Text(stringResource(R.string.fin_delete), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
     AlertDialog(onDismissRequest = close,
-        title = { Text(stringResource(R.string.fin_manage)) },
+        title = {
+            Column {
+                Text(stringResource(R.string.fin_manage))
+                removed?.let { deleted ->
+                    Text(stringResource(R.string.fin_deleted), style = MaterialTheme.typography.bodyMedium)
+                    Row {
+                        TextButton({ model.submit({ removed = null }) { undo(deleted) } }, enabled = !model.busy) {
+                            Text(stringResource(R.string.undo_delete))
+                        }
+                        TextButton({ removed = null }, enabled = !model.busy) { Text(stringResource(R.string.cancel_edit)) }
+                    }
+                }
+            }
+        },
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 500.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(Action.entries) { item ->
@@ -152,7 +189,7 @@ private fun Ledger(model: FinanceViewModel, data: Finance, close: () -> Unit) {
                 }
                 if (data.accounts.count { !it.archived } < 2) item { Text(stringResource(R.string.fin_need)) }
                 if (model.failed) item { Text(stringResource(R.string.save_failed)) }
-                if (hidden) item { TextButton({ privacy.changeHidden(false) }) { Text(stringResource(R.string.show_balance)) } }
+                if (hidden) item { TextButton({ privacy.changeHidden(false) }) { Text(stringResource(R.string.fin_reveal)) } }
                 items(data.accounts, key = { "account-${it.id}" }) { row ->
                     TextButton({
                         editing = row.id
@@ -162,25 +199,36 @@ private fun Ledger(model: FinanceViewModel, data: Finance, close: () -> Unit) {
                     }
                     TextButton({ history = row.id }) { Text(stringResource(R.string.see_all)) }
                 }
-                items(data.rules.filterNot { it.paused }, key = { "rule-${it.id}" }) { rule ->
+                items(data.rules, key = { "rule-${it.id}" }) { rule ->
                     HorizontalDivider()
                     Text((if (hidden) "••••" else rule.title) + " · " + stringResource(frequencyLabel(rule.frequency)))
                     Text(dateLabel(rule.startDay) + " · " + amount(rule.amountCents.toBigInteger()))
-                    TextButton({ model.submit { stop(rule) } }, enabled = !model.busy) { Text(stringResource(R.string.cancel_plan)) }
+                    if (rule.paused) Text(stringResource(R.string.paused))
+                    if (!hidden) FlowRow {
+                        TextButton({ series = rule; action = Action.Income }, enabled = !model.busy) {
+                            Text(stringResource(R.string.fin_edit_series))
+                        }
+                        TextButton({ model.submit { changeRule(rule, rule.copy(paused = !rule.paused)) } }, enabled = !model.busy) {
+                            Text(stringResource(if (rule.paused) R.string.resume_plan else R.string.pause_plan))
+                        }
+                    }
                 }
                 items(data.incomes, key = { "income-${it.id}" }) { row ->
                     HorizontalDivider()
                     Text((if (hidden) "••••" else row.title) + " · " + names[row.accountId])
                     Text(dateLabel(row.dateEpochDay) + " · " + amount(row.amountCents.toBigInteger()))
                     if (row.dateEpochDay > data.today) Text(stringResource(R.string.pending))
+                    else if (!row.received && hidden) Text(stringResource(R.string.pending))
                     else if (!row.received) TextButton({ model.submit { receive(row.id) } }, enabled = !model.busy) {
                         Text(stringResource(R.string.fin_confirm))
                     } else Text(stringResource(R.string.posted))
+                    actions(MovementRecord.Income(row))
                 }
                 items(data.transfers, key = { "transfer-${it.id}" }) {
                     HorizontalDivider()
                     Text(names[it.sourceId].orEmpty() + " → " + names[it.targetId].orEmpty())
                     Text(dateLabel(it.dateEpochDay) + " · " + amount(it.amountCents.toBigInteger()))
+                    actions(MovementRecord.Transfer(it))
                 }
             }
         },
@@ -197,24 +245,27 @@ private fun frequencyLabel(value: IncomeFrequency?) = when (value) {
 }
 
 @Composable
-private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, original: AccountEntity?, back: () -> Unit) {
+private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, original: AccountEntity?,
+    record: MovementRecord?, series: IncomeRuleEntity?, back: () -> Unit) {
+    val incoming = (record as? MovementRecord.Income)?.row
+    val outgoing = (record as? MovementRecord.Transfer)?.row
     val accounts = data.accounts.filterNot { it.archived }
-    val initialTitle = original?.label().orEmpty()
+    val initialTitle = incoming?.title ?: series?.title ?: original?.label().orEmpty()
     var title by rememberSaveable { mutableStateOf(initialTitle) }
     val choices = rememberSaveable(saver = AccountChoices.saver) { AccountChoices(original) }
-    var source by rememberSaveable { mutableLongStateOf(accounts.single { it.primarySlot == 1 }.id) }
-    var target by rememberSaveable { mutableLongStateOf(accounts.firstOrNull { it.id != source }?.id ?: 0L) }
-    var day by rememberSaveable { mutableLongStateOf(data.today) }
-    var frequency by rememberSaveable { mutableStateOf<IncomeFrequency?>(null) }
-    var auto by rememberSaveable { mutableStateOf(true) }
+    var source by rememberSaveable { mutableLongStateOf(incoming?.accountId ?: outgoing?.sourceId ?: series?.accountId ?: accounts.single { it.primarySlot == 1 }.id) }
+    var target by rememberSaveable { mutableLongStateOf(outgoing?.targetId ?: accounts.firstOrNull { it.id != source }?.id ?: 0L) }
+    var day by rememberSaveable { mutableLongStateOf(incoming?.dateEpochDay ?: outgoing?.dateEpochDay ?: data.today) }
+    var frequency by rememberSaveable { mutableStateOf(series?.frequency) }
+    var auto by rememberSaveable { mutableStateOf(incoming?.received ?: series?.automatic ?: true) }
     var negative by rememberSaveable { mutableStateOf((original?.initialCents ?: 0L) < 0L) }
-    val input = rememberTextFieldState(original?.initialCents?.toBigInteger()?.abs()?.toString().orEmpty())
+    val input = rememberTextFieldState((incoming?.amountCents ?: outgoing?.amountCents ?: original?.initialCents)?.toBigInteger()?.abs()?.toString().orEmpty())
     var overflow by remember { mutableStateOf(false) }
     val account = action == Action.Account
     val transfer = action == Action.Transfer
     val context = LocalContext.current
     val cents = input.text.toString().toLongOrNull() ?: 0L
-    val valid = !overflow && !model.busy && (account || cents > 0) &&
+    val valid = (account || accounts.any { it.id == source }) && !overflow && !model.busy && (account || cents > 0) &&
         (if (transfer) source != target && accounts.any { it.id == target } && day <= data.today else title.isNotBlank())
     AlertDialog(
         onDismissRequest = { if (!model.busy) back() },
@@ -244,11 +295,16 @@ private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, or
                     if (transfer) {
                         Text(stringResource(R.string.fin_to))
                         Accounts(accounts.filterNot { it.id == source }, target) { target = it }
-                        if (!LocalPrivacy.current.hidden && cents.toBigInteger() > data.balances.getValue(source)) {
+                        val adjustment = when (source) {
+                            outgoing?.sourceId -> outgoing.amountCents
+                            outgoing?.targetId -> -outgoing.amountCents
+                            else -> 0L
+                        }
+                        if (!LocalPrivacy.current.hidden && cents.toBigInteger() > data.balances.getValue(source) + adjustment.toBigInteger()) {
                             Text(stringResource(R.string.fin_negative), color = MaterialTheme.colorScheme.error)
                         }
                     }
-                    TextButton({
+                    if (series == null) TextButton({
                         val date = LocalDate.ofEpochDay(day)
                         DatePickerDialog(context, { _, y, m, d -> day = LocalDate.of(y, m + 1, d).toEpochDay() },
                             date.year, date.monthValue - 1, date.dayOfMonth).apply {
@@ -256,13 +312,16 @@ private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, or
                         }.show()
                     }) { Text(dateLabel(day)) }
                     if (!transfer) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            (listOf(null) + IncomeFrequency.entries).forEach { option ->
+                        if (series != null) Text(stringResource(R.string.fin_future))
+                        if (incoming?.ruleId != null) Text(stringResource(R.string.fin_only))
+                        if (incoming == null) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            val options = if (series == null) listOf(null) + IncomeFrequency.entries else IncomeFrequency.entries
+                            options.forEach { option ->
                                 FilterChip(frequency == option, { frequency = option }, { Text(stringResource(frequencyLabel(option))) })
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.fin_auto), Modifier.weight(1f))
+                            Text(stringResource(if (incoming != null && day <= data.today) R.string.posted else R.string.fin_auto), Modifier.weight(1f))
                             Switch(auto, { auto = it })
                         }
                     }
@@ -281,8 +340,16 @@ private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, or
                             included = choices.included, archived = choices.archived,
                             id = original?.id ?: 0, primarySlot = if (choices.primary) 1 else null,
                         ))
-                        Action.Transfer -> this.transfer(source, target, cents, day)
-                        Action.Income -> income(source, title, cents, day, frequency, auto)
+                        Action.Transfer -> if (outgoing == null) this.transfer(source, target, cents, day)
+                            else editTransfer(outgoing, outgoing.copy(sourceId = source, targetId = target,
+                                amountCents = cents, dateEpochDay = day))
+                        Action.Income -> when {
+                            series != null -> changeRule(series, series.copy(title = title.trim(), accountId = source,
+                                amountCents = cents, frequency = requireNotNull(frequency), automatic = auto))
+                            incoming != null -> editIncome(incoming, incoming.copy(title = title.trim(), accountId = source,
+                                amountCents = cents, dateEpochDay = day, received = auto))
+                            else -> income(source, title, cents, day, frequency, auto)
+                        }
                     }
                 }
             }, enabled = valid) { Text(stringResource(R.string.save_changes)) }
