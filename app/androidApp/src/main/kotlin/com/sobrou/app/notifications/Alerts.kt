@@ -31,6 +31,8 @@ import com.sobrou.app.ui.settings.SettingCard
 import com.sobrou.app.withLanguage
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.*
 import java.util.concurrent.TimeUnit
 
@@ -39,6 +41,13 @@ internal enum class Alert(val title: Int) {
     Near(R.string.near_limit), Over(R.string.over_limit), Summary(R.string.weekly_summary), Backup(R.string.backup_reminder);
     val key = booleanPreferencesKey("alert_$name")
     val stamp = stringPreferencesKey("sent_$name")
+}
+
+private val delivery = Mutex()
+
+internal suspend fun clearReminders(app: SobrouApplication) = delivery.withLock {
+    val manager = app.getSystemService(NotificationManager::class.java)
+    Alert.entries.forEach { manager.cancel(100 + it.ordinal) }
 }
 
 @Composable
@@ -77,7 +86,9 @@ internal fun AlertSettings() {
                         Switch(prefs?.get(alert.key) ?: true, onCheckedChange = { enabled ->
                             scope.launch {
                                 app.settings.edit { it[alert.key] = enabled }
-                                if (!enabled) app.getSystemService(NotificationManager::class.java).cancel(100 + alert.ordinal)
+                                if (!enabled) delivery.withLock {
+                                    app.getSystemService(NotificationManager::class.java).cancel(100 + alert.ordinal)
+                                }
                             }
                         })
                     }
@@ -131,15 +142,22 @@ class AlertsWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                     .apply { lockscreenVisibility = Notification.VISIBILITY_SECRET })
             val tap = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
-            val privateMode = app.preferences.lockEnabled.first() || app.preferences.balanceHidden.first()
-            for ((alert, stamp) in messages) {
-                if (prefs[alert.key] == false || prefs[alert.stamp] == stamp) continue
+            for ((alert, stamp) in messages) delivery.withLock {
+                val current = app.settings.data.first()
+                if (current[alert.key] == false || current[alert.stamp] == stamp) return@withLock
+                val display = app.preferences.display.first()
+                val privateMode = display.locked || display.hidden
                 if (Build.VERSION.SDK_INT >= 33 &&
-                    app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) break
+                    app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return@withLock
                 val message = if (privateMode) R.string.alert_generic else alert.title
                 val notification = NotificationCompat.Builder(app, channel)
                     .setSmallIcon(R.drawable.ic_alert).setContentTitle("Sobrou").setContentText(ctx.getString(message))
                     .setVisibility(NotificationCompat.VISIBILITY_SECRET).setAutoCancel(true).setContentIntent(tap).build()
+                if (!mgr.areNotificationsEnabled()) return@withLock
+                if (Build.VERSION.SDK_INT >= 26 &&
+                    mgr.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE
+                ) return@withLock
+                if (alert == Alert.Over) mgr.cancel(100 + Alert.Near.ordinal)
                 mgr.notify(100 + alert.ordinal, notification)
                 app.settings.edit { it[alert.stamp] = stamp }
             }

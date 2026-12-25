@@ -7,6 +7,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -79,8 +84,9 @@ internal fun FileSettings() {
     var menu by remember { mutableStateOf(false) }
     SettingCard(stringResource(R.string.data_menu), when {
         prefs?.get(Archive.failed) == true -> stringResource(R.string.file_error)
+        prefs?.get(WeeklyRetention.warning) == true -> stringResource(R.string.retention_error)
         last == null -> stringResource(R.string.backup_now)
-        else -> java.text.DateFormat.getDateTimeInstance().format(java.util.Date(last))
+        else -> java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, displayLocale()).format(java.util.Date(last))
     }) { menu = true }
     if (menu) AlertDialog(
         onDismissRequest = { menu = false },
@@ -89,6 +95,31 @@ internal fun FileSettings() {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 FileOp.entries.forEach { op ->
                     if (op == FileOp.Weekly && enabled) {
+                        val keep = prefs?.get(WeeklyRetention.count) ?: 0
+                        Text(stringResource(R.string.retention_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.retention_hint))
+                        Column(Modifier.selectableGroup()) {
+                            WeeklyRetention.options.forEach { limit ->
+                                Row(
+                                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                        .selectable(keep == limit, role = Role.RadioButton) {
+                                            scope.launch {
+                                                try {
+                                                    WeeklyRetention.select(app, limit)
+                                                } catch (_: java.io.IOException) {
+                                                    Toast.makeText(ctx, R.string.file_error, Toast.LENGTH_LONG).show()
+                                                }
+                                            }
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    RadioButton(keep == limit, onClick = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(if (limit == 0) stringResource(R.string.retention_all)
+                                        else stringResource(R.string.retention_count, limit))
+                                }
+                            }
+                        }
                         TextButton(onClick = {
                             menu = false
                             scope.launch {

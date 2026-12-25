@@ -185,4 +185,47 @@
     <string name="notifications">通知</string>
     <string name="alerts_hint">选择提醒</string>
     <string name="alert_generic">打开Sobrou查看详情。</string>
+    <string name="retention_title">每周备份保留数量</string>
+    <string name="retention_all">全部保留</string>
+    <string name="retention_count">保留最近 %1$d 份</string>
+    <string name="retention_hint">验证新备份后，Sobrou 会删除在此文件夹中自动创建的较早的每周备份。手动备份会保留。</string>
+    <string name="retention_error">未能完成清理。请检查文件夹。</string>
+    <string name="fin_main">主账户</string>
+    <string name="fin_highlight">首页重点显示</string>
+    <string name="fin_available">可用余额</string>
+    <string name="fin_negative">负余额</string>
+    <string name="fin_manage">账户与收入</string>
+    <string name="fin_net">截至今天的收支差额</string>
+    <string name="fin_income">收入</string>
+    <string name="fin_transfer">转账</string>
+    <string name="fin_account">账户</string>
+    <string name="fin_need">请先添加另一个账户再转账。</string>
+    <string name="fin_confirm">确认收款</string>
+    <string name="fin_fortnight">每两周</string>
+    <string name="fin_name">账户名称</string>
+    <string name="fin_source">收入来源（如工资）</string>
+    <string name="fin_initial">初始余额</string>
+    <string name="fin_amount">金额</string>
+    <string name="fin_from">转出账户</string>
+    <string name="fin_to">转入账户</string>
+    <string name="fin_auto">到期日自动记账</string>
+    <string-array name="account_options">
+        <item>钱包</item>
+        <item>活期账户</item>
+        <item>储蓄账户</item>
+        <item>数字账户</item>
+        <item>投资</item>
+        <item>其他</item>
+        <item>主账户</item>
+        <item>计入可用余额</item>
+        <item>已归档</item>
+        <item>不计入可用余额</item>
+        <item>归档前，请停止定期交易并确认待收款项。</item>
+        <item>绿色</item>
+        <item>蓝色</item>
+        <item>紫色</item>
+        <item>橙色</item>
+        <item>粉色</item>
+        <item>灰色</item>
+    </string-array>
 </resources>

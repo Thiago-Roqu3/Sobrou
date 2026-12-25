@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 internal val Context.settings by preferencesDataStore(name = "sobrou_settings")
@@ -14,6 +15,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class Palette { GREEN, BLUE, VIOLET, CLAY }
 
 enum class LimitView { BAR, CATEGORY, EXPENSE }
+
+internal data class DisplayPreferences(val currency: String, val hidden: Boolean, val locked: Boolean)
 
 class UserPreferences(
     context: Context,
@@ -53,6 +56,14 @@ class UserPreferences(
     private val hideKey = booleanPreferencesKey("hide_balance")
     val lockEnabled = store.data.map { it[lockKey] ?: false }
     val balanceHidden = store.data.map { it[hideKey] ?: false }
+
+    internal val display = store.data.map { prefs ->
+        DisplayPreferences(
+            prefs[currencyKey]?.takeIf(currencies::contains) ?: "BRL",
+            prefs[hideKey] ?: false,
+            prefs[lockKey] ?: false,
+        )
+    }.distinctUntilChanged()
 
     suspend fun setLock(enabled: Boolean) {
         store.edit { it[lockKey] = enabled }

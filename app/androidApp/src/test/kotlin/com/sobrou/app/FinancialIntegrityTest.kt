@@ -37,6 +37,26 @@ class FinancialIntegrityTest {
             }
         }
 
+    @Test fun accountsAndRecurringIncomeIntegrity() = isolated { dao, expenses ->
+        assertEquals(AccountEntity(id = MAIN_ACCOUNT_ID), dao.accounts().first().single())
+        val wallet = dao.insertAccount(AccountEntity("Carteira", initialCents = -100))
+        val id = expenses.add(999, 1, 20000, "Café", wallet)
+        assertEquals(wallet, expenses.duplicate(requireNotNull(dao.expenseById(id))).accountId)
+        val rule = dao.insertIncomeRule(IncomeRuleEntity(wallet, "Salário", 150000, 20000, IncomeFrequency.MONTHLY, true))
+        val salary = IncomeEntity(wallet, "Salário", 150000, 20000, true, rule, 20000)
+        dao.insertIncome(salary)
+        assertFailsWith<android.database.sqlite.SQLiteConstraintException> {
+            dao.insertIncome(salary.copy(dateEpochDay = 20001))
+        }
+        dao.insertIncome(salary.copy(dueDay = 20031, dateEpochDay = 20031))
+        assertFailsWith<IllegalArgumentException> { TransferEntity(wallet, wallet, 50, 20000) }
+        assertFailsWith<android.database.sqlite.SQLiteConstraintException> {
+            dao.insertTransfer(TransferEntity(wallet, 99999, 50, 20000))
+        }
+        dao.insertTransfer(TransferEntity(wallet, MAIN_ACCOUNT_ID, 50, 20000))
+        assertEquals(2, dao.ledger().size)
+    }
+
     @Test fun exactAmountsAcrossTenThousandCases() {
         val random = Random(1511)
         repeat(10000) {

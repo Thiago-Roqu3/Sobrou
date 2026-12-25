@@ -52,7 +52,7 @@ class EncryptedStorageTest {
             assertEquals(100L, upgraded.dao().expenseById(42)?.amountCents)
             assertEquals(9000L, upgraded.dao().budget("2028-01").first()?.limitCents)
             assertTrue(upgraded.dao().limits("2028-01").first().isEmpty())
-            assertEquals(3, upgraded.openHelper.writableDatabase.version)
+            assertEquals(5, upgraded.openHelper.writableDatabase.version)
         } finally {
             upgraded.close()
             context.deleteDatabase("$name.encrypted")
@@ -61,10 +61,10 @@ class EncryptedStorageTest {
 
     private val versionOneFixture = object : androidx.room.RoomDatabase.Callback() {
         override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            schemaThree(db)
             db.execSQL("DROP TABLE schedules")
             db.execSQL("DROP TABLE category_limits")
             db.execSQL("DROP TABLE currency_state")
-            db.execSQL("DROP TABLE room_master_table")
             db.version = 1
         }
     }
@@ -280,18 +280,18 @@ class EncryptedStorageTest {
                 Room
                     .databaseBuilder(context, SobrouDatabase::class.java, name)
                     .addCallback(SobrouDatabase.seedCategories)
-                    .addCallback(versionOneFixture)
                     .build()
             val old = legacy()
             try {
                 old.dao().saveBudget(MonthlyBudgetEntity("2028-02", 20000))
+                versionOneFixture.onOpen(old.openHelper.writableDatabase)
             } finally {
                 old.close()
             }
             assertThrows(IllegalStateException::class.java) { SobrouDatabase.open(context, name) }
             assertTrue(context.getDatabasePath(name).exists())
             assertTrue(context.getDatabasePath("$name.encrypted").exists())
-            val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name).addMigrations(SobrouDatabase.migration, SobrouDatabase.plansMigration).build()
+            val original = Room.databaseBuilder(context, SobrouDatabase::class.java, name).addMigrations(SobrouDatabase.migration, SobrouDatabase.plansMigration, AccountsMigration, PrimaryMigration).build()
             try {
                 assertEquals(
                     20000L,
@@ -317,7 +317,6 @@ class EncryptedStorageTest {
                 Room
                     .databaseBuilder(context, SobrouDatabase::class.java, name)
                     .addCallback(SobrouDatabase.seedCategories)
-                    .addCallback(versionOneFixture)
                     .build()
             val items =
                 (1L..500L).map { i ->
@@ -338,6 +337,7 @@ class EncryptedStorageTest {
             try {
                 original.withTransaction {
                     for (item in items) original.dao().insert(item)
+                    versionOneFixture.onOpen(original.openHelper.writableDatabase)
                 }
             } finally {
                 original.close()
@@ -364,12 +364,12 @@ class EncryptedStorageTest {
                 Room
                     .databaseBuilder(context, SobrouDatabase::class.java, name)
                     .addCallback(SobrouDatabase.seedCategories)
-                    .addCallback(versionOneFixture)
                     .build()
             val item = ExpenseEntity(2500, 1, 100, secret, id = 9)
             try {
                 old.dao().saveBudget(MonthlyBudgetEntity("2026-12", 50000))
                 old.dao().insert(item)
+                versionOneFixture.onOpen(old.openHelper.writableDatabase)
             } finally {
                 old.close()
             }

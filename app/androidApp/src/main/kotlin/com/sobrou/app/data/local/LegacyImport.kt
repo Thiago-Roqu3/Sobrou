@@ -36,6 +36,8 @@ internal class LegacyImport(
         }
 
     override fun onCreate(db: SupportSQLiteDatabase) {
+        seedAccount(db)
+        db.execSQL("UPDATE accounts SET primarySlot = 1 WHERE id = 1")
         readLegacy { old ->
             for (table in tables) {
                 old.rawQuery("SELECT * FROM $table", null).use { cursor ->
@@ -55,7 +57,10 @@ internal class LegacyImport(
                 val order = if (table == "monthly_budgets") "yearMonth" else "id"
                 val query = "SELECT * FROM $table ORDER BY $order"
                 old.rawQuery(query, null).use { source ->
-                    db.query(query).use { destination ->
+                    val projection = if (table == "expenses") {
+                        "amountCents, categoryId, dateEpochDay, note, createdAt, id"
+                    } else "*"
+                    db.query("SELECT $projection FROM $table ORDER BY $order").use { destination ->
                         check(source.columnNames.contentEquals(destination.columnNames))
                         while (source.moveToNext()) {
                             check(destination.moveToNext() && source.row() == destination.row())

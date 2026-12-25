@@ -90,6 +90,13 @@ internal object Exchange {
             dao.plans().first().forEach { check(dao.updatePlan(it.copy(cents = quote.convert(it.cents))) == 1) }
             dao.allLimits().forEach { dao.saveLimit(it.copy(cents = quote.convert(it.cents))) }
             dao.allBudgets().forEach { dao.saveBudget(it.copy(limitCents = quote.convert(it.limitCents))) }
+            dao.accounts().first().forEach {
+                val balance = if (it.initialCents < 0) -quote.convert(Math.negateExact(it.initialCents)) else quote.convert(it.initialCents)
+                check(dao.updateAccount(it.copy(initialCents = balance)) == 1)
+            }
+            dao.rules().forEach { check(dao.updateRule(it.copy(amountCents = quote.convert(it.amountCents))) == 1) }
+            dao.incomes().forEach { check(dao.updateIncome(it.copy(amountCents = quote.convert(it.amountCents))) == 1) }
+            dao.transfers().forEach { check(dao.updateTransfer(it.copy(amountCents = quote.convert(it.amountCents))) == 1) }
             dao.saveCurrency(CurrencyState(quote.to))
         }
     }

@@ -97,9 +97,10 @@ class MainActivity : FragmentActivity() {
         failed = false
         lifecycleScope.launch {
             try {
-                currency = app.preferences.currency.first()
-                hidden = app.preferences.balanceHidden.first()
-                lockEnabled = app.preferences.lockEnabled.first()
+                val display = app.preferences.display.first()
+                currency = display.currency
+                hidden = display.hidden
+                lockEnabled = display.locked
                 requestUnlock()
             } catch (e: CancellationException) {
                 throw e
@@ -139,6 +140,7 @@ class MainActivity : FragmentActivity() {
                             prompt.confirm {
                                 applyPreference {
                                     app.preferences.setLock(value)
+                                    if (value) com.sobrou.app.notifications.clearReminders(app)
                                     unlocked = value
                                     lockEnabled = value
                                     com.sobrou.app.widget.refresh(app)
@@ -148,6 +150,7 @@ class MainActivity : FragmentActivity() {
                     ) { value ->
                         applyPreference {
                             app.preferences.setBalanceHidden(value)
+                            if (value) com.sobrou.app.notifications.clearReminders(app)
                             hidden = value
                             com.sobrou.app.widget.refresh(app)
                         }

@@ -22,6 +22,7 @@ class ExpenseEditorViewModel(
     private val state = MutableStateFlow(SaveState.Idle)
     val result = state.asStateFlow()
 
+    var accountId by mutableLongStateOf(1L)
     var visible by mutableStateOf(value = false)
         private set
     var original by mutableStateOf<ExpenseEntity?>(null)
@@ -40,6 +41,7 @@ class ExpenseEditorViewModel(
 
     fun open(expense: ExpenseEntity? = null) {
         if (visible) return
+        accountId = expense?.accountId ?: 0L
         original = expense
         state.value = SaveState.Idle
         visible = true
@@ -49,12 +51,16 @@ class ExpenseEditorViewModel(
         if (state.value != SaveState.Saving) visible = false
     }
 
+    private suspend fun selectedAccount() = accountId.takeIf { it > 0 }
+        ?: getApplication<SobrouApplication>().database.dao().primaryAccount()
+
     fun schedule(cents: Long, category: Long, day: Long, note: String, mode: Int, count: Int, end: Long?) {
         if (original != null) return
         val plans = com.sobrou.app.data.repository.Plans(getApplication<SobrouApplication>().database)
         submit(null, pending = mode != 5) {
-            if (mode == 5) plans.installments(cents, count, category, day, note)
-            else plans.change(null, com.sobrou.app.data.local.Schedule(cents, category, day, mode, note.trim().ifEmpty { null }, end))
+            val accountId = selectedAccount()
+            if (mode == 5) plans.installments(cents, count, category, day, note, accountId)
+            else plans.change(null, com.sobrou.app.data.local.Schedule(cents, category, day, mode, note.trim().ifEmpty { null }, end, accountId = accountId))
         }
     }
 
@@ -67,10 +73,11 @@ class ExpenseEditorViewModel(
         if (cents <= 0) return
         val item = original
         submit(null) {
+            val accountId = selectedAccount()
             if (item == null) {
-                repository.add(cents, category, day, note)
+                repository.add(cents, category, day, note, accountId)
             } else {
-                repository.edit(item, cents, category, day, note)
+                repository.edit(item, cents, category, day, note, accountId)
             }
         }
     }

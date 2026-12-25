@@ -80,55 +80,59 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
             editor.finishNotice(notice, response == SnackbarResult.ActionPerformed)
         }
     }
-    Scaffold(
-        snackbarHost = { if (editor.notice?.pending != true) SnackbarHost(messages) },
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            Column {
-                if (editor.notice?.pending == true) SnackbarHost(messages)
-                SobrouBottomBar(current, { current = it }) { editor.open() }
-            }
-        },
-    ) { padding ->
-        Crossfade(
-            targetState = current,
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            animationSpec = tween(250),
-            label = "Troca de aba",
-        ) { page ->
-            when (page) {
-                Destination.Home -> {
-                    fun openHistory(selected: Long?) {
-                        filters.reset()
-                        month = null
-                        category = selected
-                        current = Destination.Expenses
-                    }
-                    CompositionLocalProvider(com.sobrou.app.ui.LocalDuplicate provides editor::duplicate) {
-                        HomeRoute(edit = editor::open, openCategory = ::openHistory) { openHistory(null) }
-                    }
+    val finance: com.sobrou.app.ui.finance.FinanceViewModel = viewModel()
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) { finance.refresh() }
+    CompositionLocalProvider(com.sobrou.app.ui.finance.LocalFinance provides finance) {
+        Scaffold(
+            snackbarHost = { if (editor.notice?.pending != true) SnackbarHost(messages) },
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                Column {
+                    if (editor.notice?.pending == true) SnackbarHost(messages)
+                    SobrouBottomBar(current, { current = it }) { editor.open() }
                 }
-                Destination.Summary -> {
-                    SummaryRoute(summaryMonth?.let { YearMonth.parse(it) } ?: activeMonth) { selected ->
-                        summaryMonth = selected.takeUnless { it == activeMonth }?.toString()
+            },
+        ) { padding ->
+            Crossfade(
+                targetState = current,
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+                animationSpec = tween(250),
+                label = "Troca de aba",
+            ) { page ->
+                when (page) {
+                    Destination.Home -> {
+                        fun openHistory(selected: Long?) {
+                            filters.reset()
+                            month = null
+                            category = selected
+                            current = Destination.Expenses
+                        }
+                        CompositionLocalProvider(com.sobrou.app.ui.LocalDuplicate provides editor::duplicate) {
+                            HomeRoute(edit = editor::open, openCategory = ::openHistory) { openHistory(null) }
+                        }
                     }
+                    Destination.Summary -> {
+                        SummaryRoute(summaryMonth?.let { YearMonth.parse(it) } ?: activeMonth) { selected ->
+                            summaryMonth = selected.takeUnless { it == activeMonth }?.toString()
+                        }
+                    }
+                    Destination.Expenses -> {
+                        ExpensesRoute(
+                            month?.let { YearMonth.parse(it) } ?: activeMonth,
+                            category,
+                            { month = it.takeUnless { selected -> selected == activeMonth }?.toString() },
+                            { category = it },
+                            editor::open,
+                            filters,
+                            history,
+                            editor::duplicate,
+                        )
+                    }
+                    Destination.Settings -> SettingsRoute(activeMonth)
                 }
-                Destination.Expenses -> {
-                    ExpensesRoute(
-                        month?.let { YearMonth.parse(it) } ?: activeMonth,
-                        category,
-                        { month = it.takeUnless { selected -> selected == activeMonth }?.toString() },
-                        { category = it },
-                        editor::open,
-                        filters,
-                        history,
-                        editor::duplicate,
-                    )
-                }
-                Destination.Settings -> SettingsRoute(activeMonth)
             }
         }
-    }
 
-    if (editor.visible) ExpenseEditorSheet(editor)
+        if (editor.visible) ExpenseEditorSheet(editor)
+    }
 }

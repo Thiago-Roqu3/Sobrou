@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -41,7 +42,7 @@ internal fun MonthSelector(month: YearMonth, select: (YearMonth) -> Unit) {
         }
         Text(
             monthLabel(month),
-            Modifier.weight(1f),
+            Modifier.weight(1f).semantics { heading(); liveRegion = LiveRegionMode.Polite },
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
         )

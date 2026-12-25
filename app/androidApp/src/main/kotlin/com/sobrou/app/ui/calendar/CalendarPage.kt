@@ -1,6 +1,15 @@
 package com.sobrou.app.ui.calendar
 
 import android.app.DatePickerDialog
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.style.TextAlign
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
@@ -72,15 +81,20 @@ internal fun CalendarPage(month: YearMonth, change: (YearMonth) -> Unit, edit: (
         dao.expenses(month.atDay(1).toEpochDay(), month.plusMonths(1).atDay(1).toEpochDay())
     }.collectAsStateWithLifecycle(emptyList())
     val locale = displayLocale()
-    val first = WeekFields.of(locale).firstDayOfWeek
-    val offset = (month.atDay(1).dayOfWeek.value - first.value + 7) % 7
     var selected by remember(month) { mutableStateOf<Long?>(null) }
     var editing by remember { mutableStateOf<Schedule?>(null) }
     val today = LocalDate.now()
-    val due = remember(month, rules) { rules.flatMap { rule -> rule.days(month).map { it to rule } } }
-    val dates = rows.groupBy { it.dateEpochDay }
-    val planned = due.fold(java.math.BigInteger.ZERO) { sum, pair -> sum + pair.second.cents.toBigInteger() }
-    val actual = rows.fold(java.math.BigInteger.ZERO) { sum, row -> sum + row.amountCents.toBigInteger() }
+    val due = remember(month, rules) {
+        rules.flatMap { rule -> rule.days(month).map { it to rule } }
+            .groupBy({ it.first }, { it.second })
+    }
+    val dates = remember(rows) { rows.groupBy { it.dateEpochDay } }
+    val planned = remember(due) { due.values.sumOf { day -> day.sumOf { it.cents.toBigInteger() } } }
+    val actual = remember(rows) { rows.sumOf { it.amountCents.toBigInteger() } }
+    val days = remember(dates, due, selected) {
+        (dates.keys + due.keys).filter { selected == null || it == selected }.sorted()
+    }
+    val visibleRules = selected?.let { due[it].orEmpty() } ?: rules
     fun submit(action: suspend () -> Unit) {
         scope.launch {
             try { action() } catch (e: CancellationException) { throw e }
@@ -93,28 +107,14 @@ internal fun CalendarPage(month: YearMonth, change: (YearMonth) -> Unit, edit: (
             MonthSelector(month, change)
             Text(stringResource(R.string.posted) + " · " + money(actual, locale, LocalCurrency.current))
             Text(stringResource(R.string.pending) + " · " + money(planned, locale, LocalCurrency.current))
-            Row { repeat(7) { Text(first.plus(it.toLong()).getDisplayName(TextStyle.NARROW_STANDALONE, locale), Modifier.weight(1f)) } }
-            repeat((month.lengthOfMonth() + offset + 6) / 7) { week ->
-                Row {
-                    repeat(7) { col ->
-                        val number = week * 7 + col - offset + 1
-                        if (number !in 1..month.lengthOfMonth()) Spacer(Modifier.weight(1f))
-                        else {
-                            val day = month.atDay(number).toEpochDay()
-                            val mark = if (due.any { it.first == day }) " ◷" else if (day in dates) " •" else ""
-                            TextButton(onClick = { selected = if (selected == day) null else day },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp), contentPadding = PaddingValues(0.dp)) {
-                                Text(if (selected == day) "[$number]" else "$number$mark")
-                            }
-                        }
-                    }
-                }
+            CalendarGrid(month, dates.keys, due.keys, selected) { day ->
+                selected = if (selected == day) null else day
             }
             Text("• " + stringResource(R.string.posted) + "    ◷ " + stringResource(R.string.pending))
             Text(stringResource(R.string.recurring), style = MaterialTheme.typography.titleLarge)
             if (rules.isEmpty()) Text(stringResource(R.string.pending_hint))
         }
-        items(rules.filter { selected == null || it.days(month).contains(selected ?: 0L) }, key = { "plan-${it.id}" }) { plan ->
+        items(visibleRules, key = { "plan-${it.id}" }) { plan ->
             SobrouCard {
                 CategoryLabel(plan.category, categoryName(plan.category))
                 Text(format(plan.cents) + " · " + stringResource(modes[plan.frequency]))
@@ -132,10 +132,10 @@ internal fun CalendarPage(month: YearMonth, change: (YearMonth) -> Unit, edit: (
                 }
             }
         }
-        items((dates.keys + due.map { it.first }).sorted().filter { selected == null || it == selected }) { day ->
+        items(days, key = { it }) { day ->
             SobrouCard {
                 Text(dateLabel(day), style = MaterialTheme.typography.titleMedium)
-                due.filter { it.first == day }.forEach { (_, rule) ->
+                due[day].orEmpty().forEach { rule ->
                     Text("◷ " + categoryName(rule.category) + " · " + format(rule.cents))
                 }
                 dates[day].orEmpty().forEach { row ->
@@ -171,5 +171,80 @@ internal fun CalendarPage(month: YearMonth, change: (YearMonth) -> Unit, edit: (
             },
             dismissButton = { TextButton(onClick = { editing = null }) { Text(stringResource(android.R.string.cancel)) } },
         )
+    }
+}
+
+@Composable
+internal fun CalendarGrid(
+    month: YearMonth,
+    posted: Set<Long>,
+    pending: Set<Long>,
+    selection: Long?,
+    choose: (Long) -> Unit,
+) {
+    val locale = displayLocale()
+    val first = WeekFields.of(locale).firstDayOfWeek
+    val offset = (month.atDay(1).dayOfWeek.value - first.value + 7) % 7
+    val formatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
+    val postedLabel = stringResource(R.string.posted)
+    val pendingLabel = stringResource(R.string.pending)
+    val colors = MaterialTheme.colorScheme
+    val scroll = androidx.compose.runtime.key(month) { rememberScrollState() }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cell = maxOf(48.dp, 28.dp * LocalDensity.current.fontScale)
+        val width = maxOf(maxWidth, cell * 7)
+        Column(Modifier.horizontalScroll(scroll).width(width)) {
+            Row {
+                repeat(7) {
+                    Text(
+                        first.plus(it.toLong()).getDisplayName(TextStyle.NARROW_STANDALONE, locale),
+                        Modifier.weight(1f).clearAndSetSemantics { },
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            repeat((month.lengthOfMonth() + offset + 6) / 7) { week ->
+                Row(Modifier.height(IntrinsicSize.Min)) {
+                    repeat(7) { col ->
+                        val number = week * 7 + col - offset + 1
+                        if (number !in 1..month.lengthOfMonth()) {
+                            Spacer(Modifier.weight(1f))
+                        } else {
+                            val date = month.atDay(number)
+                            val day = date.toEpochDay()
+                            val active = selection == day
+                            val label = buildList {
+                                add(formatter.format(date))
+                                if (day in posted) add(postedLabel)
+                                if (day in pending) add(pendingLabel)
+                            }.joinToString(", ")
+                            val background by animateColorAsState(
+                                if (active) colors.primaryContainer else colors.surface,
+                                tween(220), label = "calendarDay",
+                            )
+                            Column(
+                                Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
+                                    .background(background, MaterialTheme.shapes.medium)
+                                    .toggleable(active, role = Role.Button) { choose(day) }
+                                    .semantics { contentDescription = label },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    if (active) "[$number]" else number.toString(),
+                                    Modifier.clearAndSetSemantics { },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (active) colors.onPrimaryContainer else colors.onSurface,
+                                )
+                                if (day in posted || day in pending) {
+                                    val marks = (if (day in posted) "•" else "") + (if (day in pending) "◷" else "")
+                                    Text(marks, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

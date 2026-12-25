@@ -1,3 +1,17 @@
+# Sobrou 0.1.1-beta
+
+## Contas, receitas e transferências
+
+- Em **Início → Contas e receitas**, crie carteiras e contas com saldo inicial, ícone e cor. Escolha a principal e quais entram no saldo disponível.
+- Registre salários e outras receitas. Escolha o recebimento automático ou confirme cada entrada. As transferências entre contas preservam o total quando ambas entram no saldo.
+- Em **Ajustes → Destaque no início**, escolha entre saldo disponível e limite restante. O widget acompanha a escolha.
+- Em **Resumo**, compare entradas e despesas do mês até hoje. O calendário agora mostra os dois marcadores quando há gastos lançados e pendentes no mesmo dia.
+- Escolha manter todos os backups semanais ou apenas os últimos 4, 8 ou 12. A limpeza preserva os backups manuais.
+
+## Como atualizar
+
+Baixe **Sobrou-0.1.1-beta.apk** e instale sobre a versão anterior. Seus gastos existentes ficam vinculados à conta principal, com saldo inicial zero. Ajuste esse saldo para representar o dinheiro que você tinha antes dos lançamentos. O arquivo **.sha512** permite conferir o download.
+
 # Sobrou 0.1.0-beta
 
 [Baixar para Android](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.0-beta/Sobrou-0.1.0-beta.apk) · [SHA-512](https://github.com/Thiago-Roqu3/Sobrou/releases/download/v0.1.0-beta/Sobrou-0.1.0-beta.apk.sha512)

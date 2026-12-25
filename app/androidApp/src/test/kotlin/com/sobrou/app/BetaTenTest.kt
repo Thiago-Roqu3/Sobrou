@@ -127,7 +127,8 @@ class BetaTenTest {
         val item = requireNotNull(shadowOf(manager).getNotification(id))
         assertEquals(Notification.VISIBILITY_SECRET, item.visibility)
         assertEquals(app.getString(R.string.alert_generic), item.extras.getString(Notification.EXTRA_TEXT))
-        manager.cancel(id)
+        clearReminders(app)
+        assertNull(shadowOf(manager).getNotification(id))
         runAlerts()
         assertNull(shadowOf(manager).getNotification(id))
     }
@@ -137,6 +138,41 @@ class BetaTenTest {
         assertNull(threshold(1, 0))
         assertEquals(Alert.Near, threshold(80, 100))
         assertEquals(Alert.Over, threshold(Long.MAX_VALUE, Long.MAX_VALUE - 1))
+    }
+
+    @Test fun widgetCountsOnlyDaysInLeapFebruary() = runBlocking {
+        val month = YearMonth.of(2028, 2)
+        val start = month.atDay(1).toEpochDay()
+        val end = month.atEndOfMonth().toEpochDay() + 1
+        val totals = dao.widgetTotals(month.toString(), start, end)
+        assertNull(totals.first())
+        dao.saveBudget(MonthlyBudgetEntity(month.toString(), 1000))
+        assertEquals(0L, totals.first()!!.spent)
+        for (day in listOf(start - 1, start, end - 1, end)) {
+            dao.insert(ExpenseEntity(125, 1, day))
+        }
+        assertEquals(250L, totals.first()!!.spent)
+        assertEquals(1000L, totals.first()!!.budget)
+    }
+
+    @Test fun widgetFollowsRestoredHighlightAndHidesAccounts() = runBlocking {
+        val key = androidx.datastore.preferences.core.booleanPreferencesKey("highlight_accounts")
+        app.preferences.setBalanceHidden(false)
+        app.preferences.setLock(false)
+        val repo = FinanceRepository(app.database)
+        repo.account("Carteira", 12345)
+        app.settings.edit { it[key] = true }
+        val backup = Archive.snapshot(app)
+        app.settings.edit { it[key] = false }
+        Archive.restore(app, backup)
+        val shown = requireNotNull(widgetSnapshot(app))
+        assertTrue(shown.available)
+        assertEquals("12345", shown.balance.filter { it.isDigit() })
+        app.preferences.setBalanceHidden(true)
+        assertNull(widgetSnapshot(app))
+        app.preferences.setBalanceHidden(false)
+        app.preferences.setLock(true)
+        assertNull(widgetSnapshot(app))
     }
 
     @Test fun privateWidget() = runBlocking {

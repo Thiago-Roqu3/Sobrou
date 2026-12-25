@@ -195,4 +195,47 @@
     <string name="notifications">Notificações</string>
     <string name="alerts_hint">Escolha os lembretes</string>
     <string name="alert_generic">Abra o Sobrou para conferir.</string>
+    <string name="retention_title">Backups semanais a manter</string>
+    <string name="retention_all">Manter todos</string>
+    <string name="retention_count">Manter os últimos %1$d</string>
+    <string name="retention_hint">Após verificar um novo backup, o Sobrou apaga as cópias semanais mais antigas que criou nesta pasta. Os backups manuais são preservados.</string>
+    <string name="retention_error">Não foi possível concluir a limpeza. Confira a pasta.</string>
+    <string name="fin_main">Conta principal</string>
+    <string name="fin_highlight">Destaque no início</string>
+    <string name="fin_available">Saldo disponível</string>
+    <string name="fin_negative">Saldo negativo</string>
+    <string name="fin_manage">Contas e receitas</string>
+    <string name="fin_net">Resultado até hoje</string>
+    <string name="fin_income">Receita</string>
+    <string name="fin_transfer">Transferência</string>
+    <string name="fin_account">Conta</string>
+    <string name="fin_need">Adicione outra conta para transferir.</string>
+    <string name="fin_confirm">Confirmar recebimento</string>
+    <string name="fin_fortnight">A cada 14 dias</string>
+    <string name="fin_name">Nome da conta</string>
+    <string name="fin_source">Origem (ex.: salário)</string>
+    <string name="fin_initial">Saldo inicial</string>
+    <string name="fin_amount">Valor</string>
+    <string name="fin_from">De</string>
+    <string name="fin_to">Para</string>
+    <string name="fin_auto">Registrar automaticamente na data</string>
+    <string-array name="account_options">
+        <item>Carteira</item>
+        <item>Conta corrente</item>
+        <item>Poupança</item>
+        <item>Conta digital</item>
+        <item>Investimentos</item>
+        <item>Outra</item>
+        <item>Principal</item>
+        <item>Incluir no saldo disponível</item>
+        <item>Arquivada</item>
+        <item>Fora do saldo disponível</item>
+        <item>Para arquivar, encerre as recorrências e confirme os recebimentos pendentes.</item>
+        <item>Verde</item>
+        <item>Azul</item>
+        <item>Roxo</item>
+        <item>Laranja</item>
+        <item>Rosa</item>
+        <item>Cinza</item>
+    </string-array>
 </resources>

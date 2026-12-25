@@ -85,6 +85,8 @@ internal fun ExpensesScreen(
     val period = monthLabel(month)
     val today = LocalDate.now().toEpochDay()
     val filtered = category != null || filters.query.isNotEmpty() || filters.period != Period.Month
+    val favorites = com.sobrou.app.ui.LocalFavorites.current
+    val favoriteIds = remember(favorites) { favorites.mapTo(hashSetOf()) { it.id } }
     val selected = history.categories.indexOfFirst { it.id == category } + 1
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -165,7 +167,7 @@ internal fun ExpensesScreen(
                         }
                     }
                     val toggle = com.sobrou.app.ui.LocalToggle.current
-                    val selectedFavorite = com.sobrou.app.ui.LocalFavorites.current.any { it.id == entry.id }
+                    val selectedFavorite = entry.id in favoriteIds
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         IconButton(onClick = { toggle(entry.id) }) {
                             val label = stringResource(if (selectedFavorite) R.string.fav_remove else R.string.fav_add)

@@ -38,6 +38,88 @@ class HistoryJourneyTest {
         compose.waitUntil(timeout) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test fun createPersonalizedPrimaryAccount() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val marker = "Wallet-" + System.nanoTime()
+        val backup = runBlocking {
+            app.preferences.setLock(false)
+            app.preferences.setBalanceHidden(false)
+            BudgetRepository(dao, app.preferences).save(YearMonth.now(), 10000)
+            com.sobrou.app.data.backup.Archive.snapshot(app)
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                val manage = hasText(label(R.string.fin_manage)) and hasClickAction()
+                awaitNode(manage)
+                compose.onNode(manage).performScrollTo().performClick()
+                val add = hasText("+ " + label(R.string.fin_account))
+                awaitNode(add)
+                compose.onNode(add).performClick()
+                val name = hasSetTextAction() and hasText(label(R.string.fin_name))
+                awaitNode(name)
+                compose.onNode(name).performTextReplacement(marker)
+                compose.onNode(hasSetTextAction() and hasText(label(R.string.fin_initial))).performTextReplacement("8765")
+                val labels = context.resources.getStringArray(R.array.account_options)
+                for (i in listOf(2, 13, 6)) {
+                    compose.onNode(hasText(labels[i]) and hasClickAction()).performScrollTo().performClick()
+                }
+                compose.onNodeWithText(label(R.string.save_changes)).performClick()
+                compose.waitUntil(12000) { runBlocking { dao.accounts().first().any { it.name == marker } } }
+                val saved = runBlocking { dao.accounts().first().single { it.name == marker } }
+                assertEquals(8765L, saved.initialCents)
+                assertEquals("purple", saved.colorKey)
+                assertEquals("savings", saved.kind)
+                assertEquals(saved.id, runBlocking { dao.primaryAccount() })
+            }
+        } finally {
+            runBlocking { com.sobrou.app.data.backup.Archive.restore(app, backup) }
+        }
+    }
+
+    @Test fun addSalaryAndOpenCashFlow() {
+        assumeTrue(context.packageName.endsWith(".isolatedtests"))
+        val app = context.applicationContext as SobrouApplication
+        val dao = app.database.dao()
+        val marker = "Salary-" + System.nanoTime()
+        val backup = runBlocking {
+            app.preferences.setLock(false)
+            app.preferences.setBalanceHidden(false)
+            BudgetRepository(dao, app.preferences).save(YearMonth.now(), 10000)
+            com.sobrou.app.data.backup.Archive.snapshot(app)
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                val manage = hasText(label(R.string.fin_manage)) and hasClickAction()
+                awaitNode(manage)
+                compose.onNode(manage).performScrollTo().performClick()
+                val add = hasText("+ " + label(R.string.fin_income))
+                awaitNode(add)
+                compose.onNode(add).performClick()
+                val source = hasSetTextAction() and hasText(label(R.string.fin_source))
+                awaitNode(source)
+                compose.onNode(source).performTextReplacement(marker)
+                compose.onNode(hasSetTextAction() and hasText(label(R.string.fin_amount))).performTextReplacement("12345")
+                compose.onNodeWithText(label(R.string.monthly)).performScrollTo().performClick()
+                compose.onNodeWithText(label(R.string.save_changes)).performClick()
+                compose.waitUntil(12000) { runBlocking { dao.incomes().any { it.title == marker } } }
+                assertEquals(12345L, runBlocking { dao.incomes().single { it.title == marker }.amountCents })
+                val ok = hasText(label(android.R.string.ok))
+                awaitNode(ok)
+                compose.onNode(ok).performClick()
+                val tab = (hasText(label(R.string.summary)) or hasContentDescription(label(R.string.summary))) and hasClickAction()
+                awaitNode(tab)
+                compose.onNode(tab).performClick()
+                val chart = hasText(label(R.string.fin_net), substring = true)
+                awaitNode(chart)
+                compose.onNode(chart).performScrollTo().assertIsDisplayed()
+            }
+        } finally {
+            runBlocking { com.sobrou.app.data.backup.Archive.restore(app, backup) }
+        }
+    }
+
     @Test fun calendarConfirmsOnceAndKeepsNextMonthPending() {
         assumeTrue(context.packageName.endsWith(".isolatedtests"))
         val app = context.applicationContext as SobrouApplication

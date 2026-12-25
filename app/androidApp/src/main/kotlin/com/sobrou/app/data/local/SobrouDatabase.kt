@@ -8,8 +8,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
-    entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class, CategoryLimit::class, CurrencyState::class, Schedule::class],
-    version = 3,
+    entities = [CategoryEntity::class, ExpenseEntity::class, MonthlyBudgetEntity::class, CategoryLimit::class, CurrencyState::class, Schedule::class,
+        AccountEntity::class, IncomeRuleEntity::class, IncomeEntity::class, TransferEntity::class],
+    version = 5,
     exportSchema = true,
 )
 abstract class SobrouDatabase : RoomDatabase() {
@@ -45,7 +46,7 @@ abstract class SobrouDatabase : RoomDatabase() {
             fun build() =
                 Room
                     .databaseBuilder(context.applicationContext, SobrouDatabase::class.java, target)
-                    .addMigrations(migration, plansMigration)
+                    .addMigrations(migration, plansMigration, AccountsMigration, PrimaryMigration)
                     .openHelperFactory(SupportOpenHelperFactory(DatabaseKey.readOrCreate(context, target)))
                     .addCallback(legacy ?: seedCategories)
                     .build()
@@ -75,6 +76,8 @@ abstract class SobrouDatabase : RoomDatabase() {
         val seedCategories =
             object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
+                    seedAccount(db)
+                    db.execSQL("UPDATE accounts SET primarySlot = 1 WHERE id = 1")
                     db.execSQL(
                         """
                     INSERT INTO categories (id, name, iconKey, colorKey, sortOrder) VALUES

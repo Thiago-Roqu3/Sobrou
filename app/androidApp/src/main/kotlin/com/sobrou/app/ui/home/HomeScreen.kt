@@ -70,6 +70,7 @@ internal fun HomeScreen(
             Text(stringResource(R.string.app_name), Modifier.padding(end = 12.dp), style = type.titleLarge)
             Text(period, color = colors.onSurfaceVariant, style = type.bodyMedium)
         }
+        com.sobrou.app.ui.finance.AccountCard(true)
         SobrouCard {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.remaining), Modifier.padding(vertical = 12.dp), color = colors.onSurfaceVariant)
@@ -126,6 +127,7 @@ internal fun HomeScreen(
             ChartLegend(data.chart, openCategory, edit)
         }
         com.sobrou.app.ui.FavoriteRow()
+        com.sobrou.app.ui.finance.AccountCard(false)
         if (data.recent.isEmpty()) {
             SobrouCard {
                 Text(stringResource(R.string.empty_month), style = type.titleMedium)

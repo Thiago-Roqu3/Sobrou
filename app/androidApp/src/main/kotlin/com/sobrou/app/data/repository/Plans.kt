@@ -14,14 +14,14 @@ internal class Plans(private val db: SobrouDatabase) {
     private val dao = db.dao()
     private val expenses = ExpenseRepository(db)
 
-    suspend fun installments(total: Long, count: Int, category: Long, day: Long, note: String) =
+    suspend fun installments(total: Long, count: Int, category: Long, day: Long, note: String, accountId: Long = MAIN_ACCOUNT_ID) =
         db.withTransaction {
             val start = LocalDate.ofEpochDay(day)
             parts(total, count).forEachIndexed { index, value ->
                 val date = start.plusMonths(index.toLong())
                 require(date.year in 1..9999)
                 val label = "[${index + 1}/$count] " + note.trim()
-                expenses.add(value, category, date.toEpochDay(), label.trim())
+                expenses.add(value, category, date.toEpochDay(), label.trim(), accountId)
             }
         }
 
@@ -31,6 +31,7 @@ internal class Plans(private val db: SobrouDatabase) {
             if (next == null) {
                 check(dao.cancel(requireNotNull(original)) == 1)
             } else {
+                if (!next.paused) check(dao.activeAccount(next.accountId))
                 require(next.note.orEmpty().length <= 500 && next.date().year in 1..9999)
                 require(next.untilDay == null || next.date().toEpochDay() <= next.untilDay)
                 if (original == null) dao.schedule(next) else check(dao.updatePlan(next) == 1)
@@ -43,7 +44,7 @@ internal class Plans(private val db: SobrouDatabase) {
             check(dao.plan(plan.id) == plan && !plan.paused && !plan.date().isAfter(today))
             val day = plan.date().toEpochDay()
             check(plan.untilDay == null || day <= plan.untilDay)
-            expenses.add(plan.cents, plan.category, day, plan.note.orEmpty())
+            expenses.add(plan.cents, plan.category, day, plan.note.orEmpty(), plan.accountId)
             val next = plan.copy(occurrence = Math.addExact(plan.occurrence, 1))
             if (next.date().year > 9999 || (plan.untilDay != null && next.date().toEpochDay() > plan.untilDay)) {
                 check(dao.cancel(plan) == 1)

@@ -185,4 +185,47 @@
     <string name="notifications">通知</string>
     <string name="alerts_hint">リマインダーを選択</string>
     <string name="alert_generic">Sobrouを開いてご確認ください。</string>
+    <string name="retention_title">毎週のバックアップの保存数</string>
+    <string name="retention_all">すべて残す</string>
+    <string name="retention_count">最新の%1$d件を残す</string>
+    <string name="retention_hint">新しいバックアップの確認後、Sobrouがこのフォルダに毎週作成したバックアップを古い順に削除します。手動のバックアップは残ります。</string>
+    <string name="retention_error">削除が完了しませんでした。フォルダを確認してください。</string>
+    <string name="fin_main">メイン口座</string>
+    <string name="fin_highlight">ホームで優先表示</string>
+    <string name="fin_available">利用可能残高</string>
+    <string name="fin_negative">マイナス残高</string>
+    <string name="fin_manage">口座と収入</string>
+    <string name="fin_net">今日までの収支</string>
+    <string name="fin_income">収入</string>
+    <string name="fin_transfer">振替</string>
+    <string name="fin_account">口座</string>
+    <string name="fin_need">振替には別の口座を追加してください。</string>
+    <string name="fin_confirm">入金を確認</string>
+    <string name="fin_fortnight">2週間ごと</string>
+    <string name="fin_name">口座名</string>
+    <string name="fin_source">収入源（給与など）</string>
+    <string name="fin_initial">初期残高</string>
+    <string name="fin_amount">金額</string>
+    <string name="fin_from">振替元</string>
+    <string name="fin_to">振替先</string>
+    <string name="fin_auto">予定日に自動で記録</string>
+    <string-array name="account_options">
+        <item>財布</item>
+        <item>普通預金</item>
+        <item>貯蓄口座</item>
+        <item>デジタル口座</item>
+        <item>投資</item>
+        <item>その他</item>
+        <item>メイン口座</item>
+        <item>利用可能残高に含める</item>
+        <item>アーカイブ済み</item>
+        <item>利用可能残高に含めない</item>
+        <item>アーカイブする前に定期取引を停止し、未確認の入金を確認してください。</item>
+        <item>緑</item>
+        <item>青</item>
+        <item>紫</item>
+        <item>オレンジ</item>
+        <item>ピンク</item>
+        <item>グレー</item>
+    </string-array>
 </resources>

@@ -1,6 +1,6 @@
 # Privacidade no Sobrou
 
-Você pode registrar e consultar despesas sem criar uma conta. Seus gastos, notas e saldos ficam no aparelho.
+Você pode registrar e consultar despesas sem criar uma conta. Seus gastos, notas, contas, transferências, receitas e saldos ficam no aparelho.
 
 A busca de atualizações vem ativada. Para consultar as versões públicas do app, o Sobrou se conecta ao GitHub. Como em uma visita ao site, o GitHub recebe o endereço IP e informações técnicas da conexão. A consulta não inclui seus registros financeiros.
 
@@ -11,7 +11,7 @@ Ao escolher outra moeda, o app consulta a [AwesomeAPI](https://docs.awesomeapi.c
 
 ## Arquivos e lembretes
 
-O backup é opcional. Você escolhe o destino pelo seletor do Android. Se escolher uma pasta na nuvem, o provedor receberá os arquivos protegidos por senha. A cópia semanal precisa de acesso persistente à pasta e mantém a chave de backup protegida no aparelho. Para interromper as próximas cópias, use Ajustes → Dados e backup. As cópias anteriores permanecem na pasta.
+O backup é opcional. Você escolhe o destino pelo seletor do Android. Se escolher uma pasta na nuvem, o provedor receberá os arquivos protegidos por senha. A cópia semanal precisa de acesso persistente à pasta e mantém a chave de backup protegida no aparelho. Para interromper as próximas cópias, use Ajustes → Dados e backup. Desativar o agendamento mantém as cópias existentes. A limpeza opcional mantém as últimas 4, 8 ou 12 cópias semanais verificadas e preserva os backups manuais.
 
 O Sobrou não recupera senhas perdidas. CSV e PDF são arquivos sem criptografia e podem conter informações financeiras e notas. Escolha onde guardar e com quem compartilhar.
 

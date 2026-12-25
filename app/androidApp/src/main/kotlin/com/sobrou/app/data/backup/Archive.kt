@@ -16,6 +16,7 @@ import java.time.*
 import javax.crypto.*
 import javax.crypto.spec.*
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 
 internal object Archive {
     private const val LIMIT = 16 * 1024 * 1024
@@ -86,10 +87,38 @@ internal object Archive {
         val dao = db.dao()
         val favorites = app.preferences.favorites.first().toSet()
         val fallback = app.preferences.currency.first()
+        val highlight = app.settings.data.first()[booleanPreferencesKey("highlight_accounts")] ?: false
         return db.withTransaction {
             val bytes = ByteArrayOutputStream()
             with(DataOutputStream(bytes)) {
+                text("finance-v2")
+                writeBoolean(highlight)
                 text(dao.currency() ?: fallback)
+                val accounts = dao.accounts().first()
+                writeInt(accounts.size)
+                accounts.forEach {
+                    writeLong(it.id); text(it.name); text(it.kind); text(it.colorKey); text(it.iconKey)
+                    writeLong(it.initialCents); writeBoolean(it.included); writeBoolean(it.archived); writeBoolean(it.primarySlot == 1)
+                }
+                val rules = dao.rules()
+                writeInt(rules.size)
+                rules.forEach {
+                    writeLong(it.id); writeLong(it.accountId); text(it.title); writeLong(it.amountCents)
+                    writeLong(it.startDay); text(it.frequency.name); writeBoolean(it.automatic); writeBoolean(it.paused)
+                }
+                val incomes = dao.incomes()
+                writeInt(incomes.size)
+                incomes.forEach {
+                    writeLong(it.id); writeLong(it.accountId); text(it.title); writeLong(it.amountCents)
+                    writeLong(it.dateEpochDay); writeBoolean(it.received); writeLong(it.ruleId ?: 0)
+                    writeLong(it.dueDay ?: Long.MIN_VALUE)
+                }
+                val transfers = dao.transfers()
+                writeInt(transfers.size)
+                transfers.forEach {
+                    writeLong(it.id); writeLong(it.sourceId); writeLong(it.targetId)
+                    writeLong(it.amountCents); writeLong(it.dateEpochDay)
+                }
                 val categories = dao.categories().first()
                 writeInt(categories.size)
                 categories.forEach { writeLong(it.id); text(it.name); text(it.iconKey); text(it.colorKey); writeInt(it.sortOrder) }
@@ -104,13 +133,13 @@ internal object Archive {
                 plans.forEach {
                     writeLong(it.id); writeLong(it.cents); writeLong(it.category); writeLong(it.anchor)
                     writeInt(it.frequency); text(it.note); writeLong(it.untilDay ?: Long.MIN_VALUE)
-                    writeInt(it.occurrence); writeBoolean(it.paused)
+                    writeInt(it.occurrence); writeBoolean(it.paused); writeLong(it.accountId)
                 }
                 val rows = dao.ledger()
                 writeInt(rows.size)
                 rows.forEach {
                     writeLong(it.id); writeLong(it.amountCents); writeLong(it.categoryId); writeLong(it.dateEpochDay)
-                    text(it.note); writeLong(it.createdAt); writeBoolean(it.id in favorites)
+                    text(it.note); writeLong(it.createdAt); writeBoolean(it.id in favorites); writeLong(it.accountId)
                 }
             }
             bytes.toByteArray()
@@ -120,14 +149,49 @@ internal object Archive {
     suspend fun restore(app: SobrouApplication, bytes: ByteArray) {
         val input = DataInputStream(ByteArrayInputStream(bytes))
         val favorites = mutableSetOf<String>()
+        var restoredHighlight: Boolean? = null
         val db = app.database
         val dao = db.dao()
         with(input) {
             fun count() = readInt().also { require(it in 0..available() / 8) }
-            val currency = requireNotNull(text())
+            val first = requireNotNull(text())
+            val personalized = first == "finance-v2"
+            if (personalized) restoredHighlight = readBoolean()
+            val financial = personalized || first == "finance-v1"
+            val currency = if (financial) requireNotNull(text()) else first
+            fun account() = if (financial) readLong() else MAIN_ACCOUNT_ID
+            fun idValue() = readLong().also { require(it > 0) }
+            fun dayValue() = readLong().also { require(LocalDate.ofEpochDay(it).year in 1..9999) }
             require(currency in UserPreferences.currencies)
             db.withTransaction {
                 dao.clearPlans(); dao.clearExpenses(); dao.clearBudgets(); dao.clearLimits(); dao.clearCategories()
+                dao.clearTransfers(); dao.clearIncomes(); dao.clearRules(); dao.clearAccounts()
+                if (financial) {
+                    repeat(count()) {
+                        val id = idValue()
+                        dao.insertAccount(AccountEntity(text(), requireNotNull(text()), requireNotNull(text()),
+                            requireNotNull(text()), readLong(), readBoolean(), readBoolean(), id,
+                            if (if (personalized) readBoolean() else id == MAIN_ACCOUNT_ID) 1 else null))
+                    }
+                    val restored = dao.accounts().first()
+                    require(restored.any { it.id == MAIN_ACCOUNT_ID } && restored.count { it.primarySlot == 1 } == 1)
+                    require(restored.all { it.kind in accountKinds && it.colorKey in accountColors && it.iconKey in accountIcons })
+                    repeat(count()) {
+                        val id = idValue()
+                        dao.insertIncomeRule(IncomeRuleEntity(idValue(), requireNotNull(text()), readLong(),
+                            dayValue(), IncomeFrequency.valueOf(requireNotNull(text())), readBoolean(), readBoolean(), id))
+                    }
+                    repeat(count()) {
+                        val id = idValue()
+                        dao.insertIncome(IncomeEntity(idValue(), requireNotNull(text()), readLong(), dayValue(),
+                            readBoolean(), readLong().takeUnless { it == 0L }, readLong().takeUnless { it == Long.MIN_VALUE }
+                                ?.also { require(LocalDate.ofEpochDay(it).year in 1..9999) }, id))
+                    }
+                    repeat(count()) {
+                        val id = idValue()
+                        dao.insertTransfer(TransferEntity(idValue(), idValue(), readLong(), dayValue(), id))
+                    }
+                } else dao.insertAccount(AccountEntity(id = MAIN_ACCOUNT_ID))
                 dao.saveCurrency(CurrencyState(currency))
                 val ids = mutableSetOf<Long>()
                 repeat(count()) {
@@ -146,28 +210,36 @@ internal object Archive {
                 repeat(count()) {
                     val id = readLong()
                     val plan = Schedule(readLong(), readLong(), readLong(), readInt(), text(),
-                        readLong().takeUnless { it == Long.MIN_VALUE }, readInt(), readBoolean(), id)
+                        readLong().takeUnless { it == Long.MIN_VALUE }, readInt(), readBoolean(), id, account())
                     require(id > 0 && plan.category in ids && plan.date().year in 1..9999)
                     dao.schedule(plan)
                 }
                 val totals = mutableMapOf<YearMonth, Long>()
                 repeat(count()) {
                     val id = readLong()
-                    val row = ExpenseEntity(readLong(), readLong(), readLong(), text(), readLong(), id)
+                    val cents = readLong()
+                    val category = readLong()
+                    val date = readLong()
+                    val note = text()
+                    val created = readLong()
+                    val favorite = readBoolean()
+                    val row = ExpenseEntity(cents, category, date, note, created, id, account())
                     require(id > 0 && row.categoryId in ids)
                     val month = YearMonth.from(LocalDate.ofEpochDay(row.dateEpochDay))
                     totals[month] = Math.addExact(totals[month] ?: 0, row.amountCents)
                     dao.insert(row)
-                    if (readBoolean()) favorites.add(id.toString())
+                    if (favorite) favorites.add(id.toString())
                 }
                 check(available() == 0)
             }
         }
         app.settings.edit {
+            if (restoredHighlight != null) it[booleanPreferencesKey("highlight_accounts")] = restoredHighlight == true
             it[stringSetPreferencesKey("favorites")] = favorites
             it[stringPreferencesKey("currency")] = db.dao().currency()!!
             it[booleanPreferencesKey("setup_complete")] = true
         }
+        com.sobrou.app.widget.refresh(app)
     }
 
     fun read(app: SobrouApplication, uri: Uri): ByteArray {
@@ -185,49 +257,53 @@ internal object Archive {
         return data.toByteArray()
     }
 
-    suspend fun write(app: SobrouApplication, uri: Uri, material: ByteArray) {
+    suspend fun write(app: SobrouApplication, uri: Uri, material: ByteArray): String {
         require(uri.scheme == "content")
         val bytes = seal(snapshot(app), material)
         requireNotNull(app.contentResolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
         check(read(app, uri).contentEquals(bytes))
         app.settings.edit { it[last] = System.currentTimeMillis(); it[failed] = false }
+        return WeeklyRetention.digest(bytes)
     }
 
     private fun wrappingKey(app: SobrouApplication) =
         Base64.decode(DatabaseKey.readOrCreate(app, "backup-weekly"), Base64.NO_WRAP)
 
-    suspend fun configure(app: SobrouApplication, tree: Uri, material: ByteArray) {
+    suspend fun configure(app: SobrouApplication, tree: Uri, material: ByteArray) = WeeklyRetention.lock.withLock {
         val key = wrappingKey(app)
         val encrypted = try { encrypt(material, key, byteArrayOf()) } finally { key.fill(0) }
         app.settings.edit {
+            WeeklyRetention.reset(it)
             it[directory] = tree.toString()
             it[wrapped] = Base64.encodeToString(encrypted, Base64.NO_WRAP)
         }
     }
 
-    suspend fun disable(app: SobrouApplication) {
+    suspend fun disable(app: SobrouApplication) = WeeklyRetention.lock.withLock {
         val tree = app.settings.data.first()[directory]
-        app.settings.edit { it.remove(directory); it.remove(wrapped); it.remove(failed) }
+        app.settings.edit { WeeklyRetention.reset(it); it.remove(directory); it.remove(wrapped); it.remove(failed) }
         if (tree != null) {
             try { app.contentResolver.releasePersistableUriPermission(tree.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             catch (_: SecurityException) { /* A pasta já foi revogada. */ }
         }
     }
 
-    suspend fun weekly(app: SobrouApplication) = weekly(app) { tree ->
+    suspend fun weekly(app: SobrouApplication) = weekly(app, track = true) { tree ->
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         requireNotNull(DocumentsContract.createDocument(app.contentResolver, parent,
             "application/octet-stream", "Sobrou-${LocalDate.now()}-${System.currentTimeMillis()}.sobrou"))
     }
 
-    internal suspend fun weekly(app: SobrouApplication, destination: (Uri) -> Uri) {
+    internal suspend fun weekly(app: SobrouApplication, track: Boolean = false, destination: (Uri) -> Uri): Unit = WeeklyRetention.lock.withLock {
         val prefs = app.settings.data.first()
         val tree = (prefs[directory] ?: return).toUri()
         val key = wrappingKey(app)
         val material = try { decrypt(Base64.decode(requireNotNull(prefs[wrapped]), Base64.NO_WRAP), key, 0) }
             finally { key.fill(0) }
         try {
-            write(app, destination(tree), material)
+            val file = destination(tree)
+            val hash = write(app, file, material)
+            if (track) WeeklyRetention.record(app, tree, file, hash)
         } finally { material.fill(0) }
     }
 }

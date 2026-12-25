@@ -185,4 +185,47 @@
     <string name="notifications">Notifications</string>
     <string name="alerts_hint">Choisir les rappels</string>
     <string name="alert_generic">Ouvrez Sobrou pour en savoir plus.</string>
+    <string name="retention_title">Sauvegardes hebdomadaires à conserver</string>
+    <string name="retention_all">Tout conserver</string>
+    <string name="retention_count">Garder les %1$d plus récentes</string>
+    <string name="retention_hint">Après vérification de la nouvelle sauvegarde, Sobrou supprime les anciennes sauvegardes hebdomadaires créées par Sobrou dans ce dossier. Les sauvegardes manuelles sont conservées.</string>
+    <string name="retention_error">Nettoyage incomplet. Vérifiez le dossier.</string>
+    <string name="fin_main">Compte principal</string>
+    <string name="fin_highlight">Mise en avant sur l’accueil</string>
+    <string name="fin_available">Solde disponible</string>
+    <string name="fin_negative">Solde négatif</string>
+    <string name="fin_manage">Comptes et revenus</string>
+    <string name="fin_net">Solde des flux à ce jour</string>
+    <string name="fin_income">Revenu</string>
+    <string name="fin_transfer">Virement</string>
+    <string name="fin_account">Compte</string>
+    <string name="fin_need">Ajoutez un autre compte pour effectuer un virement.</string>
+    <string name="fin_confirm">Confirmer la réception</string>
+    <string name="fin_fortnight">Toutes les deux semaines</string>
+    <string name="fin_name">Nom du compte</string>
+    <string name="fin_source">Source (ex. salaire)</string>
+    <string name="fin_initial">Solde initial</string>
+    <string name="fin_amount">Montant</string>
+    <string name="fin_from">De</string>
+    <string name="fin_to">Vers</string>
+    <string name="fin_auto">Enregistrer automatiquement à la date prévue</string>
+    <string-array name="account_options">
+        <item>Portefeuille</item>
+        <item>Compte courant</item>
+        <item>Épargne</item>
+        <item>Compte numérique</item>
+        <item>Placements</item>
+        <item>Autre</item>
+        <item>Compte principal</item>
+        <item>Inclure dans le solde disponible</item>
+        <item>Compte archivé</item>
+        <item>Hors solde disponible</item>
+        <item>Avant d’archiver, arrêtez les opérations récurrentes et confirmez les revenus en attente.</item>
+        <item>Vert</item>
+        <item>Bleu</item>
+        <item>Violet</item>
+        <item>Orange</item>
+        <item>Rose</item>
+        <item>Gris</item>
+    </string-array>
 </resources>

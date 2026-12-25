@@ -14,13 +14,14 @@ data class CategoryEntity(
 @Entity(
     tableName = "expenses",
     foreignKeys = [
+        ForeignKey(AccountEntity::class, ["id"], ["accountId"]),
         ForeignKey(
             entity = CategoryEntity::class,
             parentColumns = ["id"],
             childColumns = ["categoryId"],
         ),
     ],
-    indices = [Index("categoryId"), Index("dateEpochDay")],
+    indices = [Index("accountId"), Index("categoryId"), Index("dateEpochDay")],
 )
 data class ExpenseEntity(
     val amountCents: Long,
@@ -29,6 +30,7 @@ data class ExpenseEntity(
     val note: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(defaultValue = "1") val accountId: Long = MAIN_ACCOUNT_ID,
 ) {
     init {
         require(amountCents > 0)
@@ -54,7 +56,11 @@ data class CategoryLimit(val month: String, val categoryId: Long, val cents: Lon
 @Entity(tableName = "currency_state")
 data class CurrencyState(val code: String, @PrimaryKey val id: Int = 1)
 
-@Entity(tableName = "schedules")
+@Entity(
+    tableName = "schedules",
+    foreignKeys = [ForeignKey(AccountEntity::class, ["id"], ["accountId"])],
+    indices = [Index("accountId")],
+)
 data class Schedule(
     val cents: Long,
     val category: Long,
@@ -65,6 +71,7 @@ data class Schedule(
     val occurrence: Int = 0,
     val paused: Boolean = false,
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(defaultValue = "1") val accountId: Long = MAIN_ACCOUNT_ID,
 ) {
     init {
         require(cents > 0 && frequency in 1..4 && occurrence >= 0)

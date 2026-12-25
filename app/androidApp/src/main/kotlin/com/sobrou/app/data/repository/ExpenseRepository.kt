@@ -24,12 +24,14 @@ class ExpenseRepository(
         category: Long,
         day: Long,
         note: String,
-    ): Long = insert(ExpenseEntity(cents, category, day, cleanNote(note)))
+        accountId: Long = com.sobrou.app.data.local.MAIN_ACCOUNT_ID,
+    ): Long = insert(ExpenseEntity(cents, category, day, cleanNote(note), accountId = accountId))
 
     suspend fun duplicate(original: ExpenseEntity, today: LocalDate = LocalDate.now()): ExpenseEntity =
         database.withTransaction {
             check(dao.expenseById(original.id) == original)
-            val copy = ExpenseEntity(original.amountCents, original.categoryId, today.toEpochDay(), original.note)
+            check(dao.activeAccount(original.accountId))
+            val copy = ExpenseEntity(original.amountCents, original.categoryId, today.toEpochDay(), original.note, accountId = original.accountId)
             checkTotal(copy)
             copy.copy(id = dao.insert(copy))
         }
@@ -40,9 +42,11 @@ class ExpenseRepository(
         category: Long,
         day: Long,
         note: String,
+        accountId: Long = original.accountId,
     ) {
         val updated =
             original.copy(
+                accountId = accountId,
                 amountCents = cents,
                 categoryId = category,
                 dateEpochDay = day,
@@ -50,6 +54,7 @@ class ExpenseRepository(
             )
         database.withTransaction {
             check(dao.expenseById(original.id) == original)
+            if (original.accountId != updated.accountId) check(dao.activeAccount(updated.accountId))
             checkTotal(updated)
             check(dao.update(updated) == 1)
         }
@@ -66,6 +71,7 @@ class ExpenseRepository(
 
     private suspend fun insert(expense: ExpenseEntity): Long =
         database.withTransaction {
+            if (expense.id == 0L) check(dao.activeAccount(expense.accountId))
             checkTotal(expense)
             dao.insert(expense)
         }

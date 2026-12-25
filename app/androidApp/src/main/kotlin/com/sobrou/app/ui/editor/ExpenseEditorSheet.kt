@@ -33,7 +33,9 @@ internal fun ExpenseEditorSheet(model: ExpenseEditorViewModel) {
     val result by model.result.collectAsStateWithLifecycle()
     val sheet = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     ModalBottomSheet(sheetState = sheet, onDismissRequest = model::dismiss) {
-        ExpenseForm(categories, result, model.original, model::delete, model::schedule, model::save)
+        CompositionLocalProvider(com.sobrou.app.ui.finance.LocalEditor provides model) {
+            ExpenseForm(categories, result, model.original, model::delete, model::schedule, model::save)
+        }
     }
 }
 
@@ -132,6 +134,7 @@ internal fun ExpenseForm(
             } else if (digits.isNotEmpty() && invalid) {
                 Text(stringResource(R.string.bad_amount, format(1)))
             }
+            com.sobrou.app.ui.finance.ExpenseAccount()
             Text(stringResource(R.string.category), style = MaterialTheme.typography.titleMedium)
             when {
                 categories == null -> LinearProgressIndicator()

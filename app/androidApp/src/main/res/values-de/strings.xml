@@ -185,4 +185,47 @@
     <string name="notifications">Benachrichtigungen</string>
     <string name="alerts_hint">Erinnerungen auswählen</string>
     <string name="alert_generic">Öffne Sobrou für Details.</string>
+    <string name="retention_title">Wöchentliche Sicherungen</string>
+    <string name="retention_all">Alle behalten</string>
+    <string name="retention_count">Die letzten %1$d behalten</string>
+    <string name="retention_hint">Nach der Prüfung einer neuen Sicherung löscht Sobrou ältere wöchentliche Sicherungen, die Sobrou in diesem Ordner erstellt hat. Manuelle Sicherungen bleiben erhalten.</string>
+    <string name="retention_error">Bereinigung unvollständig. Prüfe den Ordner.</string>
+    <string name="fin_main">Hauptkonto</string>
+    <string name="fin_highlight">Auf der Startseite hervorheben</string>
+    <string name="fin_available">Verfügbarer Saldo</string>
+    <string name="fin_negative">Negativer Saldo</string>
+    <string name="fin_manage">Konten und Einnahmen</string>
+    <string name="fin_net">Bilanz bis heute</string>
+    <string name="fin_income">Einnahme</string>
+    <string name="fin_transfer">Umbuchung</string>
+    <string name="fin_account">Konto</string>
+    <string name="fin_need">Füge für Umbuchungen ein weiteres Konto hinzu.</string>
+    <string name="fin_confirm">Eingang bestätigen</string>
+    <string name="fin_fortnight">Alle zwei Wochen</string>
+    <string name="fin_name">Kontoname</string>
+    <string name="fin_source">Quelle (z. B. Gehalt)</string>
+    <string name="fin_initial">Anfangssaldo</string>
+    <string name="fin_amount">Betrag</string>
+    <string name="fin_from">Von</string>
+    <string name="fin_to">Nach</string>
+    <string name="fin_auto">Am Fälligkeitstag automatisch buchen</string>
+    <string-array name="account_options">
+        <item>Geldbörse</item>
+        <item>Girokonto</item>
+        <item>Sparkonto</item>
+        <item>Digitalkonto</item>
+        <item>Anlagen</item>
+        <item>Sonstiges</item>
+        <item>Hauptkonto</item>
+        <item>Im verfügbaren Saldo berücksichtigen</item>
+        <item>Archiviert</item>
+        <item>Nicht im verfügbaren Saldo enthalten</item>
+        <item>Beende zuerst wiederkehrende Buchungen und bestätige ausstehende Einnahmen.</item>
+        <item>Grün</item>
+        <item>Blau</item>
+        <item>Violett</item>
+        <item>Orange</item>
+        <item>Rosa</item>
+        <item>Grau</item>
+    </string-array>
 </resources>

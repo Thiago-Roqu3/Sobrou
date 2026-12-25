@@ -185,4 +185,47 @@
     <string name="notifications">Notifications</string>
     <string name="alerts_hint">Choose reminders</string>
     <string name="alert_generic">Open Sobrou to review.</string>
+    <string name="retention_title">Weekly backups to keep</string>
+    <string name="retention_all">Keep all</string>
+    <string name="retention_count">Keep the latest %1$d</string>
+    <string name="retention_hint">After verifying a new backup, Sobrou deletes older weekly backups it created in this folder. Manual backups are kept.</string>
+    <string name="retention_error">Cleanup could not be completed. Check the folder.</string>
+    <string name="fin_main">Main account</string>
+    <string name="fin_highlight">Home screen highlight</string>
+    <string name="fin_available">Available balance</string>
+    <string name="fin_negative">Negative balance</string>
+    <string name="fin_manage">Accounts and income</string>
+    <string name="fin_net">Net cash flow to date</string>
+    <string name="fin_income">Income</string>
+    <string name="fin_transfer">Transfer</string>
+    <string name="fin_account">Account</string>
+    <string name="fin_need">Add another account to transfer funds.</string>
+    <string name="fin_confirm">Confirm receipt</string>
+    <string name="fin_fortnight">Every two weeks</string>
+    <string name="fin_name">Account name</string>
+    <string name="fin_source">Source (e.g. salary)</string>
+    <string name="fin_initial">Opening balance</string>
+    <string name="fin_amount">Amount</string>
+    <string name="fin_from">From</string>
+    <string name="fin_to">To</string>
+    <string name="fin_auto">Record automatically on the due date</string>
+    <string-array name="account_options">
+        <item>Wallet</item>
+        <item>Checking</item>
+        <item>Savings</item>
+        <item>Digital account</item>
+        <item>Investments</item>
+        <item>Other</item>
+        <item>Primary</item>
+        <item>Include in available balance</item>
+        <item>Archived</item>
+        <item>Excluded from available balance</item>
+        <item>End recurring transactions and confirm pending income before archiving.</item>
+        <item>Green</item>
+        <item>Blue</item>
+        <item>Purple</item>
+        <item>Orange</item>
+        <item>Pink</item>
+        <item>Gray</item>
+    </string-array>
 </resources>

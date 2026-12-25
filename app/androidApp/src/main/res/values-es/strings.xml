@@ -185,4 +185,47 @@
     <string name="notifications">Notificaciones</string>
     <string name="alerts_hint">Elige los recordatorios</string>
     <string name="alert_generic">Abre Sobrou para ver los detalles.</string>
+    <string name="retention_title">Copias semanales que se conservarán</string>
+    <string name="retention_all">Conservar todas</string>
+    <string name="retention_count">Conservar las %1$d más recientes</string>
+    <string name="retention_hint">Tras verificar una copia nueva, Sobrou elimina las copias semanales más antiguas que creó en esta carpeta. Las copias manuales se conservan.</string>
+    <string name="retention_error">No se pudo completar la limpieza. Revisa la carpeta.</string>
+    <string name="fin_main">Cuenta principal</string>
+    <string name="fin_highlight">Destacar en inicio</string>
+    <string name="fin_available">Saldo disponible</string>
+    <string name="fin_negative">Saldo negativo</string>
+    <string name="fin_manage">Cuentas e ingresos</string>
+    <string name="fin_net">Balance hasta hoy</string>
+    <string name="fin_income">Ingreso</string>
+    <string name="fin_transfer">Transferencia</string>
+    <string name="fin_account">Cuenta</string>
+    <string name="fin_need">Añade otra cuenta para transferir dinero.</string>
+    <string name="fin_confirm">Confirmar cobro</string>
+    <string name="fin_fortnight">Cada dos semanas</string>
+    <string name="fin_name">Nombre de la cuenta</string>
+    <string name="fin_source">Origen (p. ej., salario)</string>
+    <string name="fin_initial">Saldo inicial</string>
+    <string name="fin_amount">Importe</string>
+    <string name="fin_from">Desde</string>
+    <string name="fin_to">Hacia</string>
+    <string name="fin_auto">Registrar automáticamente en la fecha prevista</string>
+    <string-array name="account_options">
+        <item>Cartera</item>
+        <item>Cuenta corriente</item>
+        <item>Ahorros</item>
+        <item>Cuenta digital</item>
+        <item>Inversiones</item>
+        <item>Otra</item>
+        <item>Principal</item>
+        <item>Incluir en el saldo disponible</item>
+        <item>Archivada</item>
+        <item>Excluida del saldo disponible</item>
+        <item>Para archivar, finaliza las operaciones recurrentes y confirma los cobros pendientes.</item>
+        <item>Verde</item>
+        <item>Azul</item>
+        <item>Morado</item>
+        <item>Naranja</item>
+        <item>Rosa</item>
+        <item>Gris</item>
+    </string-array>
 </resources>

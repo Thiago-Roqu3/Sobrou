@@ -14,8 +14,52 @@ data class CategoryComparison(
     val previousCents: Long,
 )
 
+data class WidgetTotals(val budget: Long, val spent: Long, val code: String?)
+
+data class Debit(val accountId: Long, val amountCents: Long, val dateEpochDay: Long)
+
 @Dao
 interface SobrouDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM accounts WHERE id = :id AND archived = 0)")
+    suspend fun activeAccount(id: Long): Boolean
+    @Query("SELECT * FROM expenses WHERE accountId = :id ORDER BY dateEpochDay DESC, id DESC")
+    fun accountExpenses(id: Long): Flow<List<ExpenseEntity>>
+    @Query("SELECT id FROM accounts WHERE primarySlot = 1 AND archived = 0") suspend fun primaryAccount(): Long
+    @Query("SELECT * FROM accounts ORDER BY id") fun accounts(): Flow<List<AccountEntity>>
+    @Query("SELECT * FROM incomes ORDER BY dateEpochDay DESC, id DESC") suspend fun incomes(): List<IncomeEntity>
+    @Query("SELECT * FROM transfers ORDER BY dateEpochDay DESC, id DESC") suspend fun transfers(): List<TransferEntity>
+    @Query("SELECT * FROM income_rules ORDER BY id") suspend fun rules(): List<IncomeRuleEntity>
+    @Query("SELECT accountId, amountCents, dateEpochDay FROM expenses WHERE dateEpochDay <= :day")
+    suspend fun debits(day: Long): List<Debit>
+    @Query("DELETE FROM transfers") suspend fun clearTransfers()
+    @Query("DELETE FROM incomes") suspend fun clearIncomes()
+    @Query("DELETE FROM income_rules") suspend fun clearRules()
+    @Query("DELETE FROM accounts") suspend fun clearAccounts()
+    @Update suspend fun updateAccount(row: AccountEntity): Int
+    @Update suspend fun updateIncome(row: IncomeEntity): Int
+    @Update suspend fun updateRule(row: IncomeRuleEntity): Int
+    @Update suspend fun updateTransfer(row: TransferEntity): Int
+    @Query("UPDATE incomes SET received = 1, dateEpochDay = :day WHERE id = :id AND received = 0 AND dateEpochDay <= :day")
+    suspend fun receive(id: Long, day: Long): Int
+    @Query("SELECT MAX(dueDay) FROM incomes WHERE ruleId = :id")
+    suspend fun lastDue(id: Long): Long?
+    @Insert suspend fun insertAccount(account: AccountEntity): Long
+    @Insert suspend fun insertIncomeRule(rule: IncomeRuleEntity): Long
+    @Insert suspend fun insertIncome(income: IncomeEntity): Long
+    @Insert suspend fun insertTransfer(transfer: TransferEntity): Long
+
+    @Query(
+        """
+        SELECT b.limitCents AS budget,
+            (SELECT COALESCE(SUM(amountCents), 0) FROM expenses
+                WHERE dateEpochDay >= :start AND dateEpochDay < :endExclusive) AS spent,
+            (SELECT code FROM currency_state WHERE id = 1) AS code
+        FROM monthly_budgets b WHERE b.yearMonth = :month
+        """,
+    )
+    fun widgetTotals(month: String, start: Long, endExclusive: Long): Flow<WidgetTotals?>
+
+
     @Insert suspend fun schedule(plan: Schedule): Long
     @Update suspend fun updatePlan(plan: Schedule): Int
     @Delete suspend fun cancel(plan: Schedule): Int

@@ -185,4 +185,47 @@
     <string name="notifications">알림</string>
     <string name="alerts_hint">알림 선택</string>
     <string name="alert_generic">Sobrou에서 확인하세요.</string>
+    <string name="retention_title">주간 백업 보관 개수</string>
+    <string name="retention_all">모두 보관</string>
+    <string name="retention_count">최근 %1$d개 보관</string>
+    <string name="retention_hint">새 백업을 확인한 후 Sobrou가 이 폴더에 만든 주간 백업을 오래된 순서대로 삭제합니다. 수동 백업은 유지됩니다.</string>
+    <string name="retention_error">정리를 완료하지 못했습니다. 폴더를 확인하세요.</string>
+    <string name="fin_main">기본 계좌</string>
+    <string name="fin_highlight">홈에서 강조할 항목</string>
+    <string name="fin_available">사용 가능 잔액</string>
+    <string name="fin_negative">마이너스 잔액</string>
+    <string name="fin_manage">계좌 및 수입</string>
+    <string name="fin_net">오늘까지의 수지</string>
+    <string name="fin_income">수입</string>
+    <string name="fin_transfer">이체</string>
+    <string name="fin_account">계좌</string>
+    <string name="fin_need">이체하려면 다른 계좌를 추가하세요.</string>
+    <string name="fin_confirm">입금 확인</string>
+    <string name="fin_fortnight">2주마다</string>
+    <string name="fin_name">계좌 이름</string>
+    <string name="fin_source">수입원(예: 급여)</string>
+    <string name="fin_initial">초기 잔액</string>
+    <string name="fin_amount">금액</string>
+    <string name="fin_from">출금 계좌</string>
+    <string name="fin_to">입금 계좌</string>
+    <string name="fin_auto">예정일에 자동 기록</string>
+    <string-array name="account_options">
+        <item>지갑</item>
+        <item>입출금 계좌</item>
+        <item>저축</item>
+        <item>디지털 계좌</item>
+        <item>투자</item>
+        <item>기타</item>
+        <item>기본 계좌</item>
+        <item>사용 가능 잔액에 포함</item>
+        <item>보관됨</item>
+        <item>사용 가능 잔액에서 제외</item>
+        <item>보관하기 전에 정기 거래를 종료하고 대기 중인 입금을 확인하세요.</item>
+        <item>녹색</item>
+        <item>파란색</item>
+        <item>보라색</item>
+        <item>주황색</item>
+        <item>분홍색</item>
+        <item>회색</item>
+    </string-array>
 </resources>

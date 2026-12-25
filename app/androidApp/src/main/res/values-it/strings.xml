@@ -185,4 +185,47 @@
     <string name="notifications">Notifiche</string>
     <string name="alerts_hint">Scegli i promemoria</string>
     <string name="alert_generic">Apri Sobrou per i dettagli.</string>
+    <string name="retention_title">Backup settimanali da conservare</string>
+    <string name="retention_all">Conserva tutti</string>
+    <string name="retention_count">Conserva i %1$d più recenti</string>
+    <string name="retention_hint">Dopo aver verificato il nuovo backup, Sobrou elimina i backup settimanali più vecchi creati da Sobrou in questa cartella. I backup manuali vengono conservati.</string>
+    <string name="retention_error">Pulizia incompleta. Controlla la cartella.</string>
+    <string name="fin_main">Conto principale</string>
+    <string name="fin_highlight">In evidenza nella home</string>
+    <string name="fin_available">Saldo disponibile</string>
+    <string name="fin_negative">Saldo negativo</string>
+    <string name="fin_manage">Conti ed entrate</string>
+    <string name="fin_net">Saldo dei movimenti a oggi</string>
+    <string name="fin_income">Entrata</string>
+    <string name="fin_transfer">Trasferimento</string>
+    <string name="fin_account">Conto</string>
+    <string name="fin_need">Aggiungi un altro conto per trasferire fondi.</string>
+    <string name="fin_confirm">Conferma accredito</string>
+    <string name="fin_fortnight">Ogni due settimane</string>
+    <string name="fin_name">Nome del conto</string>
+    <string name="fin_source">Fonte (es. stipendio)</string>
+    <string name="fin_initial">Saldo iniziale</string>
+    <string name="fin_amount">Importo</string>
+    <string name="fin_from">Da</string>
+    <string name="fin_to">A</string>
+    <string name="fin_auto">Registra automaticamente alla data prevista</string>
+    <string-array name="account_options">
+        <item>Portafoglio</item>
+        <item>Conto corrente</item>
+        <item>Risparmi</item>
+        <item>Conto digitale</item>
+        <item>Investimenti</item>
+        <item>Altro</item>
+        <item>Principale</item>
+        <item>Includi nel saldo disponibile</item>
+        <item>Archiviato</item>
+        <item>Escluso dal saldo disponibile</item>
+        <item>Prima di archiviare, interrompi i movimenti ricorrenti e conferma gli accrediti in sospeso.</item>
+        <item>Verde</item>
+        <item>Blu</item>
+        <item>Viola</item>
+        <item>Arancione</item>
+        <item>Rosa</item>
+        <item>Grigio</item>
+    </string-array>
 </resources>

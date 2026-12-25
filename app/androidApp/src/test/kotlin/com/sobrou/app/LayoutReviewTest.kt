@@ -28,6 +28,33 @@ import java.time.YearMonth
 class LayoutReviewTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun calendarShowsBothStatesAndAllowsClearingSelection() {
+        val month = YearMonth.of(2028, 2)
+        val day = month.atDay(1).toEpochDay()
+        val selection = mutableStateOf<Long?>(null)
+        var label = ""
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1.8f)) {
+                SobrouTheme {
+                    val date = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL)
+                        .withLocale(com.sobrou.app.util.displayLocale()).format(month.atDay(1))
+                    val resources = androidx.compose.ui.platform.LocalResources.current
+                    label = "$date, " + resources.getString(R.string.posted) + ", " + resources.getString(R.string.pending)
+                    Box(Modifier.width(320.dp)) {
+                        com.sobrou.app.ui.calendar.CalendarGrid(month, setOf(day), setOf(day), selection.value) {
+                            selection.value = if (selection.value == it) null else it
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        val cell = compose.onNodeWithContentDescription(label)
+        cell.assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).assertIsOff().performClick()
+        cell.assertIsOn().performClick()
+        cell.assertIsOff()
+    }
+
     @Test fun largeTextKeepsHeaderAndNavigationUsable() {
         var cleared = false
         var destination = Destination.Home

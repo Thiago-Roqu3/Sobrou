@@ -73,6 +73,7 @@ private fun SummaryScreen(
             month != YearMonth.now(),
         ) { select(YearMonth.now()) }
         MonthSelector(month, select)
+        com.sobrou.app.ui.finance.CashFlow(month)
         SobrouCard {
             Text(stringResource(R.string.spent_total), color = colors.onSurfaceVariant)
             Text(format(data.total), style = type.displaySmall)
