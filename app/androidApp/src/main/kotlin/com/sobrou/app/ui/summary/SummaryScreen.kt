@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
 import com.sobrou.app.data.local.CategoryComparison
@@ -78,7 +77,7 @@ private fun SummaryScreen(
             Text(stringResource(R.string.spent_total), color = colors.onSurfaceVariant)
             Text(format(data.total), style = type.displaySmall)
         }
-        if (planner != null) MonthlyPlan(month, data, planner)
+        planner?.let { MonthlyPlan(month, data, it) }
         SobrouCard {
             Text(stringResource(R.string.compare_month, monthLabel(month.minusMonths(1))), style = type.titleMedium)
             val difference = data.total - data.previous
@@ -109,7 +108,7 @@ private fun SummaryScreen(
                 Text(stringResource(R.string.category_change), style = type.titleMedium)
                 data.comparisons.forEachIndexed { index, comparison ->
                     if (index > 0) HorizontalDivider()
-                    CategoryChange(comparison)
+                    CategoryChange(comparison, month)
                 }
             }
         }
@@ -136,13 +135,15 @@ private fun CategoryBar(row: CategorySummary) {
 }
 
 @Composable
-private fun CategoryChange(row: CategoryComparison) {
+private fun CategoryChange(row: CategoryComparison, month: YearMonth) {
     val current = row.category.cents
     val before = row.previousCents
     val delta = current - before
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CategoryLabel(row.category.id, categoryName(row.category.id))
-        Text(stringResource(R.string.month_pair, format(before), format(current)), style = MaterialTheme.typography.bodyMedium)
+        val peak = maxOf(before, current)
+        MonthBar(month.minusMonths(1), before, peak, selected = false)
+        MonthBar(month, current, peak, selected = true)
         val change = when {
             before == 0L -> stringResource(R.string.new_spending)
             delta == 0L -> stringResource(R.string.equal_total)
@@ -157,4 +158,22 @@ private fun CategoryChange(row: CategoryComparison) {
         }
         Text(change, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+@Composable
+private fun MonthBar(month: YearMonth, cents: Long, peak: Long, selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    // Only the visual proportion is converted to a float.
+    val ratio = if (peak == 0L) 0f else ((cents.toBigInteger() * 1000.toBigInteger()) / peak.toBigInteger()).toInt() / 1000f
+    val progress by animateFloatAsState(ratio, tween(250), label = "Month")
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(monthLabel(month), Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        Text(format(cents), style = MaterialTheme.typography.titleSmall)
+    }
+    BudgetProgress(
+        progress,
+        if (selected) colors.primary else colors.outline,
+        colors.surfaceContainerHighest,
+        Modifier.fillMaxWidth().height(8.dp),
+    )
 }

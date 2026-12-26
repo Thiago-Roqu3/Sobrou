@@ -57,7 +57,7 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                 when {
                     notice.failed -> R.string.save_failed
                     notice.pending -> R.string.pending
-                    notice.duplicate != null && notice.restoreFailed -> R.string.undo_copy_failed
+                    (notice.duplicate != null) && notice.restoreFailed -> R.string.undo_copy_failed
                     notice.duplicate != null -> R.string.copied_today
                     notice.restoreFailed -> R.string.restore_failed
                     notice.deleted != null -> R.string.deleted_expense
@@ -65,7 +65,7 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                 },
             )
         val action =
-            if (notice.deleted == null && notice.duplicate == null) {
+            if ((notice.deleted == null) && (notice.duplicate == null)) {
                 null
             } else {
                 stringResource(if (notice.restoreFailed) R.string.retry else R.string.undo_delete)
@@ -100,7 +100,8 @@ internal fun SobrouNavigation(activeMonth: YearMonth) {
                 label = "Troca de aba",
             ) { page ->
                 val privacy = com.sobrou.app.ui.LocalPrivacy.current
-                if (privacy.hidden && (page == Destination.Summary || page == Destination.Expenses)) {
+                val financialPage = (page == Destination.Summary) || (page == Destination.Expenses)
+                if (privacy.hidden && financialPage) {
                     Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                         Button({ privacy.changeHidden(false) }) { Text(stringResource(R.string.fin_reveal)) }
                     }

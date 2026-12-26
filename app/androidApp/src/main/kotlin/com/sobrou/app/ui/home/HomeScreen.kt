@@ -12,6 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
@@ -70,23 +73,17 @@ internal fun HomeScreen(
             Text(stringResource(R.string.app_name), Modifier.padding(end = 12.dp), style = type.titleLarge)
             Text(period, color = colors.onSurfaceVariant, style = type.bodyMedium)
         }
-        com.sobrou.app.ui.finance.AccountCard(true)
+        com.sobrou.app.ui.finance.AccountCard(top = true)
         SobrouCard {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.remaining), Modifier.padding(vertical = 12.dp), color = colors.onSurfaceVariant)
-                TextButton(onClick = { privacy.changeHidden(!privacy.hidden) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(if (privacy.hidden) R.string.show_balance else R.string.hide_balance))
-                }
-            }
-            Text(if (privacy.hidden) "••••••" else format(requireNotNull(summary.remainingCents)), style = type.displaySmall)
+            RemainingHeader(requireNotNull(summary.remainingCents))
             if (!privacy.hidden && (data.limit > 0)) {
-                val tenths = summary.spentCents.toBigInteger() * 1000.toBigInteger() / data.limit.toBigInteger()
+                val tenths = (summary.spentCents.toBigInteger() * 1000.toBigInteger()) / data.limit.toBigInteger()
                 val percent =
                     tenths.toString().padStart(2, '0').let {
                         if (it.last() == '0') it.dropLast(1) else it.dropLast(1) + "," + it.last()
                     }
                 val usage = percentage(
-                    if (summary.spentCents > 0 && tenths.signum() == 0) "< 0,1" else percent,
+                    if ((summary.spentCents > 0) && (tenths.signum() == 0)) "< 0,1" else percent,
                     displayLocale(),
                 )
                 if (data.chart != null) {
@@ -123,11 +120,11 @@ internal fun HomeScreen(
             Metric(stringResource(R.string.daily_amount), requireNotNull(summary.dailyCents))
             Text(stringResource(R.string.days_hint), style = type.bodySmall, color = colors.onSurfaceVariant)
         }
-        if (!privacy.hidden && data.chart != null && data.chart.slices.isNotEmpty()) {
+        if (!privacy.hidden && (data.chart != null) && data.chart.slices.isNotEmpty()) {
             ChartLegend(data.chart, openCategory, edit)
         }
         com.sobrou.app.ui.FavoriteRow()
-        com.sobrou.app.ui.finance.AccountCard(false)
+        com.sobrou.app.ui.finance.AccountCard(top = false)
         if (data.recent.isEmpty()) {
             SobrouCard {
                 Text(stringResource(R.string.empty_month), style = type.titleMedium)
@@ -143,18 +140,52 @@ internal fun HomeScreen(
             SobrouCard {
                 data.recent.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider()
+                    if (index == 0 || data.recent[index - 1].day != item.day) {
+                        Text(
+                            dateLabel(item.day),
+                            Modifier.semantics { heading() },
+                            style = type.labelLarge,
+                            color = colors.primary,
+                        )
+                    }
                     Column(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .clickable(enabled = !privacy.hidden, onClickLabel = stringResource(R.string.edit_expense)) { edit(item.expense) },
+                        verticalArrangement = Arrangement.Center,
                     ) {
                         Metric(categoryName(item.expense.categoryId), item.cents, item.expense.categoryId)
-                        Text(dateLabel(item.day), style = type.bodySmall, color = colors.onSurfaceVariant)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun RemainingHeader(cents: Long) {
+    val privacy = LocalPrivacy.current
+    val type = MaterialTheme.typography
+    val colors = MaterialTheme.colorScheme
+    Text(
+        stringResource(R.string.remaining),
+        Modifier.semantics { heading() },
+        style = type.titleMedium,
+        color = colors.onSurfaceVariant,
+    )
+    val amount = if (privacy.hidden) "••••••" else format(cents)
+    Text(
+        amount,
+        style = if (amount.length > 14) type.headlineMedium else type.displaySmall,
+        fontWeight = FontWeight.Bold,
+        color = if (!privacy.hidden && cents < 0) colors.error else colors.onSurface,
+    )
+    FilledTonalButton(
+        onClick = { privacy.changeHidden(!privacy.hidden) },
+        modifier = Modifier.heightIn(min = 48.dp),
+    ) {
+        Text(stringResource(if (privacy.hidden) R.string.show_balance else R.string.hide_balance))
     }
 }
 

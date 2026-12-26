@@ -28,6 +28,32 @@ import java.time.YearMonth
 class LayoutReviewTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun narrowBalanceHeaderHidesAndRestoresAmountWithLargeFont() {
+        var hidden by mutableStateOf(value = false)
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, 1.6f),
+                com.sobrou.app.ui.LocalPrivacy provides com.sobrou.app.ui.Privacy(
+                    hidden = hidden,
+                ) { hidden = it },
+            ) {
+                SobrouTheme {
+                    Column(Modifier.width(240.dp)) {
+                        com.sobrou.app.ui.home.RemainingHeader(12345678901L)
+                    }
+                }
+            }
+        }
+        val amount = compose.onNodeWithText("123", substring = true)
+        amount.assertIsDisplayed()
+        compose.onNode(hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
+        amount.assertDoesNotExist()
+        compose.onNodeWithText("••••••").assertIsDisplayed()
+        compose.onNode(hasClickAction()).performClick()
+        amount.assertIsDisplayed()
+    }
+
     @Test fun calendarShowsBothStatesAndAllowsClearingSelection() {
         val month = YearMonth.of(2028, 2)
         val day = month.atDay(1).toEpochDay()
@@ -64,7 +90,7 @@ class LayoutReviewTest {
             CompositionLocalProvider(LocalDensity provides Density(1f, 1.8f)) {
                 SobrouTheme {
                     Column(Modifier.width(320.dp)) {
-                        HistoryHeader("Gastos", "Limpar filtros", true) { cleared = true }
+                        HistoryHeader("Gastos", "Limpar filtros", showAction = true) { cleared = true }
                         MonthSelector(month.value) { month.value = it }
                         SobrouBottomBar(destination, { destination = it }) { added = true }
                     }
@@ -87,15 +113,16 @@ class LayoutReviewTest {
 
     @Test fun categoryDetailsIncludePreviousOnlyAndNewExpenses() {
         val month = YearMonth.of(2027, 1)
-        val values = listOf(420L to 500L, 250L to 200L, 150L to 150L, 0L to 50L, 30L to 0L)
-        val groups = values.mapIndexed { index, (now, previous) ->
+        data class Amounts(val current: Long, val previous: Long)
+        val values = listOf(Amounts(420, 500), Amounts(250, 200), Amounts(150, 150), Amounts(0, 50), Amounts(30, 0))
+        val groups = values.mapIndexed { index, (current, previous) ->
             com.sobrou.app.data.local.CategoryComparison(
-                com.sobrou.app.data.local.CategoryTotal(index + 1L, "", now), previous,
+                com.sobrou.app.data.local.CategoryTotal(index + 1L, "", current), previous,
             )
         }
         compose.setContent {
             SobrouTheme {
-                val totals = groups.map { it.category }.filter { it.cents > 0 }
+                val totals = groups.mapNotNull { (category, _) -> category.takeIf { it.cents > 0 } }
                 SummaryScreen(month, com.sobrou.app.ui.summary.summarize(totals).copy(previous = 900, comparisons = groups)) {}
             }
         }
@@ -112,9 +139,12 @@ class LayoutReviewTest {
             }
         }
         compose.onNodeWithText("Sem gastos registrados no mês anterior").assertExists()
-        for ((value, text) in listOf(500L to "5,00 a mais", 1500L to "5,00 a menos", 1000L to "Mesmo total")) {
+        fun checkComparison(value: Long, text: String) {
             compose.runOnIdle { previous.value = value }
             compose.onNodeWithText(text, substring = true).assertExists()
         }
+        checkComparison(500L, "5,00 a mais")
+        checkComparison(1500L, "5,00 a menos")
+        checkComparison(1000L, "Mesmo total")
     }
 }

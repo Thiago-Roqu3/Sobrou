@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sobrou.app.R
 import com.sobrou.app.data.local.ExpenseEntity
@@ -47,7 +46,7 @@ internal fun ExpensesRoute(
             kotlinx.coroutines.delay(1.minutes)
         }
     }
-    var calendar by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var calendar by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(value = false) }
     if (calendar) {
         com.sobrou.app.ui.calendar.CalendarPage(month, changeMonth, edit) { calendar = false }
         return
@@ -58,7 +57,7 @@ internal fun ExpensesRoute(
         val result = model.snapshot.observe(Triple(range, category, filters.query), query)
         val history = result?.getOrNull()
         when {
-            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters, duplicate, { calendar = true })
+            history != null -> ExpensesScreen(history, month, category, changeMonth, filter, edit, filters, duplicate) { calendar = true }
             result == null -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
             else ->
                 Column(Modifier.padding(ScreenPadding)) {
@@ -84,7 +83,8 @@ internal fun ExpensesScreen(
     val type = MaterialTheme.typography
     val period = monthLabel(month)
     val today = LocalDate.now().toEpochDay()
-    val filtered = category != null || filters.query.isNotEmpty() || filters.period != Period.Month
+    val customSearch = filters.query.isNotEmpty() || (filters.period != Period.Month)
+    val filtered = (category != null) || customSearch
     val favorites = com.sobrou.app.ui.LocalFavorites.current
     val favoriteIds = remember(favorites) { favorites.mapTo(hashSetOf()) { it.id } }
     val selected = history.categories.indexOfFirst { it.id == category } + 1
@@ -97,7 +97,7 @@ internal fun ExpensesScreen(
             HistoryHeader(
                 stringResource(R.string.expenses),
                 stringResource(R.string.clear_filters),
-                filtered || month != YearMonth.now(),
+                filtered || (month != YearMonth.now()),
                 calendar = showCalendar,
             ) {
                 filters.reset()
@@ -136,8 +136,8 @@ internal fun ExpensesScreen(
         item {
             SobrouCard {
                 Text(stringResource(if (filtered) R.string.result_total else R.string.history_total))
-                Text(money(history.exactTotal, displayLocale(), com.sobrou.app.util.LocalCurrency.current), style = type.headlineMedium)
-                Text(stringResource(R.string.result_count, history.count))
+                Text(money(history.exactTotal, displayLocale(), LocalCurrency.current), style = type.headlineMedium)
+                Text(stringResource(R.string.result_count, history.count), style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (history.days.isEmpty()) {
@@ -153,7 +153,14 @@ internal fun ExpensesScreen(
                         today - 1 -> stringResource(R.string.yesterday)
                         else -> dateLabel(group.day)
                     }
-                HistoryLine(date, group.total)
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                ) {
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                        HistoryLine(date, group.total)
+                    }
+                }
             }
             items(group.entries, key = { it.id }) { entry ->
                 SobrouCard {
@@ -166,13 +173,21 @@ internal fun ExpensesScreen(
                             Text(it, style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
+                    HorizontalDivider()
                     val toggle = com.sobrou.app.ui.LocalToggle.current
                     val selectedFavorite = entry.id in favoriteIds
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        IconButton(onClick = { toggle(entry.id) }) {
+                        FilledTonalIconToggleButton(
+                            checked = selectedFavorite,
+                            onCheckedChange = { toggle(entry.id) },
+                            modifier = Modifier.size(48.dp),
+                        ) {
                             val label = stringResource(if (selectedFavorite) R.string.fav_remove else R.string.fav_add)
-                            Text(if (selectedFavorite) "★" else "☆", Modifier.semantics { contentDescription = label },
-                                style = type.headlineSmall)
+                            Text(
+                                if (selectedFavorite) "★" else "☆",
+                                Modifier.semantics { contentDescription = label },
+                                style = type.headlineSmall,
+                            )
                         }
                         TextButton(
                             onClick = { duplicate(entry) },

@@ -71,7 +71,8 @@ internal class UnlockGate {
     private var requested = false
 
     fun shouldRequest(resumed: Boolean, enabled: Boolean?, unlocked: Boolean, failed: Boolean): Boolean {
-        if (!resumed || enabled != true || unlocked || failed || requested) return false
+        if (!resumed || (enabled != true)) return false
+        if (unlocked || failed || requested) return false
         requested = true
         return true
     }

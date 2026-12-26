@@ -1,3 +1,15 @@
+# Sobrou 0.1.3-beta
+
+## Mais clareza para acompanhar seu mês
+
+- **Início** destaca quanto sobrou e agrupa os gastos recentes por dia.
+- **Gastos** destaca os totais diários e facilita o acesso aos favoritos.
+- **Resumo** compara os gastos de cada categoria com o mês anterior em duas barras, com os meses e valores identificados.
+- **Ajustes** reúne moeda e categorias em Planejamento e as opções visuais em Aparência.
+- A barra inferior destaca a aba selecionada e o botão central de adicionar gastos.
+
+Para atualizar, instale **Sobrou-0.1.3-beta.apk** sobre a versão anterior. O arquivo .sha512 permite conferir a integridade do download.
+
 # Sobrou 0.1.2-beta
 
 ## Mais controle sobre receitas e transferências

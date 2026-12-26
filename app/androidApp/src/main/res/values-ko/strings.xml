@@ -125,7 +125,6 @@
     <string name="copied_today">오늘 지출로 복사했습니다</string>
     <string name="undo_copy_failed">복사를 취소할 수 없습니다.</string>
     <string name="category_change">카테고리별 증감</string>
-    <string name="month_pair">이전 달 %1$s · 선택한 달 %2$s</string>
     <string name="new_spending">이전 달 지출 없음</string>
     <string name="no_spending">선택한 달 지출 없음</string>
     <string name="update_check">업데이트 확인</string>

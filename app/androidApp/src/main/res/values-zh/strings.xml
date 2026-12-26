@@ -125,7 +125,6 @@
     <string name="copied_today">已复制为今天的支出</string>
     <string name="undo_copy_failed">无法撤销复制。</string>
     <string name="category_change">各类别支出变化</string>
-    <string name="month_pair">上月 %1$s · 所选月份 %2$s</string>
     <string name="new_spending">上月无支出</string>
     <string name="no_spending">所选月份无支出</string>
     <string name="update_check">检查更新</string>

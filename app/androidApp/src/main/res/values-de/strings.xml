@@ -125,7 +125,6 @@
     <string name="copied_today">Ausgabe für heute kopiert</string>
     <string name="undo_copy_failed">Kopie konnte nicht rückgängig gemacht werden.</string>
     <string name="category_change">Änderung je Kategorie</string>
-    <string name="month_pair">Vormonat %1$s · Gewählter Monat %2$s</string>
     <string name="new_spending">Keine Ausgaben im Vormonat</string>
     <string name="no_spending">Keine Ausgaben im gewählten Monat</string>
     <string name="update_check">Nach Updates suchen</string>

@@ -135,7 +135,6 @@
     <string name="copied_today">Gasto duplicado para hoje</string>
     <string name="undo_copy_failed">Não foi possível desfazer a cópia.</string>
     <string name="category_change">Variação por categoria</string>
-    <string name="month_pair">Mês anterior %1$s · Mês selecionado %2$s</string>
     <string name="new_spending">Sem gastos no mês anterior</string>
     <string name="no_spending">Sem gastos no mês selecionado</string>
     <string name="update_check">Buscar atualizações</string>
@@ -240,6 +239,8 @@
     </string-array>
     <string name="widget_open">Abrir app</string>
     <string name="widget_setup">Definir limite</string>
+
+    <!-- Ações de receitas e transferências -->
     <string name="fin_edit">Editar</string>
     <string name="fin_delete">Excluir</string>
     <string name="fin_deleted">Movimentação excluída</string>

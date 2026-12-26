@@ -45,9 +45,11 @@ private fun AccountEntity.label() = name ?: stringResource(if (primarySlot == 1)
 @Composable
 internal fun HighlightSetting() {
     val model = LocalFinance.current ?: return
-    val first by model.highlight.collectAsStateWithLifecycle(false)
-    SettingCard(stringResource(R.string.fin_highlight),
-        stringResource(if (first) R.string.fin_available else R.string.remaining)) {
+    val first by model.highlight.collectAsStateWithLifecycle(initialValue = false)
+    SettingCard(
+        stringResource(R.string.fin_highlight),
+        stringResource(if (first) R.string.fin_available else R.string.remaining),
+    ) {
         model.changeHighlight(!first)
     }
     if (model.failed) Text(stringResource(R.string.save_failed))
@@ -58,7 +60,7 @@ internal fun ExpenseAccount() {
     val editor = LocalEditor.current ?: return
     val model = LocalFinance.current ?: return
     val rows by model.accounts.collectAsStateWithLifecycle(emptyList())
-    val accounts = rows.filter { !it.archived || it.id == editor.original?.accountId }
+    val accounts = rows.filter { !it.archived || (it.id == editor.original?.accountId) }
     if (accounts.size > 1) Accounts(accounts, editor.accountId.takeIf { it != 0L } ?: accounts.first { it.primarySlot == 1 }.id) { editor.accountId = it }
 }
 
@@ -74,7 +76,7 @@ private fun Accounts(rows: List<AccountEntity>, id: Long, choose: (Long) -> Unit
 @Composable
 internal fun AccountCard(top: Boolean) {
     val model = LocalFinance.current ?: return
-    val first by model.highlight.collectAsStateWithLifecycle(false)
+    val first by model.highlight.collectAsStateWithLifecycle(initialValue = false)
     if (top != first) return
     val state by model.data.collectAsStateWithLifecycle()
     val data = state
@@ -82,12 +84,12 @@ internal fun AccountCard(top: Boolean) {
         if (model.failed) TextButton(onClick = model::refresh) { Text(stringResource(R.string.retry)) }
         return
     }
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(value = false) }
     val privacy = LocalPrivacy.current
     SobrouCard {
         Text(stringResource(R.string.fin_available), style = MaterialTheme.typography.titleMedium)
         Text(amount(data.available), style = if (first) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall)
-        if (!privacy.hidden && data.available.signum() < 0) Text(stringResource(R.string.fin_negative), color = MaterialTheme.colorScheme.error)
+        if (!privacy.hidden && (data.available.signum() < 0)) Text(stringResource(R.string.fin_negative), color = MaterialTheme.colorScheme.error)
         if (data.accounts.size > 1) data.accounts.filterNot { it.archived }.forEach {
             AccountLine(it, amount(data.balances.getValue(it.id)))
         }
@@ -106,18 +108,27 @@ internal fun CashFlow(month: YearMonth) {
     val model = LocalFinance.current ?: return
     val state by model.data.collectAsStateWithLifecycle()
     val data = state ?: return
-    val (income, expense) = remember(data, month) { data.totals(month) }
+    val totals = remember(data, month) { data.totals(month) }
+    val income = totals.first
+    val expense = totals.second
     val max = maxOf(income, expense, BigInteger.ONE)
     SobrouCard {
         Text(stringResource(R.string.fin_net) + " · " + amount(income - expense), style = MaterialTheme.typography.titleMedium)
-        for ((label, value) in listOf(R.string.fin_income to income, R.string.expenses to expense)) {
-            Text(stringResource(label) + " · " + amount(value))
-            if (!LocalPrivacy.current.hidden) {
-                val ratio = (value * 10000.toBigInteger() / max).toInt() / 10000f
-                LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = if (label == R.string.fin_income) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary)
-            }
-        }
+        CashFlowLine(R.string.fin_income, income, max, MaterialTheme.colorScheme.primary)
+        CashFlowLine(R.string.expenses, expense, max, MaterialTheme.colorScheme.tertiary)
+    }
+}
+
+@Composable
+private fun CashFlowLine(label: Int, value: BigInteger, max: BigInteger, color: Color) {
+    Text(stringResource(label) + " · " + amount(value))
+    if (!LocalPrivacy.current.hidden) {
+        val ratio = ((value * 10000.toBigInteger()) / max).toInt() / 10000f
+        LinearProgressIndicator(
+            progress = { ratio },
+            modifier = Modifier.fillMaxWidth().height(8.dp),
+            color = color,
+        )
     }
 }
 
@@ -157,11 +168,17 @@ private fun Ledger(model: FinanceViewModel, data: Finance, close: () -> Unit) {
     @Composable
     fun actions(entry: MovementRecord) {
         if (!hidden) FlowRow {
-            TextButton({
-                record = entry
-                action = if (entry is MovementRecord.Income) Action.Income else Action.Transfer
-            }, enabled = !model.busy) { Text(stringResource(R.string.fin_edit)) }
-            TextButton({ model.submit { removed = remove(entry) } }, enabled = !model.busy && removed == null) {
+            TextButton(
+                onClick = {
+                    record = entry
+                    action = if (entry is MovementRecord.Income) Action.Income else Action.Transfer
+                },
+                enabled = !model.busy,
+            ) { Text(stringResource(R.string.fin_edit)) }
+            TextButton(
+                onClick = { model.submit { removed = remove(entry) } },
+                enabled = !model.busy && (removed == null),
+            ) {
                 Text(stringResource(R.string.fin_delete), color = MaterialTheme.colorScheme.error)
             }
         }
@@ -260,7 +277,7 @@ private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, or
     var auto by rememberSaveable { mutableStateOf(incoming?.received ?: series?.automatic ?: true) }
     var negative by rememberSaveable { mutableStateOf((original?.initialCents ?: 0L) < 0L) }
     val input = rememberTextFieldState((incoming?.amountCents ?: outgoing?.amountCents ?: original?.initialCents)?.toBigInteger()?.abs()?.toString().orEmpty())
-    var overflow by remember { mutableStateOf(false) }
+    var overflow by remember { mutableStateOf(value = false) }
     val account = action == Action.Account
     val transfer = action == Action.Transfer
     val context = LocalContext.current
@@ -312,8 +329,12 @@ private fun EntryForm(model: FinanceViewModel, data: Finance, action: Action, or
                         }.show()
                     }) { Text(dateLabel(day)) }
                     if (!transfer) {
-                        if (series != null) Text(stringResource(R.string.fin_future))
-                        if (incoming?.ruleId != null) Text(stringResource(R.string.fin_only))
+                        if (series != null) {
+                            Text(stringResource(R.string.fin_future))
+                        }
+                        if (incoming?.ruleId != null) {
+                            Text(stringResource(R.string.fin_only))
+                        }
                         if (incoming == null) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             val options = if (series == null) listOf(null) + IncomeFrequency.entries else IncomeFrequency.entries
                             options.forEach { option ->
@@ -369,15 +390,16 @@ private class AccountChoices(original: AccountEntity?) {
     companion object {
         val saver = androidx.compose.runtime.saveable.listSaver<AccountChoices, Any>(
             save = { listOf(it.kind, it.icon, it.color, it.included, it.primary, it.archived) },
-            restore = { values -> AccountChoices(null).apply {
+        ) { values ->
+            AccountChoices(null).apply {
                 kind = values[0] as String
                 icon = values[1] as String
                 color = values[2] as String
                 included = values[3] as Boolean
                 primary = values[4] as Boolean
                 archived = values[5] as Boolean
-            } },
-        )
+            }
+        }
     }
 }
 

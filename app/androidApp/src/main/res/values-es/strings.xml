@@ -125,7 +125,6 @@
     <string name="copied_today">Gasto duplicado para hoy</string>
     <string name="undo_copy_failed">No se pudo deshacer la copia.</string>
     <string name="category_change">Variación por categoría</string>
-    <string name="month_pair">Mes anterior %1$s · Mes seleccionado %2$s</string>
     <string name="new_spending">Sin gastos el mes anterior</string>
     <string name="no_spending">Sin gastos en el mes seleccionado</string>
     <string name="update_check">Buscar actualizaciones</string>

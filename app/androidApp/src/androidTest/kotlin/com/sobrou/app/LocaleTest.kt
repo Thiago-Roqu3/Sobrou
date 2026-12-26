@@ -1,6 +1,14 @@
 package com.sobrou.app
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.sobrou.app.navigation.Destination
+import com.sobrou.app.ui.components.SobrouBottomBar
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,6 +48,43 @@ class LocaleTest {
                 val separator = java.text.DecimalFormatSymbols.getInstance(locale).decimalSeparator
                 assertTrue("$tag $text", text.contains("$separator${digits.takeLast(2)}"))
                 if (cents < 0) assertNotEquals(text, money(-cents, locale))
+            }
+        }
+    }
+
+    @Test fun compactNavigationInTenLanguages() {
+        val base = InstrumentationRegistry.getInstrumentation().targetContext
+        val selection = mutableStateOf("pt-BR")
+        val page = mutableStateOf(Destination.Home)
+        compose.setContent {
+            val config = Configuration(base.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(selection.value))
+            }
+            CompositionLocalProvider(
+                LocalConfiguration provides config,
+                LocalContext provides base.createConfigurationContext(config),
+                LocalDensity provides Density(LocalDensity.current.density, 1.5f),
+            ) {
+                SobrouTheme {
+                    Box(Modifier.width(320.dp)) {
+                        SobrouBottomBar(page.value, { page.value = it }) {}
+                    }
+                }
+            }
+        }
+        for (tag in languages.keys) {
+            compose.runOnIdle { selection.value = tag }
+            val config = Configuration(base.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(tag))
+            }
+            val context = base.createConfigurationContext(config)
+            val add = compose.onNodeWithContentDescription(context.getString(R.string.add_expense))
+                .assertIsDisplayed().assertHeightIsAtLeast(48.dp).fetchSemanticsNode().boundsInRoot
+            for (destination in Destination.entries) {
+                val title = context.getString(destination.title)
+                val tab = compose.onNode(hasText(title) or hasContentDescription(title))
+                tab.assertIsDisplayed().assertWidthIsAtLeast(48.dp).performClick().assertIsSelected()
+                assertFalse(tag, tab.fetchSemanticsNode().boundsInRoot.overlaps(add))
             }
         }
     }

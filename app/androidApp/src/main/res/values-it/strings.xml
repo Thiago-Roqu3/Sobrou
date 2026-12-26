@@ -125,7 +125,6 @@
     <string name="copied_today">Spesa duplicata per oggi</string>
     <string name="undo_copy_failed">Impossibile annullare la copia.</string>
     <string name="category_change">Variazione per categoria</string>
-    <string name="month_pair">Mese precedente %1$s · Mese selezionato %2$s</string>
     <string name="new_spending">Nessuna spesa nel mese precedente</string>
     <string name="no_spending">Nessuna spesa nel mese selezionato</string>
     <string name="update_check">Cerca aggiornamenti</string>

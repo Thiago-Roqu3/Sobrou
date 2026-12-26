@@ -22,6 +22,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -70,7 +72,7 @@ internal fun SettingsRoute(
         when {
             limit != null -> {
                 SettingsScreen(month, limit, theme, version, palette, chart, model::show)
-                if (state.dialog == SettingsDialog.PaletteChoice || state.dialog == SettingsDialog.ChartChoice) {
+                if ((state.dialog == SettingsDialog.PaletteChoice) || (state.dialog == SettingsDialog.ChartChoice)) {
                     AppearanceDialog(state, palette, chart, { model.show(null) }, model::changePalette, model::changeLimitView)
                 } else if (state.dialog != null) {
                     SettingsDialogContent(
@@ -109,8 +111,8 @@ internal fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(R.string.settings), style = type.titleLarge)
-        Text(stringResource(R.string.planning), style = type.titleMedium)
-        val privacy = com.sobrou.app.ui.LocalPrivacy.current
+        SettingsHeading(R.string.planning)
+        val privacy = LocalPrivacy.current
         SettingCard(stringResource(R.string.edit_month_limit, monthLabel(month)), if (privacy.hidden) stringResource(R.string.fin_reveal) else format(limit)) {
             if (privacy.hidden) {
                 privacy.changeHidden(false)
@@ -118,10 +120,11 @@ internal fun SettingsScreen(
             }
             open(SettingsDialog.Limit)
         }
-        Text(stringResource(R.string.appearance), style = type.titleMedium)
-        LanguageSetting()
         CurrencySetting()
         CategorySetting()
+        SettingsHeading(R.string.appearance)
+        LanguageSetting()
+        com.sobrou.app.ui.finance.HighlightSetting()
         SettingCard(stringResource(R.string.theme_title), stringResource(theme.label())) {
             open(SettingsDialog.Theme)
         }
@@ -131,25 +134,34 @@ internal fun SettingsScreen(
         SettingCard(stringResource(R.string.chart_title), stringResource(chart.title())) {
             open(SettingsDialog.ChartChoice)
         }
-        val (lockedOnReturn, _, changeLock) = LocalPrivacy.current
-        Text(stringResource(R.string.privacy), style = type.titleMedium, color = MaterialTheme.colorScheme.onBackground)
-        SobrouCard(Modifier.toggleable(lockedOnReturn, role = Role.Switch, onValueChange = changeLock)) {
+        val lockedOnReturn = privacy.lockedOnReturn
+        SettingsHeading(R.string.privacy)
+        SobrouCard(Modifier.toggleable(lockedOnReturn, role = Role.Switch, onValueChange = privacy.changeLock)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.require_unlock), Modifier.weight(1f), style = type.titleMedium)
                 Switch(checked = lockedOnReturn, onCheckedChange = null)
             }
             Text(stringResource(R.string.lock_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        com.sobrou.app.ui.finance.HighlightSetting()
         com.sobrou.app.ui.backup.FileSettings()
         com.sobrou.app.notifications.AlertSettings()
-        Text(stringResource(R.string.about), style = type.titleMedium)
+        SettingsHeading(R.string.about)
         com.sobrou.app.UpdateSetting()
         SobrouCard {
             Text(stringResource(R.string.app_name), style = type.titleMedium)
             Text(stringResource(R.string.version_name, version), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+@Composable
+private fun SettingsHeading(label: Int) {
+    Text(
+        stringResource(label),
+        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
@@ -212,7 +224,7 @@ internal fun SettingsDialogContent(
                         lineLimits = TextFieldLineLimits.SingleLine,
                         readOnly = state.saving,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        outputTransformation = BankInput(displayLocale(), com.sobrou.app.util.LocalCurrency.current),
+                        outputTransformation = BankInput(displayLocale(), LocalCurrency.current),
                         isError = !valid,
                         supportingText = {
                             Text(

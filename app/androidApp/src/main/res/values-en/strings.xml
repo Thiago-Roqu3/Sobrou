@@ -125,7 +125,6 @@
     <string name="copied_today">Expense copied to today</string>
     <string name="undo_copy_failed">Could not undo the copy.</string>
     <string name="category_change">Change by category</string>
-    <string name="month_pair">Previous month %1$s · Selected month %2$s</string>
     <string name="new_spending">No spending last month</string>
     <string name="no_spending">No spending in the selected month</string>
     <string name="update_check">Check for updates</string>
